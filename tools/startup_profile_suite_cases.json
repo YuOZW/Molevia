@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "default_preset": "full",
+  "default_repetitions": 3,
+  "cases": [
+    {
+      "id": "empty",
+      "label": "Empty startup",
+      "category": "baseline",
+      "presets": [
+        "full"
+      ],
+      "scenario": "empty",
+      "paths": [],
+      "file_load_timeout_seconds": 15.0,
+      "process_timeout_seconds": 45.0
+    },
+    {
+      "id": "startup_water",
+      "label": "Startup open: water.xyz",
+      "category": "baseline",
+      "presets": [
+        "full"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "water.xyz"
+      ],
+      "file_load_timeout_seconds": 15.0,
+      "process_timeout_seconds": 45.0
+    },
+    {
+      "id": "after_water",
+      "label": "After-startup open: water.xyz",
+      "category": "baseline",
+      "presets": [
+        "full"
+      ],
+      "scenario": "after_startup_open",
+      "paths": [
+        "water.xyz"
+      ],
+      "file_load_timeout_seconds": 15.0,
+      "process_timeout_seconds": 45.0
+    },
+    {
+      "id": "startup_dummy_50000",
+      "label": "Startup open: dummy_50000.xyz",
+      "category": "large_xyz",
+      "presets": [
+        "full"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/dummy_50000.xyz"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    },
+    {
+      "id": "after_dummy_50000",
+      "label": "After-startup open: dummy_50000.xyz",
+      "category": "large_xyz",
+      "presets": [
+        "full"
+      ],
+      "scenario": "after_startup_open",
+      "paths": [
+        "test_calculation_logs/dummy_50000.xyz"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    },
+    {
+      "id": "startup_dummy_50000_background",
+      "label": "Startup open: dummy_50000.xyz + background enrichment",
+      "category": "large_xyz_background",
+      "presets": [
+        "full",
+        "post-preview"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/dummy_50000.xyz"
+      ],
+      "wait_for_background_enrichment": true,
+      "background_timeout_seconds": 90.0,
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 210.0
+    },
+    {
+      "id": "startup_dummy_50000_full_quality",
+      "label": "Startup open: dummy_50000.xyz + full quality",
+      "category": "large_xyz_full_quality",
+      "presets": [
+        "full",
+        "post-preview"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/dummy_50000.xyz"
+      ],
+      "wait_for_background_enrichment": true,
+      "request_full_quality": true,
+      "wait_for_full_quality": true,
+      "background_timeout_seconds": 120.0,
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 300.0
+    },
+    {
+      "id": "startup_gaussian_major_cis",
+      "label": "Gaussian: major-cis_EQ.out",
+      "category": "gaussian",
+      "presets": [
+        "full",
+        "latest-inputs"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/major-cis_EQ.out"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    },
+    {
+      "id": "startup_gaussian_monomer_td",
+      "label": "Gaussian: monomer_TD.log",
+      "category": "gaussian",
+      "presets": [
+        "full",
+        "latest-inputs"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/monomer_TD.log"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    },
+    {
+      "id": "startup_gaussian_irc",
+      "label": "Gaussian: opt_TS3_irc_fwd1.out",
+      "category": "gaussian",
+      "presets": [
+        "full",
+        "latest-inputs"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/opt_TS3_irc_fwd1.out"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    },
+    {
+      "id": "startup_gaussian_qp_energy",
+      "label": "Gaussian: QP_minor_TS_energy.out",
+      "category": "gaussian",
+      "presets": [
+        "full",
+        "latest-inputs"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/QP_minor_TS_energy.out"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    },
+    {
+      "id": "startup_xyz_multiframe",
+      "label": "Multi-frame XYZ: TS12_TMS-QP_all-structures.xyz",
+      "category": "xyz_trajectory",
+      "presets": [
+        "full",
+        "latest-inputs"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/TS12_TMS-QP_all-structures.xyz"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    },
+    {
+      "id": "startup_cif_1100842",
+      "label": "CIF: 1100842.cif",
+      "category": "cif",
+      "presets": [
+        "full",
+        "latest-inputs"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/1100842.cif"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    },
+    {
+      "id": "startup_cif_1508067",
+      "label": "CIF: 1508067.cif",
+      "category": "cif",
+      "presets": [
+        "full",
+        "latest-inputs"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/1508067.cif"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    },
+    {
+      "id": "startup_cif_1515243",
+      "label": "CIF: 1515243.cif",
+      "category": "cif",
+      "presets": [
+        "full",
+        "latest-inputs"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/1515243.cif"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    },
+    {
+      "id": "startup_cif_all",
+      "label": "CIF: all.cif",
+      "category": "cif",
+      "presets": [
+        "full",
+        "latest-inputs"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/all.cif"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    },
+    {
+      "id": "startup_fchk_benzene",
+      "label": "FCHK: benzene.fchk",
+      "category": "fchk",
+      "presets": [
+        "full",
+        "latest-inputs"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/benzene.fchk"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    },
+    {
+      "id": "startup_fchk_comp7",
+      "label": "FCHK: Comp7.fchk",
+      "category": "fchk",
+      "presets": [
+        "full",
+        "latest-inputs"
+      ],
+      "scenario": "startup_open",
+      "paths": [
+        "test_calculation_logs/Comp7.fchk"
+      ],
+      "file_load_timeout_seconds": 60.0,
+      "process_timeout_seconds": 90.0
+    }
+  ]
+}

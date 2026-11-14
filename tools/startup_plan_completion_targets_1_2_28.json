@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "plan_version": "beta 1.2.20-1.2.28",
+  "minimum_repetitions": 3,
+  "required_cases": [
+    "empty",
+    "startup_water",
+    "after_water",
+    "startup_dummy_50000",
+    "after_dummy_50000",
+    "startup_dummy_50000_background",
+    "startup_dummy_50000_full_quality",
+    "startup_gaussian_major_cis",
+    "startup_gaussian_monomer_td",
+    "startup_gaussian_irc",
+    "startup_gaussian_qp_energy",
+    "startup_xyz_multiframe",
+    "startup_cif_1100842",
+    "startup_cif_1508067",
+    "startup_cif_1515243",
+    "startup_cif_all",
+    "startup_fchk_benzene",
+    "startup_fchk_comp7"
+  ],
+  "metric_targets": [
+    {
+      "case_id": "empty",
+      "metric": "first_events_seconds_median",
+      "max": 0.58,
+      "label": "Empty startup first events"
+    },
+    {
+      "case_id": "startup_water",
+      "metric": "finished_seconds_median",
+      "max": 0.95,
+      "label": "Small XYZ startup finished"
+    },
+    {
+      "case_id": "startup_dummy_50000",
+      "metric": "first_visual_commit_seconds_median",
+      "max": 1.6,
+      "label": "50,000-atom first visual"
+    },
+    {
+      "case_id": "startup_dummy_50000_background",
+      "metric": "background_enrichment_done_seconds_median",
+      "max": 2.0,
+      "label": "50,000-atom background completion"
+    },
+    {
+      "case_id": "startup_gaussian_irc",
+      "metric": "reader_call_inclusive_seconds_median",
+      "max": 0.25,
+      "label": "Gaussian IRC reader inclusive time"
+    },
+    {
+      "case_id": "startup_xyz_multiframe",
+      "metric": "reader_call_inclusive_seconds_median",
+      "max": 0.3,
+      "label": "Multi-frame XYZ reader inclusive time"
+    },
+    {
+      "case_id": "startup_cif_1100842",
+      "metric": "reader_call_inclusive_seconds_median",
+      "max": 0.2,
+      "label": "Single-block CIF 1100842 reader inclusive time"
+    },
+    {
+      "case_id": "startup_cif_1508067",
+      "metric": "reader_call_inclusive_seconds_median",
+      "max": 0.2,
+      "label": "Single-block CIF 1508067 reader inclusive time"
+    },
+    {
+      "case_id": "startup_cif_1515243",
+      "metric": "reader_call_inclusive_seconds_median",
+      "max": 0.2,
+      "label": "Single-block CIF 1515243 reader inclusive time"
+    },
+    {
+      "case_id": "startup_cif_all",
+      "metric": "reader_call_inclusive_seconds_median",
+      "max": 0.35,
+      "label": "Multi-block CIF reader inclusive time"
+    },
+    {
+      "case_id": "startup_fchk_comp7",
+      "metric": "reader_call_inclusive_seconds_median",
+      "max": 0.2,
+      "label": "Comp7 FCHK reader inclusive time"
+    },
+    {
+      "case_id": "startup_dummy_50000_full_quality",
+      "metric": "bond_geometry_native_count_median",
+      "min": 1.0,
+      "label": "Native bond geometry executed in suite"
+    }
+  ],
+  "native_benchmark": {
+    "minimum_warm_speedup": 5.0,
+    "require_geometry_match": true,
+    "require_native_execution": true,
+    "require_python_fallback_execution": true
+  },
+  "require_correctness_tests": true
+}

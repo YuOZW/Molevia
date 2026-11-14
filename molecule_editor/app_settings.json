@@ -1,0 +1,17 @@
+{
+  "default_display_mode": "Ball-and-stick",
+  "default_color_mode": "Default",
+  "default_style_mode": "Default",
+  "default_bond_order_display_mode": "Explicit",
+  "auto_bond_order_inference": "conservative",
+  "default_camera_projection_mode": "Perspective",
+  "default_outline_emphasis_enabled": false,
+  "rotation_sensitivity": 4.0,
+  "rotation_mouse_button": "right",
+  "default_visual_preset": "gaussview",
+  "builder_template_path": "/tmp/templates.json",
+  "crystal_default_packing_mode": "asu_symmetry",
+  "high_quality_image_scale": 5,
+  "view_camera_policy": "per_file",
+  "vtk_prewarm_policy": "idle"
+}

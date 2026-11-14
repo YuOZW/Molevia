@@ -1,0 +1,42 @@
+data_disorder_adp
+_chemical_formula_sum 'C2 H4 O1'
+_cell_length_a 8.0
+_cell_length_b 8.0
+_cell_length_c 8.0
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 90
+_space_group_name_H-M_alt 'P 1'
+_space_group_IT_number 1
+loop_
+_space_group_symop_operation_xyz
+'x,y,z'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+_atom_site_disorder_assembly
+_atom_site_disorder_group
+_atom_site_adp_type
+C1A C 0.000 0.000 0.000 0.60 A 1 Uani
+C1B C 0.020 0.000 0.000 0.40 A 2 Uani
+O1 O 0.100 0.000 0.000 1.00 . . Uani
+loop_
+_atom_site_aniso_label
+_atom_site_aniso_U_11
+_atom_site_aniso_U_22
+_atom_site_aniso_U_33
+_atom_site_aniso_U_12
+_atom_site_aniso_U_13
+_atom_site_aniso_U_23
+C1A 0.010 0.020 0.030 0.000 0.000 0.000
+C1B 0.010 -0.020 0.030 0.000 0.000 0.000
+O1 0.015 0.015 0.015 0.000 0.000 0.000
+loop_
+_geom_bond_atom_site_label_1
+_geom_bond_atom_site_label_2
+_geom_bond_distance
+C1A O1 0.40

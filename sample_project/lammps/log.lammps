@@ -1,0 +1,4 @@
+Step Temp E_pair E_mol TotEng Press
+0 300.0 -1.0 0.0 -0.5 1.0
+10 301.0 -1.1 0.0 -0.6 1.1
+Loop time of 0.1 on 1 procs for 10 steps

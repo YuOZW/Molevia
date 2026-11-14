@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "general": {
+    "vtk_prewarm_policy": "idle",
+    "remember_workspace_mode": true,
+    "remember_window_layout": true
+  },
+  "file_loading": {
+    "read_intermediate_geometries": true,
+    "infer_weak_bonds": true,
+    "keep_pdb_residue_info": true,
+    "keep_sdf_properties": true,
+    "cif_disorder_mode": "major"
+  },
+  "visual": {
+    "display_mode": "Ball-and-stick",
+    "color_mode": "Default",
+    "style_mode": "Default",
+    "bond_order_display_mode": "Explicit",
+    "auto_bond_order_inference": "conservative",
+    "camera_projection_mode": "Perspective",
+    "outline_emphasis_enabled": false,
+    "view_camera_policy": "per_file",
+    "rotation_sensitivity": 4.0,
+    "rotation_mouse_button": "right",
+    "wheel_zoom_factor": 1.055,
+    "atom_label_mode": "none",
+    "visual_preset": "gaussview"
+  },
+  "builder": {
+    "template_path": "/tmp/templates.json",
+    "element_config_path": "",
+    "quick_clean_refinement": "uff"
+  },
+  "crystal_display": {
+    "default_packing_mode": "asu_symmetry",
+    "show_cell_frame": true,
+    "color_by_molecule": false,
+    "occupancy_threshold": 0.5,
+    "adp_probability": 50,
+    "adp_style": "solid",
+    "void_probe_radius": 1.2,
+    "xrd_wavelength": 1.5406,
+    "interaction_dock_visible": false,
+    "interaction_dock_area": "right",
+    "interaction_dock_width": 420,
+    "interaction_dock_preset": "all_inter",
+    "interaction_dock_show_labels": true
+  },
+  "visual_output": {
+    "startup_visual_preset": "gaussview",
+    "image_scale": 5,
+    "transparent_background": false,
+    "rotation_frame_count": 36,
+    "rotation_prefix": "frame"
+  },
+  "shortcuts": {
+    "overrides": {}
+  },
+  "program_paths": {
+    "gaussian_command": "",
+    "formchk_command": "formchk",
+    "cubegen_command": "cubegen",
+    "xtb_command": "xtb",
+    "psi4_command": "psi4",
+    "lammps_command": "lmp"
+  },
+  "remote_defaults": {
+    "profile_id": "",
+    "scheduler": "slurm",
+    "queue": "",
+    "walltime": "01:00:00",
+    "ncores": 4,
+    "memory": "8GB"
+  },
+  "volume_defaults": {
+    "grid_spacing": 0.2,
+    "isovalue": 0.02,
+    "memory_warning_mib": 512,
+    "prefer_program_esp_cube": true
+  },
+  "dock_layout": {},
+  "advanced": {
+    "volume_memory_warning_mib": 512
+  }
+}

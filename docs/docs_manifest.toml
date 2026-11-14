@@ -1,0 +1,119 @@
+version = 1
+canonical_root = "docs"
+packaged_root = "molecule_editor/docs"
+
+[current]
+index = [
+  "index.md",
+]
+user = [
+  "user/quick_start.md",
+  "user/workflow_help.md",
+  "user/user_manual.md",
+  "user/keyboard_shortcuts.md",
+  "user/known_limitations.md",
+  "user/troubleshooting.md",
+  "user/license_and_third_party.md",
+  "user/tutorials/molecule_editing.md",
+  "user/tutorials/calculation_setup.md",
+  "user/tutorials/gaussian_results.md",
+  "user/tutorials/remote_gaussian.md",
+  "user/tutorials/xtb_workflow.md",
+  "user/tutorials/psi4_workflow.md",
+  "user/tutorials/lammps_workflow.md",
+  "user/tutorials/crystal_contacts.md",
+  "user/tutorials/cube_esp_surface.md",
+]
+reference = [
+  "reference/specification.md",
+  "reference/feature_matrix.md",
+  "reference/icons.md",
+  "reference/settings/scoped_settings_design.md",
+  "reference/settings/settings_registry.md",
+  "reference/settings/user_settings_ui.md",
+  "assets/icon_catalog.png",
+]
+developer = [
+  "developer/architecture.md",
+  "developer/development.md",
+  "developer/testing.md",
+  "developer/gui_regression_checklist.md",
+  "developer/gui_regression_results_template.md",
+  "developer/manual_regression_scenarios.md",
+  "developer/ux_targets.md",
+  "developer/performance/overview.md",
+  "developer/performance/startup.md",
+  "developer/performance/tracing.md",
+  "developer/performance/native_acceleration.md",
+  "developer/performance/mo_isosurface.md",
+]
+release = [
+  "developer/release/release_checklist.md",
+  "developer/release/distribution.md",
+  "developer/release/versioning.md",
+  "developer/release/wheel_guard.md",
+  "releases/CHANGELOG.md",
+  "releases/2.0/2.0.0.md",
+]
+
+[packaging]
+runtime_help = [
+  "user/quick_start.md",
+  "user/workflow_help.md",
+  "user/user_manual.md",
+  "user/keyboard_shortcuts.md",
+  "user/known_limitations.md",
+  "user/troubleshooting.md",
+  "user/license_and_third_party.md",
+  "user/tutorials/molecule_editing.md",
+  "user/tutorials/calculation_setup.md",
+  "user/tutorials/gaussian_results.md",
+  "user/tutorials/remote_gaussian.md",
+  "user/tutorials/xtb_workflow.md",
+  "user/tutorials/psi4_workflow.md",
+  "user/tutorials/lammps_workflow.md",
+  "user/tutorials/crystal_contacts.md",
+  "user/tutorials/cube_esp_surface.md",
+  "releases/2.0/2.0.0.md",
+]
+required_beta = [
+  "user/quick_start.md",
+  "user/workflow_help.md",
+  "user/user_manual.md",
+  "user/keyboard_shortcuts.md",
+  "user/known_limitations.md",
+  "user/troubleshooting.md",
+  "developer/release/release_checklist.md",
+]
+required_release = [
+  "index.md",
+  "user/quick_start.md",
+  "user/workflow_help.md",
+  "user/user_manual.md",
+  "user/keyboard_shortcuts.md",
+  "user/known_limitations.md",
+  "user/troubleshooting.md",
+  "user/license_and_third_party.md",
+  "reference/specification.md",
+  "reference/feature_matrix.md",
+  "reference/icons.md",
+  "assets/icon_catalog.png",
+  "developer/architecture.md",
+  "developer/development.md",
+  "developer/testing.md",
+  "developer/manual_regression_scenarios.md",
+  "developer/performance/overview.md",
+  "developer/performance/startup.md",
+  "developer/performance/tracing.md",
+  "developer/performance/native_acceleration.md",
+  "developer/performance/mo_isosurface.md",
+  "developer/release/release_checklist.md",
+  "developer/release/distribution.md",
+  "developer/release/versioning.md",
+  "developer/release/wheel_guard.md",
+  "releases/CHANGELOG.md",
+  "releases/2.0/2.0.0.md",
+]
+
+[archive]
+roots = ["archive/alpha-1.1", "archive/beta-1.2"]

@@ -1,0 +1,28 @@
+ Entering Gaussian System
+ #p b3lyp/6-31g(d) freq
+
+Water frequency synthetic fixture
+
+ Charge = 0 Multiplicity = 1
+ 5 alpha electrons 5 beta electrons
+Standard orientation:
+ ---------------------------------------------------------------------
+ Center     Atomic      Atomic             Coordinates (Angstroms)
+ Number     Number       Type             X           Y           Z
+ ---------------------------------------------------------------------
+      1          8           0        0.000000    0.000000    0.000000
+      2          1           0        0.000000    0.000000    0.957200
+      3          1           0        0.926600    0.000000   -0.239600
+ ---------------------------------------------------------------------
+ SCF Done:  E(RB3LYP) =  -76.2234567890     A.U. after   9 cycles
+ Harmonic frequencies (cm**-1), IR intensities (KM/Mole), Raman scattering
+ Frequencies --  -125.0000  1595.0000  3657.0000
+ Red. masses --     1.0000     1.1000     1.2000
+ Frc consts  --     0.0500     0.7000     0.8000
+ IR Inten    --    12.0000    44.0000    55.0000
+ Raman Activ --     0.1000     0.2000     0.3000
+ Atom  AN      X      Y      Z        X      Y      Z        X      Y      Z
+   1   8   0.00   0.00   0.01     0.00   0.01   0.00     0.01   0.00   0.00
+   2   1   0.00   0.00  -0.02     0.00  -0.01   0.00    -0.01   0.00   0.00
+   3   1   0.00   0.00  -0.02     0.00   0.00  -0.01     0.00  -0.01   0.00
+ Normal termination of Gaussian 16

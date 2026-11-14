@@ -1,0 +1,458 @@
+[
+  {
+    "icon_id": "file_new",
+    "category": "actions",
+    "description": "新規ファイル",
+    "light": "molecule_editor/assets/icons/light/actions/file_new.svg"
+  },
+  {
+    "icon_id": "file_open",
+    "category": "actions",
+    "description": "ファイルを開く",
+    "light": "molecule_editor/assets/icons/light/actions/file_open.svg"
+  },
+  {
+    "icon_id": "file_save",
+    "category": "actions",
+    "description": "保存",
+    "light": "molecule_editor/assets/icons/light/actions/file_save.svg"
+  },
+  {
+    "icon_id": "file_save_as",
+    "category": "actions",
+    "description": "名前を付けて保存",
+    "light": "molecule_editor/assets/icons/light/actions/file_save_as.svg"
+  },
+  {
+    "icon_id": "image_save",
+    "category": "actions",
+    "description": "画像として保存",
+    "light": "molecule_editor/assets/icons/light/actions/image_save.svg"
+  },
+  {
+    "icon_id": "image_copy",
+    "category": "actions",
+    "description": "画像をコピー",
+    "light": "molecule_editor/assets/icons/light/actions/image_copy.svg"
+  },
+  {
+    "icon_id": "transparent_copy",
+    "category": "actions",
+    "description": "透明背景画像をコピー",
+    "light": "molecule_editor/assets/icons/light/actions/transparent_copy.svg"
+  },
+  {
+    "icon_id": "report_export",
+    "category": "actions",
+    "description": "レポート書き出し",
+    "light": "molecule_editor/assets/icons/light/actions/report_export.svg"
+  },
+  {
+    "icon_id": "table_export",
+    "category": "actions",
+    "description": "CSV/表を書き出し",
+    "light": "molecule_editor/assets/icons/light/actions/table_export.svg"
+  },
+  {
+    "icon_id": "frames_export",
+    "category": "actions",
+    "description": "フレーム書き出し",
+    "light": "molecule_editor/assets/icons/light/actions/frames_export.svg"
+  },
+  {
+    "icon_id": "exit",
+    "category": "actions",
+    "description": "終了",
+    "light": "molecule_editor/assets/icons/light/actions/exit.svg"
+  },
+  {
+    "icon_id": "undo",
+    "category": "edit",
+    "description": "元に戻す",
+    "light": "molecule_editor/assets/icons/light/edit/undo.svg"
+  },
+  {
+    "icon_id": "redo",
+    "category": "edit",
+    "description": "やり直し",
+    "light": "molecule_editor/assets/icons/light/edit/redo.svg"
+  },
+  {
+    "icon_id": "selection_clear",
+    "category": "edit",
+    "description": "選択解除",
+    "light": "molecule_editor/assets/icons/light/edit/selection_clear.svg"
+  },
+  {
+    "icon_id": "selection_all",
+    "category": "edit",
+    "description": "全選択",
+    "light": "molecule_editor/assets/icons/light/edit/selection_all.svg"
+  },
+  {
+    "icon_id": "selection_invert",
+    "category": "edit",
+    "description": "選択反転",
+    "light": "molecule_editor/assets/icons/light/edit/selection_invert.svg"
+  },
+  {
+    "icon_id": "delete",
+    "category": "edit",
+    "description": "削除",
+    "light": "molecule_editor/assets/icons/light/edit/delete.svg"
+  },
+  {
+    "icon_id": "bond_edit",
+    "category": "edit",
+    "description": "結合編集",
+    "light": "molecule_editor/assets/icons/light/edit/bond_edit.svg"
+  },
+  {
+    "icon_id": "distance",
+    "category": "edit",
+    "description": "距離/結合長",
+    "light": "molecule_editor/assets/icons/light/edit/distance.svg"
+  },
+  {
+    "icon_id": "angle",
+    "category": "edit",
+    "description": "角度",
+    "light": "molecule_editor/assets/icons/light/edit/angle.svg"
+  },
+  {
+    "icon_id": "dihedral",
+    "category": "edit",
+    "description": "二面角",
+    "light": "molecule_editor/assets/icons/light/edit/dihedral.svg"
+  },
+  {
+    "icon_id": "translate",
+    "category": "edit",
+    "description": "並進",
+    "light": "molecule_editor/assets/icons/light/edit/translate.svg"
+  },
+  {
+    "icon_id": "rotate",
+    "category": "edit",
+    "description": "回転",
+    "light": "molecule_editor/assets/icons/light/edit/rotate.svg"
+  },
+  {
+    "icon_id": "build_mode",
+    "category": "build",
+    "description": "構築モード",
+    "light": "molecule_editor/assets/icons/light/build/build_mode.svg"
+  },
+  {
+    "icon_id": "edit_mode",
+    "category": "build",
+    "description": "編集モード",
+    "light": "molecule_editor/assets/icons/light/build/edit_mode.svg"
+  },
+  {
+    "icon_id": "structure_builder",
+    "category": "build",
+    "description": "構造ビルダー",
+    "light": "molecule_editor/assets/icons/light/build/structure_builder.svg"
+  },
+  {
+    "icon_id": "add_hydrogen",
+    "category": "build",
+    "description": "水素追加",
+    "light": "molecule_editor/assets/icons/light/build/add_hydrogen.svg"
+  },
+  {
+    "icon_id": "hydrogen_layout",
+    "category": "build",
+    "description": "水素再配置",
+    "light": "molecule_editor/assets/icons/light/build/hydrogen_layout.svg"
+  },
+  {
+    "icon_id": "atom_delete",
+    "category": "build",
+    "description": "原子削除",
+    "light": "molecule_editor/assets/icons/light/build/atom_delete.svg"
+  },
+  {
+    "icon_id": "valence_up",
+    "category": "build",
+    "description": "価数アップ",
+    "light": "molecule_editor/assets/icons/light/build/valence_up.svg"
+  },
+  {
+    "icon_id": "valence_down",
+    "category": "build",
+    "description": "価数ダウン",
+    "light": "molecule_editor/assets/icons/light/build/valence_down.svg"
+  },
+  {
+    "icon_id": "quick_clean",
+    "category": "build",
+    "description": "クイッククリーニング",
+    "light": "molecule_editor/assets/icons/light/build/quick_clean.svg"
+  },
+  {
+    "icon_id": "generate_3d",
+    "category": "build",
+    "description": "3D構造生成",
+    "light": "molecule_editor/assets/icons/light/build/generate_3d.svg"
+  },
+  {
+    "icon_id": "conformer",
+    "category": "build",
+    "description": "コンフォマー生成",
+    "light": "molecule_editor/assets/icons/light/build/conformer.svg"
+  },
+  {
+    "icon_id": "center_view",
+    "category": "view",
+    "description": "中心に移動",
+    "light": "molecule_editor/assets/icons/light/view/center_view.svg"
+  },
+  {
+    "icon_id": "axes",
+    "category": "view",
+    "description": "軸の表示",
+    "light": "molecule_editor/assets/icons/light/view/axes.svg"
+  },
+  {
+    "icon_id": "outline",
+    "category": "view",
+    "description": "輪郭強調",
+    "light": "molecule_editor/assets/icons/light/view/outline.svg"
+  },
+  {
+    "icon_id": "palette",
+    "category": "view",
+    "description": "カラー",
+    "light": "molecule_editor/assets/icons/light/view/palette.svg"
+  },
+  {
+    "icon_id": "style",
+    "category": "view",
+    "description": "スタイル",
+    "light": "molecule_editor/assets/icons/light/view/style.svg"
+  },
+  {
+    "icon_id": "preset",
+    "category": "view",
+    "description": "表示プリセット",
+    "light": "molecule_editor/assets/icons/light/view/preset.svg"
+  },
+  {
+    "icon_id": "orbital",
+    "category": "volume",
+    "description": "分子軌道",
+    "light": "molecule_editor/assets/icons/light/volume/orbital.svg"
+  },
+  {
+    "icon_id": "surface_map",
+    "category": "volume",
+    "description": "表面解析",
+    "light": "molecule_editor/assets/icons/light/volume/surface_map.svg"
+  },
+  {
+    "icon_id": "volume_grid",
+    "category": "volume",
+    "description": "Volume/Grid",
+    "light": "molecule_editor/assets/icons/light/volume/volume_grid.svg"
+  },
+  {
+    "icon_id": "cube_math",
+    "category": "volume",
+    "description": "Cube演算",
+    "light": "molecule_editor/assets/icons/light/volume/cube_math.svg"
+  },
+  {
+    "icon_id": "slice",
+    "category": "volume",
+    "description": "Slice/Contour",
+    "light": "molecule_editor/assets/icons/light/volume/slice.svg"
+  },
+  {
+    "icon_id": "calculation_setup",
+    "category": "calculation",
+    "description": "計算セットアップ",
+    "light": "molecule_editor/assets/icons/light/calculation/calculation_setup.svg"
+  },
+  {
+    "icon_id": "remote_profile",
+    "category": "calculation",
+    "description": "Remote profile",
+    "light": "molecule_editor/assets/icons/light/calculation/remote_profile.svg"
+  },
+  {
+    "icon_id": "remote_submit",
+    "category": "calculation",
+    "description": "リモート投入",
+    "light": "molecule_editor/assets/icons/light/calculation/remote_submit.svg"
+  },
+  {
+    "icon_id": "job_dashboard",
+    "category": "calculation",
+    "description": "Job Dashboard",
+    "light": "molecule_editor/assets/icons/light/calculation/job_dashboard.svg"
+  },
+  {
+    "icon_id": "result_dashboard",
+    "category": "calculation",
+    "description": "Result Dashboard",
+    "light": "molecule_editor/assets/icons/light/calculation/result_dashboard.svg"
+  },
+  {
+    "icon_id": "trajectory",
+    "category": "calculation",
+    "description": "Trajectory",
+    "light": "molecule_editor/assets/icons/light/calculation/trajectory.svg"
+  },
+  {
+    "icon_id": "unit_cell",
+    "category": "crystal",
+    "description": "単位胞",
+    "light": "molecule_editor/assets/icons/light/crystal/unit_cell.svg"
+  },
+  {
+    "icon_id": "molecule_color",
+    "category": "crystal",
+    "description": "分子色分け",
+    "light": "molecule_editor/assets/icons/light/crystal/molecule_color.svg"
+  },
+  {
+    "icon_id": "hbond",
+    "category": "crystal",
+    "description": "水素結合",
+    "light": "molecule_editor/assets/icons/light/crystal/hbond.svg"
+  },
+  {
+    "icon_id": "short_contact",
+    "category": "crystal",
+    "description": "短接触",
+    "light": "molecule_editor/assets/icons/light/crystal/short_contact.svg"
+  },
+  {
+    "icon_id": "halogen_bond",
+    "category": "crystal",
+    "description": "ハロゲン結合",
+    "light": "molecule_editor/assets/icons/light/crystal/halogen_bond.svg"
+  },
+  {
+    "icon_id": "pi_stack",
+    "category": "crystal",
+    "description": "π–π相互作用",
+    "light": "molecule_editor/assets/icons/light/crystal/pi_stack.svg"
+  },
+  {
+    "icon_id": "contact_table",
+    "category": "crystal",
+    "description": "相互作用一覧",
+    "light": "molecule_editor/assets/icons/light/crystal/contact_table.svg"
+  },
+  {
+    "icon_id": "contact_grow",
+    "category": "crystal",
+    "description": "Contact grow",
+    "light": "molecule_editor/assets/icons/light/crystal/contact_grow.svg"
+  },
+  {
+    "icon_id": "motif",
+    "category": "crystal",
+    "description": "Motif search",
+    "light": "molecule_editor/assets/icons/light/crystal/motif.svg"
+  },
+  {
+    "icon_id": "ellipsoid",
+    "category": "crystal",
+    "description": "熱楕円体/ADP",
+    "light": "molecule_editor/assets/icons/light/crystal/ellipsoid.svg"
+  },
+  {
+    "icon_id": "disorder",
+    "category": "crystal",
+    "description": "Disorder/Occupancy",
+    "light": "molecule_editor/assets/icons/light/crystal/disorder.svg"
+  },
+  {
+    "icon_id": "xrd",
+    "category": "crystal",
+    "description": "粉末XRD",
+    "light": "molecule_editor/assets/icons/light/crystal/xrd.svg"
+  },
+  {
+    "icon_id": "void",
+    "category": "crystal",
+    "description": "Void解析",
+    "light": "molecule_editor/assets/icons/light/crystal/void.svg"
+  },
+  {
+    "icon_id": "miller_plane",
+    "category": "crystal",
+    "description": "Miller面",
+    "light": "molecule_editor/assets/icons/light/crystal/miller_plane.svg"
+  },
+  {
+    "icon_id": "polyhedra",
+    "category": "crystal",
+    "description": "Polyhedra",
+    "light": "molecule_editor/assets/icons/light/crystal/polyhedra.svg"
+  },
+  {
+    "icon_id": "morphology",
+    "category": "crystal",
+    "description": "BFDH morphology",
+    "light": "molecule_editor/assets/icons/light/crystal/morphology.svg"
+  },
+  {
+    "icon_id": "overlay",
+    "category": "overlay",
+    "description": "重ね合わせ",
+    "light": "molecule_editor/assets/icons/light/overlay/overlay.svg"
+  },
+  {
+    "icon_id": "overlay_manager",
+    "category": "overlay",
+    "description": "重ね合わせ管理",
+    "light": "molecule_editor/assets/icons/light/overlay/overlay_manager.svg"
+  },
+  {
+    "icon_id": "difference_vectors",
+    "category": "overlay",
+    "description": "差分ベクトル",
+    "light": "molecule_editor/assets/icons/light/overlay/difference_vectors.svg"
+  },
+  {
+    "icon_id": "help",
+    "category": "status",
+    "description": "Help",
+    "light": "molecule_editor/assets/icons/light/status/help.svg"
+  },
+  {
+    "icon_id": "settings",
+    "category": "status",
+    "description": "設定",
+    "light": "molecule_editor/assets/icons/light/status/settings.svg"
+  },
+  {
+    "icon_id": "warning",
+    "category": "status",
+    "description": "警告",
+    "light": "molecule_editor/assets/icons/light/status/warning.svg"
+  },
+  {
+    "icon_id": "error",
+    "category": "status",
+    "description": "エラー",
+    "light": "molecule_editor/assets/icons/light/status/error.svg"
+  },
+  {
+    "icon_id": "readonly",
+    "category": "status",
+    "description": "読み取り専用",
+    "light": "molecule_editor/assets/icons/light/status/readonly.svg"
+  },
+  {
+    "icon_id": "running",
+    "category": "status",
+    "description": "実行中",
+    "light": "molecule_editor/assets/icons/light/status/running.svg"
+  }
+]

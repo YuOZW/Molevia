@@ -1,0 +1,6 @@
+units real
+atom_style full
+read_data molecule.data
+thermo 10
+dump d all custom 10 dump.lammpstrj id type x y z
+run 0

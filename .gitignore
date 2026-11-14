@@ -1,0 +1,119 @@
+# Python bytecode, test caches, and local coverage output
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+coverage.xml
+htmlcov/
+.tmp_pytest/
+
+# Local agent instructions and Codex-only configuration
+/AGENTS.md
+/.codex/
+/.agents/
+/docs/developer/codex.md
+/tests/test_codex_docs.py
+/tests/test_beta_1_2_0_repository_hygiene.py
+
+# Historical implementation notes and private beta-test evidence
+/docs/archive/
+/docs/internal/
+/docs/releases/1.2/
+/docs/releases/1.3/
+/test_calculation_logs/
+/test_calculation_logs_*.md
+/water.xyz
+/benchmark_results/
+/nuitka_build/
+/test_results_and_fix_proposals.md
+
+# Keep only small, generic sample inputs in the public sample project.
+# Bulk Gaussian/FCHK/GRRM datasets remain local and must be shared separately.
+/sample_project/**
+!/sample_project/
+!/sample_project/README.md
+!/sample_project/manifest.json
+!/sample_project/crystal/
+!/sample_project/crystal/minimal.cif
+!/sample_project/gaussian_gjf/
+!/sample_project/gaussian_gjf/water_remote.gjf
+!/sample_project/lammps/
+!/sample_project/lammps/dump.lammpstrj
+!/sample_project/lammps/in.lammps
+!/sample_project/lammps/log.lammps
+!/sample_project/others/
+!/sample_project/others/water.xyz
+!/sample_project/psi4/
+!/sample_project/psi4/water.dat
+!/sample_project/xtb/
+!/sample_project/xtb/water.xyz
+!/sample_project/xtb/xtb.log
+
+# Virtual environments and local interpreters
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# Build, packaging, and installer outputs
+build/
+dist/
+nuitka_build/
+*.egg-info/
+.eggs/
+*.whl
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+
+# Native extension binaries and compiler outputs
+*.so
+*.pyd
+*.dll
+*.dylib
+*.lib
+*.exp
+*.obj
+*.o
+
+# Local profiling and UX trace outputs
+/import_profile_latest.json
+/importtime_latest.log
+profile_startup*.json
+profile_startup*.log
+perf_trace*.jsonl
+profile_startup*
+ux_trace*
+responsiveness_events.jsonl
+responsiveness_summary.csv
+perf_trace*.jsonl
+ux_trace*/
+molevia_*_trace*/
+
+# Local runtime settings, environment files, credentials, and scratch files
+molecule_editor/app_settings.local.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.bak
+*.tmp
+*.temp
+*.orig
+*.rej
+
+# OS and editor-specific state
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

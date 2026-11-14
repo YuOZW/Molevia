@@ -1,0 +1,4087 @@
+{
+  "schema_version": 2,
+  "description": "Element radii and color settings for molecular_editor.py. Radii are in Angstrom. Colors are RGB integer values in the 0-255 range. Some heavy/superheavy element radii are provisional display values.",
+  "defaults": {
+    "covalent_radius": 0.77,
+    "vdw_radius": 1.7,
+    "ball_and_stick_radius": 0.32,
+    "line_radius": 0.055,
+    "colors": {
+      "cpk": [
+        140,
+        140,
+        140
+      ],
+      "pastel": [
+        190,
+        195,
+        200
+      ],
+      "modern": [
+        150,
+        160,
+        170
+      ],
+      "default": [
+        140,
+        140,
+        140
+      ],
+      "monochrome": [
+        140,
+        140,
+        140
+      ]
+    }
+  },
+  "elements": {
+    "H": {
+      "atomic_number": 1,
+      "covalent_radius": 0.31,
+      "vdw_radius": 1.2,
+      "ball_and_stick_radius": 0.22,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          255,
+          255,
+          255
+        ],
+        "pastel": [
+          255,
+          255,
+          255
+        ],
+        "modern": [
+          219,
+          219,
+          219
+        ],
+        "default": [
+          255,
+          255,
+          255
+        ],
+        "monochrome": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "He": {
+      "atomic_number": 2,
+      "covalent_radius": 0.28,
+      "vdw_radius": 1.4,
+      "ball_and_stick_radius": 0.24,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          217,
+          255,
+          255
+        ],
+        "pastel": [
+          234,
+          255,
+          255
+        ],
+        "modern": [
+          190,
+          219,
+          219
+        ],
+        "default": [
+          217,
+          255,
+          255
+        ],
+        "monochrome": [
+          244,
+          244,
+          244
+        ]
+      }
+    },
+    "Li": {
+      "atomic_number": 3,
+      "covalent_radius": 1.28,
+      "vdw_radius": 1.82,
+      "ball_and_stick_radius": 0.41,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          204,
+          128,
+          255
+        ],
+        "pastel": [
+          227,
+          185,
+          255
+        ],
+        "modern": [
+          180,
+          120,
+          219
+        ],
+        "default": [
+          204,
+          128,
+          255
+        ],
+        "monochrome": [
+          165,
+          165,
+          165
+        ]
+      }
+    },
+    "Be": {
+      "atomic_number": 4,
+      "covalent_radius": 0.96,
+      "vdw_radius": 1.53,
+      "ball_and_stick_radius": 0.307,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          194,
+          255,
+          0
+        ],
+        "pastel": [
+          221,
+          255,
+          115
+        ],
+        "modern": [
+          172,
+          219,
+          20
+        ],
+        "default": [
+          194,
+          255,
+          0
+        ],
+        "monochrome": [
+          208,
+          208,
+          208
+        ]
+      }
+    },
+    "B": {
+      "atomic_number": 5,
+      "covalent_radius": 0.84,
+      "vdw_radius": 1.92,
+      "ball_and_stick_radius": 0.269,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          255,
+          181,
+          181
+        ],
+        "pastel": [
+          255,
+          214,
+          214
+        ],
+        "modern": [
+          219,
+          162,
+          162
+        ],
+        "default": [
+          255,
+          181,
+          181
+        ],
+        "monochrome": [
+          203,
+          203,
+          203
+        ]
+      }
+    },
+    "C": {
+      "atomic_number": 6,
+      "covalent_radius": 0.76,
+      "vdw_radius": 1.7,
+      "ball_and_stick_radius": 0.243,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          144,
+          144,
+          144
+        ],
+        "pastel": [
+          194,
+          194,
+          194
+        ],
+        "modern": [
+          133,
+          133,
+          133
+        ],
+        "default": [
+          144,
+          144,
+          144
+        ],
+        "monochrome": [
+          144,
+          144,
+          144
+        ]
+      }
+    },
+    "N": {
+      "atomic_number": 7,
+      "covalent_radius": 0.71,
+      "vdw_radius": 1.55,
+      "ball_and_stick_radius": 0.24,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          48,
+          80,
+          248
+        ],
+        "pastel": [
+          141,
+          159,
+          251
+        ],
+        "modern": [
+          58,
+          83,
+          214
+        ],
+        "default": [
+          48,
+          80,
+          248
+        ],
+        "monochrome": [
+          90,
+          90,
+          90
+        ]
+      }
+    },
+    "O": {
+      "atomic_number": 8,
+      "covalent_radius": 0.66,
+      "vdw_radius": 1.52,
+      "ball_and_stick_radius": 0.24,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          255,
+          13,
+          13
+        ],
+        "pastel": [
+          255,
+          122,
+          122
+        ],
+        "modern": [
+          219,
+          31,
+          31
+        ],
+        "default": [
+          255,
+          13,
+          13
+        ],
+        "monochrome": [
+          85,
+          85,
+          85
+        ]
+      }
+    },
+    "F": {
+      "atomic_number": 9,
+      "covalent_radius": 0.57,
+      "vdw_radius": 1.47,
+      "ball_and_stick_radius": 0.24,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          144,
+          224,
+          80
+        ],
+        "pastel": [
+          194,
+          238,
+          159
+        ],
+        "modern": [
+          133,
+          195,
+          83
+        ],
+        "default": [
+          144,
+          224,
+          80
+        ],
+        "monochrome": [
+          184,
+          184,
+          184
+        ]
+      }
+    },
+    "Ne": {
+      "atomic_number": 10,
+      "covalent_radius": 0.58,
+      "vdw_radius": 1.54,
+      "ball_and_stick_radius": 0.24,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          179,
+          227,
+          245
+        ],
+        "pastel": [
+          213,
+          240,
+          250
+        ],
+        "modern": [
+          160,
+          197,
+          212
+        ],
+        "default": [
+          179,
+          227,
+          245
+        ],
+        "monochrome": [
+          215,
+          215,
+          215
+        ]
+      }
+    },
+    "Na": {
+      "atomic_number": 11,
+      "covalent_radius": 1.66,
+      "vdw_radius": 2.27,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          171,
+          92,
+          242
+        ],
+        "pastel": [
+          209,
+          165,
+          248
+        ],
+        "modern": [
+          154,
+          92,
+          209
+        ],
+        "default": [
+          171,
+          92,
+          242
+        ],
+        "monochrome": [
+          133,
+          133,
+          133
+        ]
+      }
+    },
+    "Mg": {
+      "atomic_number": 12,
+      "covalent_radius": 1.41,
+      "vdw_radius": 1.73,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          138,
+          255,
+          0
+        ],
+        "pastel": [
+          191,
+          255,
+          115
+        ],
+        "modern": [
+          128,
+          219,
+          20
+        ],
+        "default": [
+          138,
+          255,
+          0
+        ],
+        "monochrome": [
+          191,
+          191,
+          191
+        ]
+      }
+    },
+    "Al": {
+      "atomic_number": 13,
+      "covalent_radius": 1.21,
+      "vdw_radius": 1.84,
+      "ball_and_stick_radius": 0.387,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          191,
+          166,
+          166
+        ],
+        "pastel": [
+          220,
+          206,
+          206
+        ],
+        "modern": [
+          169,
+          150,
+          150
+        ],
+        "default": [
+          191,
+          166,
+          166
+        ],
+        "monochrome": [
+          173,
+          173,
+          173
+        ]
+      }
+    },
+    "Si": {
+      "atomic_number": 14,
+      "covalent_radius": 1.11,
+      "vdw_radius": 2.1,
+      "ball_and_stick_radius": 0.355,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          240,
+          200,
+          160
+        ],
+        "pastel": [
+          247,
+          225,
+          203
+        ],
+        "modern": [
+          208,
+          176,
+          145
+        ],
+        "default": [
+          240,
+          200,
+          160
+        ],
+        "monochrome": [
+          207,
+          207,
+          207
+        ]
+      }
+    },
+    "P": {
+      "atomic_number": 15,
+      "covalent_radius": 1.07,
+      "vdw_radius": 1.8,
+      "ball_and_stick_radius": 0.342,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          255,
+          128,
+          0
+        ],
+        "pastel": [
+          255,
+          185,
+          115
+        ],
+        "modern": [
+          219,
+          120,
+          20
+        ],
+        "default": [
+          255,
+          128,
+          0
+        ],
+        "monochrome": [
+          151,
+          151,
+          151
+        ]
+      }
+    },
+    "S": {
+      "atomic_number": 16,
+      "covalent_radius": 1.05,
+      "vdw_radius": 1.8,
+      "ball_and_stick_radius": 0.336,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          255,
+          255,
+          48
+        ],
+        "pastel": [
+          255,
+          255,
+          141
+        ],
+        "modern": [
+          219,
+          219,
+          58
+        ],
+        "default": [
+          255,
+          255,
+          48
+        ],
+        "monochrome": [
+          231,
+          231,
+          231
+        ]
+      }
+    },
+    "Cl": {
+      "atomic_number": 17,
+      "covalent_radius": 1.02,
+      "vdw_radius": 1.75,
+      "ball_and_stick_radius": 0.326,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          31,
+          240,
+          31
+        ],
+        "pastel": [
+          132,
+          247,
+          132
+        ],
+        "modern": [
+          45,
+          208,
+          45
+        ],
+        "default": [
+          31,
+          240,
+          31
+        ],
+        "monochrome": [
+          154,
+          154,
+          154
+        ]
+      }
+    },
+    "Ar": {
+      "atomic_number": 18,
+      "covalent_radius": 1.06,
+      "vdw_radius": 1.88,
+      "ball_and_stick_radius": 0.339,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          128,
+          209,
+          227
+        ],
+        "pastel": [
+          185,
+          230,
+          240
+        ],
+        "modern": [
+          120,
+          183,
+          197
+        ],
+        "default": [
+          128,
+          209,
+          227
+        ],
+        "monochrome": [
+          187,
+          187,
+          187
+        ]
+      }
+    },
+    "K": {
+      "atomic_number": 19,
+      "covalent_radius": 2.03,
+      "vdw_radius": 2.75,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          143,
+          64,
+          212
+        ],
+        "pastel": [
+          193,
+          150,
+          231
+        ],
+        "modern": [
+          132,
+          70,
+          186
+        ],
+        "default": [
+          143,
+          64,
+          212
+        ],
+        "monochrome": [
+          104,
+          104,
+          104
+        ]
+      }
+    },
+    "Ca": {
+      "atomic_number": 20,
+      "covalent_radius": 1.76,
+      "vdw_radius": 2.31,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          61,
+          255,
+          0
+        ],
+        "pastel": [
+          148,
+          255,
+          115
+        ],
+        "modern": [
+          68,
+          219,
+          20
+        ],
+        "default": [
+          61,
+          255,
+          0
+        ],
+        "monochrome": [
+          168,
+          168,
+          168
+        ]
+      }
+    },
+    "Sc": {
+      "atomic_number": 21,
+      "covalent_radius": 1.7,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          230,
+          230,
+          230
+        ],
+        "pastel": [
+          241,
+          241,
+          241
+        ],
+        "modern": [
+          200,
+          200,
+          200
+        ],
+        "default": [
+          230,
+          230,
+          230
+        ],
+        "monochrome": [
+          230,
+          230,
+          230
+        ]
+      }
+    },
+    "Ti": {
+      "atomic_number": 22,
+      "covalent_radius": 1.6,
+      "vdw_radius": 2.15,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          191,
+          194,
+          199
+        ],
+        "pastel": [
+          220,
+          221,
+          224
+        ],
+        "modern": [
+          169,
+          172,
+          176
+        ],
+        "default": [
+          191,
+          194,
+          199
+        ],
+        "monochrome": [
+          194,
+          194,
+          194
+        ]
+      }
+    },
+    "V": {
+      "atomic_number": 23,
+      "covalent_radius": 1.53,
+      "vdw_radius": 2.05,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          166,
+          166,
+          171
+        ],
+        "pastel": [
+          206,
+          206,
+          209
+        ],
+        "modern": [
+          150,
+          150,
+          154
+        ],
+        "default": [
+          166,
+          166,
+          171
+        ],
+        "monochrome": [
+          167,
+          167,
+          167
+        ]
+      }
+    },
+    "Cr": {
+      "atomic_number": 24,
+      "covalent_radius": 1.39,
+      "vdw_radius": 2.05,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          138,
+          153,
+          199
+        ],
+        "pastel": [
+          191,
+          199,
+          224
+        ],
+        "modern": [
+          128,
+          140,
+          176
+        ],
+        "default": [
+          138,
+          153,
+          199
+        ],
+        "monochrome": [
+          154,
+          154,
+          154
+        ]
+      }
+    },
+    "Mn": {
+      "atomic_number": 25,
+      "covalent_radius": 1.39,
+      "vdw_radius": 2.05,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          156,
+          122,
+          199
+        ],
+        "pastel": [
+          201,
+          182,
+          224
+        ],
+        "modern": [
+          142,
+          116,
+          176
+        ],
+        "default": [
+          156,
+          122,
+          199
+        ],
+        "monochrome": [
+          141,
+          141,
+          141
+        ]
+      }
+    },
+    "Fe": {
+      "atomic_number": 26,
+      "covalent_radius": 1.32,
+      "vdw_radius": 2.0,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          224,
+          102,
+          51
+        ],
+        "pastel": [
+          238,
+          171,
+          143
+        ],
+        "modern": [
+          195,
+          100,
+          60
+        ],
+        "default": [
+          224,
+          102,
+          51
+        ],
+        "monochrome": [
+          133,
+          133,
+          133
+        ]
+      }
+    },
+    "Co": {
+      "atomic_number": 27,
+      "covalent_radius": 1.26,
+      "vdw_radius": 2.0,
+      "ball_and_stick_radius": 0.403,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          240,
+          144,
+          160
+        ],
+        "pastel": [
+          247,
+          194,
+          203
+        ],
+        "modern": [
+          208,
+          133,
+          145
+        ],
+        "default": [
+          240,
+          144,
+          160
+        ],
+        "monochrome": [
+          175,
+          175,
+          175
+        ]
+      }
+    },
+    "Ni": {
+      "atomic_number": 28,
+      "covalent_radius": 1.24,
+      "vdw_radius": 1.97,
+      "ball_and_stick_radius": 0.397,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          80,
+          208,
+          80
+        ],
+        "pastel": [
+          159,
+          229,
+          159
+        ],
+        "modern": [
+          83,
+          183,
+          83
+        ],
+        "default": [
+          80,
+          208,
+          80
+        ],
+        "monochrome": [
+          155,
+          155,
+          155
+        ]
+      }
+    },
+    "Cu": {
+      "atomic_number": 29,
+      "covalent_radius": 1.32,
+      "vdw_radius": 1.4,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          200,
+          128,
+          51
+        ],
+        "pastel": [
+          225,
+          185,
+          143
+        ],
+        "modern": [
+          176,
+          120,
+          60
+        ],
+        "default": [
+          200,
+          128,
+          51
+        ],
+        "monochrome": [
+          141,
+          141,
+          141
+        ]
+      }
+    },
+    "Zn": {
+      "atomic_number": 30,
+      "covalent_radius": 1.22,
+      "vdw_radius": 1.39,
+      "ball_and_stick_radius": 0.39,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          125,
+          128,
+          176
+        ],
+        "pastel": [
+          184,
+          185,
+          212
+        ],
+        "modern": [
+          118,
+          120,
+          158
+        ],
+        "default": [
+          125,
+          128,
+          176
+        ],
+        "monochrome": [
+          133,
+          133,
+          133
+        ]
+      }
+    },
+    "Ga": {
+      "atomic_number": 31,
+      "covalent_radius": 1.22,
+      "vdw_radius": 1.87,
+      "ball_and_stick_radius": 0.39,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          194,
+          143,
+          143
+        ],
+        "pastel": [
+          221,
+          193,
+          193
+        ],
+        "modern": [
+          172,
+          132,
+          132
+        ],
+        "default": [
+          194,
+          143,
+          143
+        ],
+        "monochrome": [
+          158,
+          158,
+          158
+        ]
+      }
+    },
+    "Ge": {
+      "atomic_number": 32,
+      "covalent_radius": 1.2,
+      "vdw_radius": 2.11,
+      "ball_and_stick_radius": 0.384,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          102,
+          143,
+          143
+        ],
+        "pastel": [
+          171,
+          193,
+          193
+        ],
+        "modern": [
+          100,
+          132,
+          132
+        ],
+        "default": [
+          102,
+          143,
+          143
+        ],
+        "monochrome": [
+          131,
+          131,
+          131
+        ]
+      }
+    },
+    "As": {
+      "atomic_number": 33,
+      "covalent_radius": 1.19,
+      "vdw_radius": 1.85,
+      "ball_and_stick_radius": 0.381,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          189,
+          128,
+          227
+        ],
+        "pastel": [
+          219,
+          185,
+          240
+        ],
+        "modern": [
+          168,
+          120,
+          197
+        ],
+        "default": [
+          189,
+          128,
+          227
+        ],
+        "monochrome": [
+          158,
+          158,
+          158
+        ]
+      }
+    },
+    "Se": {
+      "atomic_number": 34,
+      "covalent_radius": 1.2,
+      "vdw_radius": 1.9,
+      "ball_and_stick_radius": 0.384,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          255,
+          161,
+          0
+        ],
+        "pastel": [
+          255,
+          203,
+          115
+        ],
+        "modern": [
+          219,
+          146,
+          20
+        ],
+        "default": [
+          255,
+          161,
+          0
+        ],
+        "monochrome": [
+          171,
+          171,
+          171
+        ]
+      }
+    },
+    "Br": {
+      "atomic_number": 35,
+      "covalent_radius": 1.2,
+      "vdw_radius": 1.85,
+      "ball_and_stick_radius": 0.384,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          166,
+          41,
+          41
+        ],
+        "pastel": [
+          206,
+          137,
+          137
+        ],
+        "modern": [
+          150,
+          52,
+          52
+        ],
+        "default": [
+          166,
+          41,
+          41
+        ],
+        "monochrome": [
+          78,
+          78,
+          78
+        ]
+      }
+    },
+    "Kr": {
+      "atomic_number": 36,
+      "covalent_radius": 1.16,
+      "vdw_radius": 2.02,
+      "ball_and_stick_radius": 0.371,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          92,
+          184,
+          209
+        ],
+        "pastel": [
+          165,
+          216,
+          230
+        ],
+        "modern": [
+          92,
+          164,
+          183
+        ],
+        "default": [
+          92,
+          184,
+          209
+        ],
+        "monochrome": [
+          159,
+          159,
+          159
+        ]
+      }
+    },
+    "Rb": {
+      "atomic_number": 37,
+      "covalent_radius": 2.2,
+      "vdw_radius": 3.03,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          112,
+          46,
+          176
+        ],
+        "pastel": [
+          176,
+          140,
+          212
+        ],
+        "modern": [
+          108,
+          56,
+          158
+        ],
+        "default": [
+          112,
+          46,
+          176
+        ],
+        "monochrome": [
+          81,
+          81,
+          81
+        ]
+      }
+    },
+    "Sr": {
+      "atomic_number": 38,
+      "covalent_radius": 1.95,
+      "vdw_radius": 2.49,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          255,
+          0
+        ],
+        "pastel": [
+          115,
+          255,
+          115
+        ],
+        "modern": [
+          20,
+          219,
+          20
+        ],
+        "default": [
+          0,
+          255,
+          0
+        ],
+        "monochrome": [
+          150,
+          150,
+          150
+        ]
+      }
+    },
+    "Y": {
+      "atomic_number": 39,
+      "covalent_radius": 1.9,
+      "vdw_radius": 2.4,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          148,
+          255,
+          255
+        ],
+        "pastel": [
+          196,
+          255,
+          255
+        ],
+        "modern": [
+          136,
+          219,
+          219
+        ],
+        "default": [
+          148,
+          255,
+          255
+        ],
+        "monochrome": [
+          223,
+          223,
+          223
+        ]
+      }
+    },
+    "Zr": {
+      "atomic_number": 40,
+      "covalent_radius": 1.75,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          148,
+          224,
+          224
+        ],
+        "pastel": [
+          196,
+          238,
+          238
+        ],
+        "modern": [
+          136,
+          195,
+          195
+        ],
+        "default": [
+          148,
+          224,
+          224
+        ],
+        "monochrome": [
+          201,
+          201,
+          201
+        ]
+      }
+    },
+    "Nb": {
+      "atomic_number": 41,
+      "covalent_radius": 1.64,
+      "vdw_radius": 2.15,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          115,
+          194,
+          201
+        ],
+        "pastel": [
+          178,
+          221,
+          225
+        ],
+        "modern": [
+          110,
+          172,
+          177
+        ],
+        "default": [
+          115,
+          194,
+          201
+        ],
+        "monochrome": [
+          171,
+          171,
+          171
+        ]
+      }
+    },
+    "Mo": {
+      "atomic_number": 42,
+      "covalent_radius": 1.54,
+      "vdw_radius": 2.1,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          84,
+          181,
+          181
+        ],
+        "pastel": [
+          161,
+          214,
+          214
+        ],
+        "modern": [
+          86,
+          162,
+          162
+        ],
+        "default": [
+          84,
+          181,
+          181
+        ],
+        "monochrome": [
+          152,
+          152,
+          152
+        ]
+      }
+    },
+    "Tc": {
+      "atomic_number": 43,
+      "covalent_radius": 1.47,
+      "vdw_radius": 2.05,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          59,
+          158,
+          158
+        ],
+        "pastel": [
+          147,
+          202,
+          202
+        ],
+        "modern": [
+          66,
+          144,
+          144
+        ],
+        "default": [
+          59,
+          158,
+          158
+        ],
+        "monochrome": [
+          128,
+          128,
+          128
+        ]
+      },
+      "provisional": true
+    },
+    "Ru": {
+      "atomic_number": 44,
+      "covalent_radius": 1.46,
+      "vdw_radius": 2.05,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          36,
+          143,
+          143
+        ],
+        "pastel": [
+          135,
+          193,
+          193
+        ],
+        "modern": [
+          48,
+          132,
+          132
+        ],
+        "default": [
+          36,
+          143,
+          143
+        ],
+        "monochrome": [
+          111,
+          111,
+          111
+        ]
+      }
+    },
+    "Rh": {
+      "atomic_number": 45,
+      "covalent_radius": 1.42,
+      "vdw_radius": 2.0,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          10,
+          125,
+          140
+        ],
+        "pastel": [
+          120,
+          184,
+          192
+        ],
+        "modern": [
+          28,
+          118,
+          130
+        ],
+        "default": [
+          10,
+          125,
+          140
+        ],
+        "monochrome": [
+          92,
+          92,
+          92
+        ]
+      }
+    },
+    "Pd": {
+      "atomic_number": 46,
+      "covalent_radius": 1.39,
+      "vdw_radius": 2.05,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          105,
+          133
+        ],
+        "pastel": [
+          115,
+          172,
+          188
+        ],
+        "modern": [
+          20,
+          102,
+          124
+        ],
+        "default": [
+          0,
+          105,
+          133
+        ],
+        "monochrome": [
+          77,
+          77,
+          77
+        ]
+      }
+    },
+    "Ag": {
+      "atomic_number": 47,
+      "covalent_radius": 1.45,
+      "vdw_radius": 1.72,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          192,
+          192,
+          192
+        ],
+        "pastel": [
+          220,
+          220,
+          220
+        ],
+        "modern": [
+          170,
+          170,
+          170
+        ],
+        "default": [
+          192,
+          192,
+          192
+        ],
+        "monochrome": [
+          192,
+          192,
+          192
+        ]
+      }
+    },
+    "Cd": {
+      "atomic_number": 48,
+      "covalent_radius": 1.44,
+      "vdw_radius": 1.58,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          255,
+          217,
+          143
+        ],
+        "pastel": [
+          255,
+          234,
+          193
+        ],
+        "modern": [
+          219,
+          190,
+          132
+        ],
+        "default": [
+          255,
+          217,
+          143
+        ],
+        "monochrome": [
+          220,
+          220,
+          220
+        ]
+      }
+    },
+    "In": {
+      "atomic_number": 49,
+      "covalent_radius": 1.42,
+      "vdw_radius": 1.93,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          166,
+          117,
+          115
+        ],
+        "pastel": [
+          206,
+          179,
+          178
+        ],
+        "modern": [
+          150,
+          112,
+          110
+        ],
+        "default": [
+          166,
+          117,
+          115
+        ],
+        "monochrome": [
+          131,
+          131,
+          131
+        ]
+      }
+    },
+    "Sn": {
+      "atomic_number": 50,
+      "covalent_radius": 1.39,
+      "vdw_radius": 2.17,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          102,
+          128,
+          128
+        ],
+        "pastel": [
+          171,
+          185,
+          185
+        ],
+        "modern": [
+          100,
+          120,
+          120
+        ],
+        "default": [
+          102,
+          128,
+          128
+        ],
+        "monochrome": [
+          120,
+          120,
+          120
+        ]
+      }
+    },
+    "Sb": {
+      "atomic_number": 51,
+      "covalent_radius": 1.39,
+      "vdw_radius": 2.06,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          158,
+          99,
+          181
+        ],
+        "pastel": [
+          202,
+          169,
+          214
+        ],
+        "modern": [
+          144,
+          98,
+          162
+        ],
+        "default": [
+          158,
+          99,
+          181
+        ],
+        "monochrome": [
+          126,
+          126,
+          126
+        ]
+      }
+    },
+    "Te": {
+      "atomic_number": 52,
+      "covalent_radius": 1.38,
+      "vdw_radius": 2.06,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          212,
+          122,
+          0
+        ],
+        "pastel": [
+          231,
+          182,
+          115
+        ],
+        "modern": [
+          186,
+          116,
+          20
+        ],
+        "default": [
+          212,
+          122,
+          0
+        ],
+        "monochrome": [
+          135,
+          135,
+          135
+        ]
+      }
+    },
+    "I": {
+      "atomic_number": 53,
+      "covalent_radius": 1.39,
+      "vdw_radius": 1.98,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          148,
+          0,
+          148
+        ],
+        "pastel": [
+          196,
+          115,
+          196
+        ],
+        "modern": [
+          136,
+          20,
+          136
+        ],
+        "default": [
+          148,
+          0,
+          148
+        ],
+        "monochrome": [
+          61,
+          61,
+          61
+        ]
+      }
+    },
+    "Xe": {
+      "atomic_number": 54,
+      "covalent_radius": 1.4,
+      "vdw_radius": 2.16,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          66,
+          158,
+          176
+        ],
+        "pastel": [
+          151,
+          202,
+          212
+        ],
+        "modern": [
+          72,
+          144,
+          158
+        ],
+        "default": [
+          66,
+          158,
+          176
+        ],
+        "monochrome": [
+          133,
+          133,
+          133
+        ]
+      }
+    },
+    "Cs": {
+      "atomic_number": 55,
+      "covalent_radius": 2.44,
+      "vdw_radius": 3.43,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          87,
+          23,
+          143
+        ],
+        "pastel": [
+          163,
+          127,
+          193
+        ],
+        "modern": [
+          88,
+          38,
+          132
+        ],
+        "default": [
+          87,
+          23,
+          143
+        ],
+        "monochrome": [
+          56,
+          56,
+          56
+        ]
+      }
+    },
+    "Ba": {
+      "atomic_number": 56,
+      "covalent_radius": 2.15,
+      "vdw_radius": 2.68,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          201,
+          0
+        ],
+        "pastel": [
+          115,
+          225,
+          115
+        ],
+        "modern": [
+          20,
+          177,
+          20
+        ],
+        "default": [
+          0,
+          201,
+          0
+        ],
+        "monochrome": [
+          118,
+          118,
+          118
+        ]
+      }
+    },
+    "La": {
+      "atomic_number": 57,
+      "covalent_radius": 2.07,
+      "vdw_radius": 2.5,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          112,
+          212,
+          255
+        ],
+        "pastel": [
+          176,
+          231,
+          255
+        ],
+        "modern": [
+          108,
+          186,
+          219
+        ],
+        "default": [
+          112,
+          212,
+          255
+        ],
+        "monochrome": [
+          187,
+          187,
+          187
+        ]
+      }
+    },
+    "Ce": {
+      "atomic_number": 58,
+      "covalent_radius": 2.04,
+      "vdw_radius": 2.48,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          255,
+          255,
+          199
+        ],
+        "pastel": [
+          255,
+          255,
+          224
+        ],
+        "modern": [
+          219,
+          219,
+          176
+        ],
+        "default": [
+          255,
+          255,
+          199
+        ],
+        "monochrome": [
+          249,
+          249,
+          249
+        ]
+      }
+    },
+    "Pr": {
+      "atomic_number": 59,
+      "covalent_radius": 2.03,
+      "vdw_radius": 2.47,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          217,
+          255,
+          199
+        ],
+        "pastel": [
+          234,
+          255,
+          224
+        ],
+        "modern": [
+          190,
+          219,
+          176
+        ],
+        "default": [
+          217,
+          255,
+          199
+        ],
+        "monochrome": [
+          237,
+          237,
+          237
+        ]
+      }
+    },
+    "Nd": {
+      "atomic_number": 60,
+      "covalent_radius": 2.01,
+      "vdw_radius": 2.45,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          199,
+          255,
+          199
+        ],
+        "pastel": [
+          224,
+          255,
+          224
+        ],
+        "modern": [
+          176,
+          219,
+          176
+        ],
+        "default": [
+          199,
+          255,
+          199
+        ],
+        "monochrome": [
+          232,
+          232,
+          232
+        ]
+      }
+    },
+    "Pm": {
+      "atomic_number": 61,
+      "covalent_radius": 1.99,
+      "vdw_radius": 2.43,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          163,
+          255,
+          199
+        ],
+        "pastel": [
+          204,
+          255,
+          224
+        ],
+        "modern": [
+          148,
+          219,
+          176
+        ],
+        "default": [
+          163,
+          255,
+          199
+        ],
+        "monochrome": [
+          221,
+          221,
+          221
+        ]
+      },
+      "provisional": true
+    },
+    "Sm": {
+      "atomic_number": 62,
+      "covalent_radius": 1.98,
+      "vdw_radius": 2.42,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          143,
+          255,
+          199
+        ],
+        "pastel": [
+          193,
+          255,
+          224
+        ],
+        "modern": [
+          132,
+          219,
+          176
+        ],
+        "default": [
+          143,
+          255,
+          199
+        ],
+        "monochrome": [
+          215,
+          215,
+          215
+        ]
+      }
+    },
+    "Eu": {
+      "atomic_number": 63,
+      "covalent_radius": 1.98,
+      "vdw_radius": 2.4,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          97,
+          255,
+          199
+        ],
+        "pastel": [
+          168,
+          255,
+          224
+        ],
+        "modern": [
+          96,
+          219,
+          176
+        ],
+        "default": [
+          97,
+          255,
+          199
+        ],
+        "monochrome": [
+          201,
+          201,
+          201
+        ]
+      }
+    },
+    "Gd": {
+      "atomic_number": 64,
+      "covalent_radius": 1.96,
+      "vdw_radius": 2.38,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          69,
+          255,
+          199
+        ],
+        "pastel": [
+          153,
+          255,
+          224
+        ],
+        "modern": [
+          74,
+          219,
+          176
+        ],
+        "default": [
+          69,
+          255,
+          199
+        ],
+        "monochrome": [
+          193,
+          193,
+          193
+        ]
+      }
+    },
+    "Tb": {
+      "atomic_number": 65,
+      "covalent_radius": 1.94,
+      "vdw_radius": 2.37,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          48,
+          255,
+          199
+        ],
+        "pastel": [
+          141,
+          255,
+          224
+        ],
+        "modern": [
+          58,
+          219,
+          176
+        ],
+        "default": [
+          48,
+          255,
+          199
+        ],
+        "monochrome": [
+          187,
+          187,
+          187
+        ]
+      }
+    },
+    "Dy": {
+      "atomic_number": 66,
+      "covalent_radius": 1.92,
+      "vdw_radius": 2.35,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          31,
+          255,
+          199
+        ],
+        "pastel": [
+          132,
+          255,
+          224
+        ],
+        "modern": [
+          45,
+          219,
+          176
+        ],
+        "default": [
+          31,
+          255,
+          199
+        ],
+        "monochrome": [
+          182,
+          182,
+          182
+        ]
+      }
+    },
+    "Ho": {
+      "atomic_number": 67,
+      "covalent_radius": 1.92,
+      "vdw_radius": 2.33,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          255,
+          156
+        ],
+        "pastel": [
+          115,
+          255,
+          201
+        ],
+        "modern": [
+          20,
+          219,
+          142
+        ],
+        "default": [
+          0,
+          255,
+          156
+        ],
+        "monochrome": [
+          167,
+          167,
+          167
+        ]
+      }
+    },
+    "Er": {
+      "atomic_number": 68,
+      "covalent_radius": 1.89,
+      "vdw_radius": 2.32,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          230,
+          117
+        ],
+        "pastel": [
+          115,
+          241,
+          179
+        ],
+        "modern": [
+          20,
+          200,
+          112
+        ],
+        "default": [
+          0,
+          230,
+          117
+        ],
+        "monochrome": [
+          148,
+          148,
+          148
+        ]
+      }
+    },
+    "Tm": {
+      "atomic_number": 69,
+      "covalent_radius": 1.9,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          212,
+          82
+        ],
+        "pastel": [
+          115,
+          231,
+          160
+        ],
+        "modern": [
+          20,
+          186,
+          84
+        ],
+        "default": [
+          0,
+          212,
+          82
+        ],
+        "monochrome": [
+          134,
+          134,
+          134
+        ]
+      }
+    },
+    "Yb": {
+      "atomic_number": 70,
+      "covalent_radius": 1.87,
+      "vdw_radius": 2.28,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          191,
+          56
+        ],
+        "pastel": [
+          115,
+          220,
+          146
+        ],
+        "modern": [
+          20,
+          169,
+          64
+        ],
+        "default": [
+          0,
+          191,
+          56
+        ],
+        "monochrome": [
+          119,
+          119,
+          119
+        ]
+      }
+    },
+    "Lu": {
+      "atomic_number": 71,
+      "covalent_radius": 1.87,
+      "vdw_radius": 2.27,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          171,
+          36
+        ],
+        "pastel": [
+          115,
+          209,
+          135
+        ],
+        "modern": [
+          20,
+          154,
+          48
+        ],
+        "default": [
+          0,
+          171,
+          36
+        ],
+        "monochrome": [
+          104,
+          104,
+          104
+        ]
+      }
+    },
+    "Hf": {
+      "atomic_number": 72,
+      "covalent_radius": 1.75,
+      "vdw_radius": 2.25,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          77,
+          194,
+          255
+        ],
+        "pastel": [
+          157,
+          221,
+          255
+        ],
+        "modern": [
+          80,
+          172,
+          219
+        ],
+        "default": [
+          77,
+          194,
+          255
+        ],
+        "monochrome": [
+          166,
+          166,
+          166
+        ]
+      }
+    },
+    "Ta": {
+      "atomic_number": 73,
+      "covalent_radius": 1.7,
+      "vdw_radius": 2.2,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          77,
+          166,
+          255
+        ],
+        "pastel": [
+          157,
+          206,
+          255
+        ],
+        "modern": [
+          80,
+          150,
+          219
+        ],
+        "default": [
+          77,
+          166,
+          255
+        ],
+        "monochrome": [
+          150,
+          150,
+          150
+        ]
+      }
+    },
+    "W": {
+      "atomic_number": 74,
+      "covalent_radius": 1.62,
+      "vdw_radius": 2.1,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          33,
+          148,
+          214
+        ],
+        "pastel": [
+          133,
+          196,
+          232
+        ],
+        "modern": [
+          46,
+          136,
+          187
+        ],
+        "default": [
+          33,
+          148,
+          214
+        ],
+        "monochrome": [
+          121,
+          121,
+          121
+        ]
+      }
+    },
+    "Re": {
+      "atomic_number": 75,
+      "covalent_radius": 1.51,
+      "vdw_radius": 2.05,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          38,
+          125,
+          171
+        ],
+        "pastel": [
+          136,
+          184,
+          209
+        ],
+        "modern": [
+          50,
+          118,
+          154
+        ],
+        "default": [
+          38,
+          125,
+          171
+        ],
+        "monochrome": [
+          104,
+          104,
+          104
+        ]
+      }
+    },
+    "Os": {
+      "atomic_number": 76,
+      "covalent_radius": 1.44,
+      "vdw_radius": 2.0,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          38,
+          102,
+          150
+        ],
+        "pastel": [
+          136,
+          171,
+          197
+        ],
+        "modern": [
+          50,
+          100,
+          137
+        ],
+        "default": [
+          38,
+          102,
+          150
+        ],
+        "monochrome": [
+          88,
+          88,
+          88
+        ]
+      }
+    },
+    "Ir": {
+      "atomic_number": 77,
+      "covalent_radius": 1.41,
+      "vdw_radius": 2.0,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          23,
+          84,
+          135
+        ],
+        "pastel": [
+          127,
+          161,
+          189
+        ],
+        "modern": [
+          38,
+          86,
+          126
+        ],
+        "default": [
+          23,
+          84,
+          135
+        ],
+        "monochrome": [
+          72,
+          72,
+          72
+        ]
+      }
+    },
+    "Pt": {
+      "atomic_number": 78,
+      "covalent_radius": 1.36,
+      "vdw_radius": 2.05,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          208,
+          208,
+          224
+        ],
+        "pastel": [
+          229,
+          229,
+          238
+        ],
+        "modern": [
+          183,
+          183,
+          195
+        ],
+        "default": [
+          208,
+          208,
+          224
+        ],
+        "monochrome": [
+          210,
+          210,
+          210
+        ]
+      }
+    },
+    "Au": {
+      "atomic_number": 79,
+      "covalent_radius": 1.36,
+      "vdw_radius": 1.66,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          255,
+          209,
+          35
+        ],
+        "pastel": [
+          255,
+          230,
+          134
+        ],
+        "modern": [
+          219,
+          183,
+          48
+        ],
+        "default": [
+          255,
+          209,
+          35
+        ],
+        "monochrome": [
+          203,
+          203,
+          203
+        ]
+      }
+    },
+    "Hg": {
+      "atomic_number": 80,
+      "covalent_radius": 1.32,
+      "vdw_radius": 1.55,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          184,
+          184,
+          208
+        ],
+        "pastel": [
+          216,
+          216,
+          229
+        ],
+        "modern": [
+          164,
+          164,
+          183
+        ],
+        "default": [
+          184,
+          184,
+          208
+        ],
+        "monochrome": [
+          187,
+          187,
+          187
+        ]
+      }
+    },
+    "Tl": {
+      "atomic_number": 81,
+      "covalent_radius": 1.45,
+      "vdw_radius": 1.96,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          166,
+          84,
+          77
+        ],
+        "pastel": [
+          206,
+          161,
+          157
+        ],
+        "modern": [
+          150,
+          86,
+          80
+        ],
+        "default": [
+          166,
+          84,
+          77
+        ],
+        "monochrome": [
+          108,
+          108,
+          108
+        ]
+      }
+    },
+    "Pb": {
+      "atomic_number": 82,
+      "covalent_radius": 1.46,
+      "vdw_radius": 2.02,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          87,
+          89,
+          97
+        ],
+        "pastel": [
+          163,
+          164,
+          168
+        ],
+        "modern": [
+          88,
+          90,
+          96
+        ],
+        "default": [
+          87,
+          89,
+          97
+        ],
+        "monochrome": [
+          89,
+          89,
+          89
+        ]
+      }
+    },
+    "Bi": {
+      "atomic_number": 83,
+      "covalent_radius": 1.48,
+      "vdw_radius": 2.07,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          158,
+          79,
+          181
+        ],
+        "pastel": [
+          202,
+          158,
+          214
+        ],
+        "modern": [
+          144,
+          82,
+          162
+        ],
+        "default": [
+          158,
+          79,
+          181
+        ],
+        "monochrome": [
+          114,
+          114,
+          114
+        ]
+      }
+    },
+    "Po": {
+      "atomic_number": 84,
+      "covalent_radius": 1.4,
+      "vdw_radius": 1.97,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          171,
+          92,
+          0
+        ],
+        "pastel": [
+          209,
+          165,
+          115
+        ],
+        "modern": [
+          154,
+          92,
+          20
+        ],
+        "default": [
+          171,
+          92,
+          0
+        ],
+        "monochrome": [
+          105,
+          105,
+          105
+        ]
+      }
+    },
+    "At": {
+      "atomic_number": 85,
+      "covalent_radius": 1.5,
+      "vdw_radius": 2.02,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          117,
+          79,
+          69
+        ],
+        "pastel": [
+          179,
+          158,
+          153
+        ],
+        "modern": [
+          112,
+          82,
+          74
+        ],
+        "default": [
+          117,
+          79,
+          69
+        ],
+        "monochrome": [
+          89,
+          89,
+          89
+        ]
+      },
+      "provisional": true
+    },
+    "Rn": {
+      "atomic_number": 86,
+      "covalent_radius": 1.5,
+      "vdw_radius": 2.2,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          66,
+          130,
+          150
+        ],
+        "pastel": [
+          151,
+          186,
+          197
+        ],
+        "modern": [
+          72,
+          122,
+          137
+        ],
+        "default": [
+          66,
+          130,
+          150
+        ],
+        "monochrome": [
+          113,
+          113,
+          113
+        ]
+      },
+      "provisional": true
+    },
+    "Fr": {
+      "atomic_number": 87,
+      "covalent_radius": 2.6,
+      "vdw_radius": 3.48,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          66,
+          0,
+          102
+        ],
+        "pastel": [
+          151,
+          115,
+          171
+        ],
+        "modern": [
+          72,
+          20,
+          100
+        ],
+        "default": [
+          66,
+          0,
+          102
+        ],
+        "monochrome": [
+          31,
+          31,
+          31
+        ]
+      },
+      "provisional": true
+    },
+    "Ra": {
+      "atomic_number": 88,
+      "covalent_radius": 2.21,
+      "vdw_radius": 2.83,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          125,
+          0
+        ],
+        "pastel": [
+          115,
+          184,
+          115
+        ],
+        "modern": [
+          20,
+          118,
+          20
+        ],
+        "default": [
+          0,
+          125,
+          0
+        ],
+        "monochrome": [
+          73,
+          73,
+          73
+        ]
+      },
+      "provisional": true
+    },
+    "Ac": {
+      "atomic_number": 89,
+      "covalent_radius": 2.15,
+      "vdw_radius": 2.6,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          112,
+          171,
+          250
+        ],
+        "pastel": [
+          176,
+          209,
+          252
+        ],
+        "modern": [
+          108,
+          154,
+          215
+        ],
+        "default": [
+          112,
+          171,
+          250
+        ],
+        "monochrome": [
+          162,
+          162,
+          162
+        ]
+      },
+      "provisional": true
+    },
+    "Th": {
+      "atomic_number": 90,
+      "covalent_radius": 2.06,
+      "vdw_radius": 2.4,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          186,
+          255
+        ],
+        "pastel": [
+          115,
+          217,
+          255
+        ],
+        "modern": [
+          20,
+          165,
+          219
+        ],
+        "default": [
+          0,
+          186,
+          255
+        ],
+        "monochrome": [
+          138,
+          138,
+          138
+        ]
+      },
+      "provisional": true
+    },
+    "Pa": {
+      "atomic_number": 91,
+      "covalent_radius": 2.0,
+      "vdw_radius": 2.4,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          161,
+          255
+        ],
+        "pastel": [
+          115,
+          203,
+          255
+        ],
+        "modern": [
+          20,
+          146,
+          219
+        ],
+        "default": [
+          0,
+          161,
+          255
+        ],
+        "monochrome": [
+          124,
+          124,
+          124
+        ]
+      },
+      "provisional": true
+    },
+    "U": {
+      "atomic_number": 92,
+      "covalent_radius": 1.96,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          143,
+          255
+        ],
+        "pastel": [
+          115,
+          193,
+          255
+        ],
+        "modern": [
+          20,
+          132,
+          219
+        ],
+        "default": [
+          0,
+          143,
+          255
+        ],
+        "monochrome": [
+          113,
+          113,
+          113
+        ]
+      },
+      "provisional": true
+    },
+    "Np": {
+      "atomic_number": 93,
+      "covalent_radius": 1.9,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          128,
+          255
+        ],
+        "pastel": [
+          115,
+          185,
+          255
+        ],
+        "modern": [
+          20,
+          120,
+          219
+        ],
+        "default": [
+          0,
+          128,
+          255
+        ],
+        "monochrome": [
+          104,
+          104,
+          104
+        ]
+      },
+      "provisional": true
+    },
+    "Pu": {
+      "atomic_number": 94,
+      "covalent_radius": 1.87,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          0,
+          107,
+          255
+        ],
+        "pastel": [
+          115,
+          174,
+          255
+        ],
+        "modern": [
+          20,
+          104,
+          219
+        ],
+        "default": [
+          0,
+          107,
+          255
+        ],
+        "monochrome": [
+          92,
+          92,
+          92
+        ]
+      },
+      "provisional": true
+    },
+    "Am": {
+      "atomic_number": 95,
+      "covalent_radius": 1.8,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          84,
+          92,
+          242
+        ],
+        "pastel": [
+          161,
+          165,
+          248
+        ],
+        "modern": [
+          86,
+          92,
+          209
+        ],
+        "default": [
+          84,
+          92,
+          242
+        ],
+        "monochrome": [
+          107,
+          107,
+          107
+        ]
+      },
+      "provisional": true
+    },
+    "Cm": {
+      "atomic_number": 96,
+      "covalent_radius": 1.69,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          120,
+          92,
+          227
+        ],
+        "pastel": [
+          181,
+          165,
+          240
+        ],
+        "modern": [
+          114,
+          92,
+          197
+        ],
+        "default": [
+          120,
+          92,
+          227
+        ],
+        "monochrome": [
+          116,
+          116,
+          116
+        ]
+      },
+      "provisional": true
+    },
+    "Bk": {
+      "atomic_number": 97,
+      "covalent_radius": 1.68,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          138,
+          79,
+          227
+        ],
+        "pastel": [
+          191,
+          158,
+          240
+        ],
+        "modern": [
+          128,
+          82,
+          197
+        ],
+        "default": [
+          138,
+          79,
+          227
+        ],
+        "monochrome": [
+          114,
+          114,
+          114
+        ]
+      },
+      "provisional": true
+    },
+    "Cf": {
+      "atomic_number": 98,
+      "covalent_radius": 1.68,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          161,
+          54,
+          212
+        ],
+        "pastel": [
+          203,
+          144,
+          231
+        ],
+        "modern": [
+          146,
+          63,
+          186
+        ],
+        "default": [
+          161,
+          54,
+          212
+        ],
+        "monochrome": [
+          104,
+          104,
+          104
+        ]
+      },
+      "provisional": true
+    },
+    "Es": {
+      "atomic_number": 99,
+      "covalent_radius": 1.65,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          179,
+          31,
+          212
+        ],
+        "pastel": [
+          213,
+          132,
+          231
+        ],
+        "modern": [
+          160,
+          45,
+          186
+        ],
+        "default": [
+          179,
+          31,
+          212
+        ],
+        "monochrome": [
+          96,
+          96,
+          96
+        ]
+      },
+      "provisional": true
+    },
+    "Fm": {
+      "atomic_number": 100,
+      "covalent_radius": 1.67,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          179,
+          31,
+          186
+        ],
+        "pastel": [
+          213,
+          132,
+          217
+        ],
+        "modern": [
+          160,
+          45,
+          165
+        ],
+        "default": [
+          179,
+          31,
+          186
+        ],
+        "monochrome": [
+          93,
+          93,
+          93
+        ]
+      },
+      "provisional": true
+    },
+    "Md": {
+      "atomic_number": 101,
+      "covalent_radius": 1.73,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          179,
+          13,
+          166
+        ],
+        "pastel": [
+          213,
+          122,
+          206
+        ],
+        "modern": [
+          160,
+          31,
+          150
+        ],
+        "default": [
+          179,
+          13,
+          166
+        ],
+        "monochrome": [
+          80,
+          80,
+          80
+        ]
+      },
+      "provisional": true
+    },
+    "No": {
+      "atomic_number": 102,
+      "covalent_radius": 1.76,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          189,
+          13,
+          135
+        ],
+        "pastel": [
+          219,
+          122,
+          189
+        ],
+        "modern": [
+          168,
+          31,
+          126
+        ],
+        "default": [
+          189,
+          13,
+          135
+        ],
+        "monochrome": [
+          80,
+          80,
+          80
+        ]
+      },
+      "provisional": true
+    },
+    "Lr": {
+      "atomic_number": 103,
+      "covalent_radius": 1.61,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          199,
+          0,
+          102
+        ],
+        "pastel": [
+          224,
+          115,
+          171
+        ],
+        "modern": [
+          176,
+          20,
+          100
+        ],
+        "default": [
+          199,
+          0,
+          102
+        ],
+        "monochrome": [
+          71,
+          71,
+          71
+        ]
+      },
+      "provisional": true
+    },
+    "Rf": {
+      "atomic_number": 104,
+      "covalent_radius": 1.57,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          204,
+          0,
+          89
+        ],
+        "pastel": [
+          227,
+          115,
+          164
+        ],
+        "modern": [
+          180,
+          20,
+          90
+        ],
+        "default": [
+          204,
+          0,
+          89
+        ],
+        "monochrome": [
+          71,
+          71,
+          71
+        ]
+      },
+      "provisional": true
+    },
+    "Db": {
+      "atomic_number": 105,
+      "covalent_radius": 1.49,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          209,
+          0,
+          79
+        ],
+        "pastel": [
+          230,
+          115,
+          158
+        ],
+        "modern": [
+          183,
+          20,
+          82
+        ],
+        "default": [
+          209,
+          0,
+          79
+        ],
+        "monochrome": [
+          71,
+          71,
+          71
+        ]
+      },
+      "provisional": true
+    },
+    "Sg": {
+      "atomic_number": 106,
+      "covalent_radius": 1.43,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          217,
+          0,
+          69
+        ],
+        "pastel": [
+          234,
+          115,
+          153
+        ],
+        "modern": [
+          190,
+          20,
+          74
+        ],
+        "default": [
+          217,
+          0,
+          69
+        ],
+        "monochrome": [
+          73,
+          73,
+          73
+        ]
+      },
+      "provisional": true
+    },
+    "Bh": {
+      "atomic_number": 107,
+      "covalent_radius": 1.41,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          224,
+          0,
+          56
+        ],
+        "pastel": [
+          238,
+          115,
+          146
+        ],
+        "modern": [
+          195,
+          20,
+          64
+        ],
+        "default": [
+          224,
+          0,
+          56
+        ],
+        "monochrome": [
+          73,
+          73,
+          73
+        ]
+      },
+      "provisional": true
+    },
+    "Hs": {
+      "atomic_number": 108,
+      "covalent_radius": 1.34,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          230,
+          0,
+          46
+        ],
+        "pastel": [
+          241,
+          115,
+          140
+        ],
+        "modern": [
+          200,
+          20,
+          56
+        ],
+        "default": [
+          230,
+          0,
+          46
+        ],
+        "monochrome": [
+          74,
+          74,
+          74
+        ]
+      },
+      "provisional": true
+    },
+    "Mt": {
+      "atomic_number": 109,
+      "covalent_radius": 1.29,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.413,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          235,
+          0,
+          38
+        ],
+        "pastel": [
+          244,
+          115,
+          136
+        ],
+        "modern": [
+          204,
+          20,
+          50
+        ],
+        "default": [
+          235,
+          0,
+          38
+        ],
+        "monochrome": [
+          75,
+          75,
+          75
+        ]
+      },
+      "provisional": true
+    },
+    "Ds": {
+      "atomic_number": 110,
+      "covalent_radius": 1.28,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.41,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          230,
+          0,
+          26
+        ],
+        "pastel": [
+          241,
+          115,
+          129
+        ],
+        "modern": [
+          200,
+          20,
+          41
+        ],
+        "default": [
+          230,
+          0,
+          26
+        ],
+        "monochrome": [
+          72,
+          72,
+          72
+        ]
+      },
+      "provisional": true
+    },
+    "Rg": {
+      "atomic_number": 111,
+      "covalent_radius": 1.21,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.387,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          217,
+          0,
+          46
+        ],
+        "pastel": [
+          234,
+          115,
+          140
+        ],
+        "modern": [
+          190,
+          20,
+          56
+        ],
+        "default": [
+          217,
+          0,
+          46
+        ],
+        "monochrome": [
+          70,
+          70,
+          70
+        ]
+      },
+      "provisional": true
+    },
+    "Cn": {
+      "atomic_number": 112,
+      "covalent_radius": 1.22,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.39,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          200,
+          0,
+          68
+        ],
+        "pastel": [
+          225,
+          115,
+          152
+        ],
+        "modern": [
+          176,
+          20,
+          73
+        ],
+        "default": [
+          200,
+          0,
+          68
+        ],
+        "monochrome": [
+          68,
+          68,
+          68
+        ]
+      },
+      "provisional": true
+    },
+    "Nh": {
+      "atomic_number": 113,
+      "covalent_radius": 1.36,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          191,
+          160,
+          160
+        ],
+        "pastel": [
+          220,
+          203,
+          203
+        ],
+        "modern": [
+          169,
+          145,
+          145
+        ],
+        "default": [
+          191,
+          160,
+          160
+        ],
+        "monochrome": [
+          169,
+          169,
+          169
+        ]
+      },
+      "provisional": true
+    },
+    "Fl": {
+      "atomic_number": 114,
+      "covalent_radius": 1.43,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          160,
+          160,
+          160
+        ],
+        "pastel": [
+          203,
+          203,
+          203
+        ],
+        "modern": [
+          145,
+          145,
+          145
+        ],
+        "default": [
+          160,
+          160,
+          160
+        ],
+        "monochrome": [
+          160,
+          160,
+          160
+        ]
+      },
+      "provisional": true
+    },
+    "Mc": {
+      "atomic_number": 115,
+      "covalent_radius": 1.62,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          160,
+          112,
+          160
+        ],
+        "pastel": [
+          203,
+          176,
+          203
+        ],
+        "modern": [
+          145,
+          108,
+          145
+        ],
+        "default": [
+          160,
+          112,
+          160
+        ],
+        "monochrome": [
+          132,
+          132,
+          132
+        ]
+      },
+      "provisional": true
+    },
+    "Lv": {
+      "atomic_number": 116,
+      "covalent_radius": 1.75,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          160,
+          96,
+          112
+        ],
+        "pastel": [
+          203,
+          168,
+          176
+        ],
+        "modern": [
+          145,
+          95,
+          108
+        ],
+        "default": [
+          160,
+          96,
+          112
+        ],
+        "monochrome": [
+          117,
+          117,
+          117
+        ]
+      },
+      "provisional": true
+    },
+    "Ts": {
+      "atomic_number": 117,
+      "covalent_radius": 1.65,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          144,
+          192,
+          192
+        ],
+        "pastel": [
+          194,
+          220,
+          220
+        ],
+        "modern": [
+          133,
+          170,
+          170
+        ],
+        "default": [
+          144,
+          192,
+          192
+        ],
+        "monochrome": [
+          178,
+          178,
+          178
+        ]
+      },
+      "provisional": true
+    },
+    "Og": {
+      "atomic_number": 118,
+      "covalent_radius": 1.57,
+      "vdw_radius": 2.3,
+      "ball_and_stick_radius": 0.42,
+      "line_radius": 0.055,
+      "colors": {
+        "cpk": [
+          128,
+          160,
+          176
+        ],
+        "pastel": [
+          185,
+          203,
+          212
+        ],
+        "modern": [
+          120,
+          145,
+          158
+        ],
+        "default": [
+          128,
+          160,
+          176
+        ],
+        "monochrome": [
+          152,
+          152,
+          152
+        ]
+      },
+      "provisional": true
+    }
+  }
+}

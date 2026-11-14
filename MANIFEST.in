@@ -1,0 +1,41 @@
+include README.md
+include LICENSE
+include requirements.txt
+include requirements-dev.txt
+include requirements-lock-win.txt
+include requirements-dev-lock-win.txt
+include main.py
+include molecular_editor.py
+include pyproject.toml
+include setup.py
+recursive-include molecule_editor *.py *.json *.ico *.png *.svg *.md
+recursive-include native *.cpp *.hpp *.h
+recursive-include launcher *.cpp *.rc *.ico
+recursive-include docs *.md *.png
+prune docs/archive
+prune docs/internal
+prune docs/releases/1.2
+prune docs/releases/1.3
+exclude docs/developer/codex.md
+recursive-include tools *.py *.json
+recursive-include tests *.py *.json *.md *.txt *.xyz *.sdf *.dump *.log
+exclude tests/test_codex_docs.py
+exclude tests/test_beta_1_2_0_repository_hygiene.py
+prune test_calculation_logs
+prune sample_project
+include sample_project/README.md
+include sample_project/manifest.json
+include sample_project/crystal/minimal.cif
+include sample_project/gaussian_gjf/water_remote.gjf
+include sample_project/lammps/dump.lammpstrj
+include sample_project/lammps/in.lammps
+include sample_project/lammps/log.lammps
+include sample_project/others/water.xyz
+include sample_project/psi4/water.dat
+include sample_project/xtb/water.xyz
+include sample_project/xtb/xtb.log
+recursive-exclude * __pycache__ *.py[cod] .pytest_cache .mypy_cache .ruff_cache
+prune dist
+prune build
+prune .git
+include docs/docs_manifest.toml

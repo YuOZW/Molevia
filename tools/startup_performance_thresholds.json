@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "default_max_regression_ratio": 1.15,
+  "minimum_success_rate": 1.0,
+  "cases": {
+    "empty": {
+      "metrics": {
+        "first_events_seconds_median": {"max_regression_ratio": 1.12, "max_regression_seconds": 0.03}
+      }
+    },
+    "startup_water": {
+      "metrics": {
+        "finished_seconds_median": {"max_regression_ratio": 1.15, "max_regression_seconds": 0.04}
+      }
+    },
+    "startup_dummy_50000": {
+      "metrics": {
+        "first_visual_commit_seconds_median": {"max_regression_ratio": 1.18, "max_regression_seconds": 0.08},
+        "build_bonds_seconds_median": {"max_regression_ratio": 1.20, "max_regression_seconds": 0.03}
+      }
+    },
+    "after_dummy_50000": {
+      "metrics": {
+        "first_visual_commit_seconds_median": {"max_regression_ratio": 1.18, "max_regression_seconds": 0.08}
+      }
+    },
+    "startup_gaussian_major_cis": {
+      "metrics": {
+        "finished_seconds_median": {"max_regression_ratio": 1.18, "max_regression_seconds": 0.08}
+      }
+    },
+    "startup_xyz_multiframe": {
+      "metrics": {
+        "finished_seconds_median": {"max_regression_ratio": 1.18, "max_regression_seconds": 0.06}
+      }
+    },
+    "startup_cif_all": {
+      "metrics": {
+        "finished_seconds_median": {"max_regression_ratio": 1.18, "max_regression_seconds": 0.08}
+      }
+    },
+    "startup_fchk_comp7": {
+      "metrics": {
+        "finished_seconds_median": {"max_regression_ratio": 1.18, "max_regression_seconds": 0.06}
+      }
+    }
+  }
+}

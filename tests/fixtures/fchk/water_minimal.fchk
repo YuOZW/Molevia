@@ -1,0 +1,20 @@
+Water minimal synthetic fchk
+# HF/STO-3G
+Number of atoms                            I                3
+Charge                                     I                0
+Multiplicity                               I                1
+Number of alpha electrons                  I                5
+Number of beta electrons                   I                5
+Number of basis functions                  I                7
+Number of independent functions            I                7
+Total Energy                               R       -7.600000000000E+01
+Atomic numbers                             I   N=           3
+ 8 1 1
+Current cartesian coordinates              R   N=           9
+ 0.0000000000E+00 0.0000000000E+00 0.0000000000E+00 1.8088457163E+00 0.0000000000E+00 0.0000000000E+00 -4.5351004877E-01 1.7523372401E+00 0.0000000000E+00
+Alpha Orbital Energies                     R   N=           7
+ -20.0 -1.0 -0.5 -0.3 -0.1 0.2 0.4
+Mulliken Charges                           R   N=           3
+ -0.8 0.4 0.4
+Dipole Moment                              R   N=           3
+ 0.0 0.0 0.1

@@ -1,0 +1,9 @@
+Q-Chem 6.1
+$molecule
+0 1
+O 0.000000 0.000000 0.000000
+H 0.000000 0.000000 0.960000
+H 0.920000 0.000000 -0.240000
+$end
+SCF   energy in the final basis set = -76.0123456789
+Thank you very much for using Q-Chem.

@@ -1,0 +1,1779 @@
+{
+  "version": 3,
+  "geometry_templates": [
+    {
+      "id": "atom",
+      "name": "X (原子)",
+      "image": "assets/builder/geometry_atom.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      ],
+      "bonds": [],
+      "leaving_hydrogen_index": null
+    },
+    {
+      "id": "xh_linear",
+      "name": "XH直線型",
+      "image": "assets/builder/geometry_xh_linear.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      ],
+      "bonds": [
+        {
+          "i": 0,
+          "j": 1,
+          "order": 1
+        }
+      ],
+      "leaving_hydrogen_index": 1
+    },
+    {
+      "id": "xh2_linear",
+      "name": "XH2直線型",
+      "image": "assets/builder/geometry_xh2_linear.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": -1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      ],
+      "bonds": [
+        {
+          "i": 0,
+          "j": 1,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "order": 1
+        }
+      ],
+      "leaving_hydrogen_index": 1
+    },
+    {
+      "id": "xh2_bent",
+      "name": "XH2折れ線型",
+      "image": "assets/builder/geometry_xh2_bent.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": -0.2504,
+          "y": 0.9681,
+          "z": 0.0
+        }
+      ],
+      "bonds": [
+        {
+          "i": 0,
+          "j": 1,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "order": 1
+        }
+      ],
+      "leaving_hydrogen_index": 1
+    },
+    {
+      "id": "xh3_planar",
+      "name": "XH3平面型",
+      "image": "assets/builder/geometry_xh3_planar.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": -0.5,
+          "y": 0.866,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": -0.5,
+          "y": -0.866,
+          "z": 0.0
+        }
+      ],
+      "bonds": [
+        {
+          "i": 0,
+          "j": 1,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 3,
+          "order": 1
+        }
+      ],
+      "leaving_hydrogen_index": 1
+    },
+    {
+      "id": "xh3_pyramidal",
+      "name": "XH3三角錐型",
+      "image": "assets/builder/geometry_xh3_pyramidal.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.9367,
+          "y": 0.0,
+          "z": -0.35
+        },
+        {
+          "symbol": "H",
+          "x": -0.4684,
+          "y": 0.8112,
+          "z": -0.35
+        },
+        {
+          "symbol": "H",
+          "x": -0.4684,
+          "y": -0.8112,
+          "z": -0.35
+        }
+      ],
+      "bonds": [
+        {
+          "i": 0,
+          "j": 1,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 3,
+          "order": 1
+        }
+      ],
+      "leaving_hydrogen_index": 1
+    },
+    {
+      "id": "xh4_planar",
+      "name": "XH4平面型",
+      "image": "assets/builder/geometry_xh4_planar.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": 1.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": -1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": -1.0,
+          "z": 0.0
+        }
+      ],
+      "bonds": [
+        {
+          "i": 0,
+          "j": 1,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 3,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 4,
+          "order": 1
+        }
+      ],
+      "leaving_hydrogen_index": 1
+    },
+    {
+      "id": "xh4_tetrahedral",
+      "name": "XH4四面体型",
+      "image": "assets/builder/geometry_xh4_tetrahedral.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.5774,
+          "y": 0.5774,
+          "z": 0.5774
+        },
+        {
+          "symbol": "H",
+          "x": 0.5774,
+          "y": -0.5774,
+          "z": -0.5774
+        },
+        {
+          "symbol": "H",
+          "x": -0.5774,
+          "y": 0.5774,
+          "z": -0.5774
+        },
+        {
+          "symbol": "H",
+          "x": -0.5774,
+          "y": -0.5774,
+          "z": 0.5774
+        }
+      ],
+      "bonds": [
+        {
+          "i": 0,
+          "j": 1,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 3,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 4,
+          "order": 1
+        }
+      ],
+      "leaving_hydrogen_index": 1
+    },
+    {
+      "id": "xh5_trigonal_bipyramidal",
+      "name": "XH5三方両錘型",
+      "image": "assets/builder/geometry_xh5_trigonal_bipyramidal.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.1
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -1.1
+        },
+        {
+          "symbol": "H",
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": -0.5,
+          "y": 0.866,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": -0.5,
+          "y": -0.866,
+          "z": 0.0
+        }
+      ],
+      "bonds": [
+        {
+          "i": 0,
+          "j": 1,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 3,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 4,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 5,
+          "order": 1
+        }
+      ],
+      "leaving_hydrogen_index": 1
+    },
+    {
+      "id": "xh5_square_pyramidal",
+      "name": "XH5四角錐型",
+      "image": "assets/builder/geometry_xh5_square_pyramidal.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": 1.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": -1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": -1.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.1
+        }
+      ],
+      "bonds": [
+        {
+          "i": 0,
+          "j": 1,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 3,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 4,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 5,
+          "order": 1
+        }
+      ],
+      "leaving_hydrogen_index": 1
+    },
+    {
+      "id": "xh6_trigonal_prismatic",
+      "name": "XH6三角柱型",
+      "image": "assets/builder/geometry_xh6_trigonal_prismatic.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.8
+        },
+        {
+          "symbol": "H",
+          "x": -0.5,
+          "y": 0.866,
+          "z": 0.8
+        },
+        {
+          "symbol": "H",
+          "x": -0.5,
+          "y": -0.866,
+          "z": 0.8
+        },
+        {
+          "symbol": "H",
+          "x": 0.5,
+          "y": 0.866,
+          "z": -0.8
+        },
+        {
+          "symbol": "H",
+          "x": -1.0,
+          "y": 0.0,
+          "z": -0.8
+        },
+        {
+          "symbol": "H",
+          "x": 0.5,
+          "y": -0.866,
+          "z": -0.8
+        }
+      ],
+      "bonds": [
+        {
+          "i": 0,
+          "j": 1,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 3,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 4,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 5,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 6,
+          "order": 1
+        }
+      ],
+      "leaving_hydrogen_index": 1
+    },
+    {
+      "id": "xh6_octahedral",
+      "name": "XH6八面体型",
+      "image": "assets/builder/geometry_xh6_octahedral.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": -1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": 1.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": -1.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -1.0
+        }
+      ],
+      "bonds": [
+        {
+          "i": 0,
+          "j": 1,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 3,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 4,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 5,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 6,
+          "order": 1
+        }
+      ],
+      "leaving_hydrogen_index": 1
+    },
+    {
+      "id": "xh7_pentagonal_bipyramidal",
+      "name": "XH7五方両錘型",
+      "image": "assets/builder/geometry_xh7_pentagonal_bipyramidal.svg",
+      "central_atom_index": 0,
+      "atoms": [
+        {
+          "symbol": "X",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.1
+        },
+        {
+          "symbol": "H",
+          "x": 0.0,
+          "y": 0.0,
+          "z": -1.1
+        },
+        {
+          "symbol": "H",
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.309,
+          "y": 0.9511,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": -0.809,
+          "y": 0.5878,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": -0.809,
+          "y": -0.5878,
+          "z": 0.0
+        },
+        {
+          "symbol": "H",
+          "x": 0.309,
+          "y": -0.9511,
+          "z": 0.0
+        }
+      ],
+      "bonds": [
+        {
+          "i": 0,
+          "j": 1,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 3,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 4,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 5,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 6,
+          "order": 1
+        },
+        {
+          "i": 0,
+          "j": 7,
+          "order": 1
+        }
+      ],
+      "leaving_hydrogen_index": 1
+    }
+  ],
+  "element_options": {
+    "H": [
+      "atom"
+    ],
+    "He": [
+      "atom"
+    ],
+    "Li": [
+      "atom",
+      "xh_linear",
+      "xh2_linear"
+    ],
+    "Be": [
+      "atom",
+      "xh_linear",
+      "xh2_linear"
+    ],
+    "B": [
+      "atom",
+      "xh3_planar",
+      "xh4_tetrahedral"
+    ],
+    "C": [
+      "atom",
+      "xh_linear",
+      "xh2_linear",
+      "xh2_bent",
+      "xh3_planar",
+      "xh4_tetrahedral"
+    ],
+    "N": [
+      "atom",
+      "xh_linear",
+      "xh2_bent",
+      "xh3_planar",
+      "xh3_pyramidal",
+      "xh4_tetrahedral"
+    ],
+    "O": [
+      "atom",
+      "xh_linear",
+      "xh2_bent"
+    ],
+    "F": [
+      "atom",
+      "xh_linear"
+    ],
+    "Ne": [
+      "atom"
+    ],
+    "Na": [
+      "atom",
+      "xh_linear",
+      "xh2_linear"
+    ],
+    "Mg": [
+      "atom",
+      "xh_linear",
+      "xh2_linear"
+    ],
+    "Al": [
+      "atom",
+      "xh3_planar",
+      "xh4_tetrahedral"
+    ],
+    "Si": [
+      "atom",
+      "xh2_linear",
+      "xh3_planar",
+      "xh4_tetrahedral",
+      "xh6_octahedral"
+    ],
+    "P": [
+      "atom",
+      "xh3_pyramidal",
+      "xh5_trigonal_bipyramidal",
+      "xh6_octahedral"
+    ],
+    "S": [
+      "atom",
+      "xh2_bent",
+      "xh4_tetrahedral",
+      "xh6_octahedral"
+    ],
+    "Cl": [
+      "atom",
+      "xh_linear",
+      "xh3_pyramidal",
+      "xh5_square_pyramidal",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Ar": [
+      "atom"
+    ],
+    "K": [
+      "atom",
+      "xh_linear",
+      "xh2_linear"
+    ],
+    "Ca": [
+      "atom",
+      "xh_linear",
+      "xh2_linear"
+    ],
+    "Sc": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Ti": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "V": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Cr": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Mn": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Fe": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Co": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Ni": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Cu": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Zn": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Ga": [
+      "atom",
+      "xh3_planar",
+      "xh4_tetrahedral"
+    ],
+    "Ge": [
+      "atom",
+      "xh2_linear",
+      "xh3_planar",
+      "xh4_tetrahedral",
+      "xh6_octahedral"
+    ],
+    "As": [
+      "atom",
+      "xh3_pyramidal",
+      "xh5_trigonal_bipyramidal",
+      "xh6_octahedral"
+    ],
+    "Se": [
+      "atom",
+      "xh2_bent",
+      "xh4_tetrahedral",
+      "xh6_octahedral"
+    ],
+    "Br": [
+      "atom",
+      "xh_linear",
+      "xh3_pyramidal",
+      "xh5_square_pyramidal",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Kr": [
+      "atom",
+      "xh2_linear"
+    ],
+    "Rb": [
+      "atom",
+      "xh_linear",
+      "xh2_linear"
+    ],
+    "Sr": [
+      "atom",
+      "xh_linear",
+      "xh2_linear"
+    ],
+    "Y": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Zr": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Nb": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Mo": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Tc": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Ru": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Rh": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Pd": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Ag": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Cd": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "In": [
+      "atom",
+      "xh3_planar",
+      "xh4_tetrahedral"
+    ],
+    "Sn": [
+      "atom",
+      "xh2_linear",
+      "xh3_planar",
+      "xh4_tetrahedral",
+      "xh6_octahedral"
+    ],
+    "Sb": [
+      "atom",
+      "xh3_pyramidal",
+      "xh5_trigonal_bipyramidal",
+      "xh6_octahedral"
+    ],
+    "Te": [
+      "atom",
+      "xh2_bent",
+      "xh4_tetrahedral",
+      "xh6_octahedral"
+    ],
+    "I": [
+      "atom",
+      "xh_linear",
+      "xh3_pyramidal",
+      "xh5_square_pyramidal",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Xe": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh6_octahedral"
+    ],
+    "Cs": [
+      "atom",
+      "xh_linear",
+      "xh2_linear"
+    ],
+    "Ba": [
+      "atom",
+      "xh_linear",
+      "xh2_linear"
+    ],
+    "La": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Ce": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Pr": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Nd": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Pm": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Sm": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Eu": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Gd": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Tb": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Dy": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Ho": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Er": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Tm": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Yb": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Lu": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Hf": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Ta": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "W": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Re": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Os": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Ir": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Pt": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Au": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Hg": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Tl": [
+      "atom",
+      "xh3_planar",
+      "xh4_tetrahedral"
+    ],
+    "Pb": [
+      "atom",
+      "xh2_linear",
+      "xh3_planar",
+      "xh4_tetrahedral",
+      "xh6_octahedral"
+    ],
+    "Bi": [
+      "atom",
+      "xh3_pyramidal",
+      "xh5_trigonal_bipyramidal",
+      "xh6_octahedral"
+    ],
+    "Po": [
+      "atom",
+      "xh2_bent",
+      "xh4_tetrahedral",
+      "xh6_octahedral"
+    ],
+    "At": [
+      "atom",
+      "xh_linear",
+      "xh3_pyramidal",
+      "xh5_square_pyramidal",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Rn": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh6_octahedral"
+    ],
+    "Fr": [
+      "atom",
+      "xh_linear",
+      "xh2_linear"
+    ],
+    "Ra": [
+      "atom",
+      "xh_linear",
+      "xh2_linear"
+    ],
+    "Ac": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Th": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Pa": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "U": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Np": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Pu": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Am": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Cm": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Bk": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Cf": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Es": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Fm": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Md": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "No": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Lr": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Rf": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Db": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Sg": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Bh": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Hs": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Mt": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Ds": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Rg": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Cn": [
+      "atom",
+      "xh2_linear",
+      "xh4_planar",
+      "xh4_tetrahedral",
+      "xh5_trigonal_bipyramidal",
+      "xh5_square_pyramidal",
+      "xh6_octahedral",
+      "xh6_trigonal_prismatic",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Nh": [
+      "atom",
+      "xh3_planar",
+      "xh4_tetrahedral"
+    ],
+    "Fl": [
+      "atom",
+      "xh2_linear",
+      "xh3_planar",
+      "xh4_tetrahedral",
+      "xh6_octahedral"
+    ],
+    "Mc": [
+      "atom",
+      "xh3_pyramidal",
+      "xh5_trigonal_bipyramidal",
+      "xh6_octahedral"
+    ],
+    "Lv": [
+      "atom",
+      "xh2_bent",
+      "xh4_tetrahedral",
+      "xh6_octahedral"
+    ],
+    "Ts": [
+      "atom",
+      "xh_linear",
+      "xh3_pyramidal",
+      "xh5_square_pyramidal",
+      "xh7_pentagonal_bipyramidal"
+    ],
+    "Og": [
+      "atom"
+    ]
+  }
+}

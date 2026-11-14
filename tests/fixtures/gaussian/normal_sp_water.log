@@ -1,0 +1,23 @@
+ Entering Gaussian System
+ #p b3lyp/6-31g(d) sp
+
+Water SP synthetic fixture
+
+ Charge = 0 Multiplicity = 1
+ 5 alpha electrons 5 beta electrons
+ 7 basis functions, 21 primitive gaussians
+Standard orientation:
+ ---------------------------------------------------------------------
+ Center     Atomic      Atomic             Coordinates (Angstroms)
+ Number     Number       Type             X           Y           Z
+ ---------------------------------------------------------------------
+      1          8           0        0.000000    0.000000    0.000000
+      2          1           0        0.000000    0.000000    0.957200
+      3          1           0        0.926600    0.000000   -0.239600
+ ---------------------------------------------------------------------
+ SCF Done:  E(RB3LYP) =  -76.1234567890     A.U. after   8 cycles
+ Alpha  occ. eigenvalues -- -20.00000 -1.00000 -0.50000 -0.30000 -0.10000
+ Alpha virt. eigenvalues --   0.10000  0.20000
+ Dipole moment (field-independent basis, Debye):
+     X=     0.0000    Y=     0.0000    Z=     1.2345  Tot=     1.2345
+ Normal termination of Gaussian 16

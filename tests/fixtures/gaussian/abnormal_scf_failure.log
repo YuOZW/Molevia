@@ -1,0 +1,20 @@
+ Entering Gaussian System
+ #p b3lyp/6-31g(d) opt
+
+Water abnormal synthetic fixture
+
+ Charge = 0 Multiplicity = 1
+ 5 alpha electrons 5 beta electrons
+Standard orientation:
+ ---------------------------------------------------------------------
+ Center     Atomic      Atomic             Coordinates (Angstroms)
+ Number     Number       Type             X           Y           Z
+ ---------------------------------------------------------------------
+      1          8           0        0.000000    0.000000    0.000000
+      2          1           0        0.000000    0.000000    0.957200
+      3          1           0        0.926600    0.000000   -0.239600
+ ---------------------------------------------------------------------
+ SCF Done:  E(RB3LYP) =  -75.9000000000     A.U. after  64 cycles
+ SCF has not converged.
+ Error termination request processed by link 9999.
+ Error termination via Lnk1e in l9999.exe
