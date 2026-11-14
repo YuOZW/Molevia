@@ -85,7 +85,7 @@ python tools/check_docs.py
 
 ### Development disclosure
 
-**OpenAI ChatGPT was used during the implementation of PyAFIR**, including code generation, refactoring, debugging, test generation, implementation planning, and documentation. The resulting code remains subject to human review and independent scientific validation. Use of ChatGPT does **not** imply that OpenAI has reviewed, validated, endorsed, or supports PyAFIR or its scientific results.
+**OpenAI ChatGPT was used during the implementation of Molevia**, including code generation, refactoring, debugging, test generation, implementation planning, and documentation. The resulting code remains subject to human review and independent scientific validation. Use of ChatGPT does **not** imply that OpenAI has reviewed, validated, endorsed, or supports Molevia or its scientific results.
 
 ## Packaging and release
 
