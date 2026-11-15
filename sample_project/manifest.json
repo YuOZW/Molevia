@@ -1,13 +1,13 @@
 {
   "stage": 20,
-  "description": "Moleviaで開ける、小さな汎用サンプルの公開用インデックス。大規模なローカル評価データは含まない。",
+  "description": "Public index of small, generic examples that can be opened in Molevia. Large local evaluation datasets are not included.",
   "directories": {
-    "crystal": "最小CIF結晶構造。",
-    "gaussian_gjf": "水分子のGaussian入力例。",
-    "lammps": "形式確認用の最小入力・ログ・軌跡。",
-    "others": "水分子のXYZ構造。",
-    "psi4": "水分子のPSI4入力例。",
-    "xtb": "水分子の構造とサンプルログ。"
+    "crystal": "Minimal CIF crystal structure.",
+    "gaussian_gjf": "Example Gaussian input for a water molecule.",
+    "lammps": "Minimal input, log, and trajectory for format inspection.",
+    "others": "XYZ structure of a water molecule.",
+    "psi4": "Example PSI4 input for a water molecule.",
+    "xtb": "Water structure and sample xTB log."
   },
   "files": [
     "README.md",

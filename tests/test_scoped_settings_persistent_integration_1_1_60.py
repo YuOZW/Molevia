@@ -158,7 +158,7 @@ def test_preferences_helper_writes_persistent_profile_and_non_scoped_app_setting
             rotation_sensitivity=7.5,
             default_visual_preset="publication",
             high_quality_image_scale=5,
-            builder_template_path="/tmp/templates.json",
+            builder_template_path="custom/templates.json",
         )
 
         assert updated["visual.color_mode"] == "Monochrome"
@@ -167,7 +167,7 @@ def test_preferences_helper_writes_persistent_profile_and_non_scoped_app_setting
         assert win.app_settings.rotation_sensitivity == pytest.approx(7.5)
         assert win.app_settings.default_visual_preset == "publication"
         assert win.app_settings.high_quality_image_scale == 5
-        assert win.app_settings.builder_template_path == "/tmp/templates.json"
+        assert win.app_settings.builder_template_path == "custom/templates.json"
 
         saved = json.loads(settings_path.read_text(encoding="utf-8"))
         assert saved["default_display_mode"] == "VDW"

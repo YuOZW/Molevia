@@ -68,6 +68,17 @@ from molecule_editor.gui.main_window_constants import (
     Snapshot,
 )
 
+
+def _image_clipboard_mime_data(image: QtGui.QImage) -> QtCore.QMimeData:
+    buffer = QtCore.QBuffer()
+    if not buffer.open(QtCore.QIODevice.OpenModeFlag.WriteOnly) or not image.save(buffer, "PNG"):
+        raise RuntimeError("PNG形式のクリップボード画像を作成できませんでした。")
+    mime_data = QtCore.QMimeData()
+    mime_data.setImageData(image)
+    mime_data.setData("image/png", buffer.data())
+    return mime_data
+
+
 class MainWindowViewStateMixin(MainWindowSideTextMixin):
     def _side_text_molecule_to_xyz_text(self, mol):  # noqa: ANN001, ANN201
         """Return XYZ text through the legacy view-state module global.
@@ -174,7 +185,15 @@ class MainWindowViewStateMixin(MainWindowSideTextMixin):
         except Exception as exc:
             QtWidgets.QMessageBox.critical(self, "画像コピーエラー", str(exc))
             return
-        QtWidgets.QApplication.clipboard().setImage(qimage)
+        # Include an explicit PNG representation as well as Qt's generic image
+        # payload. Some Windows consumers (notably Office) select a legacy DIB
+        # clipboard format that drops or misreads alpha.
+        try:
+            mime_data = _image_clipboard_mime_data(qimage)
+        except Exception as exc:
+            QtWidgets.QMessageBox.critical(self, "画像コピーエラー", str(exc))
+            return
+        QtWidgets.QApplication.clipboard().setMimeData(mime_data)
         label = "透明背景画像" if transparent else "画像"
         self.statusBar().showMessage(f"{label}をクリップボードにコピーしました", 3000)
 

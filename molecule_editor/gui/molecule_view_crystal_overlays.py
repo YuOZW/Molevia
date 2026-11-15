@@ -13,6 +13,8 @@ from molecule_editor.rendering.crystal_overlay_actors import (
     build_crystal_cell_actor,
     build_miller_plane_actor,
     build_thermal_ellipsoid_actor,
+    build_thermal_ellipsoid_cross_lines_actor,
+    build_thermal_ellipsoid_outline_actor,
     make_line_actor,
     set_actor_non_pickable,
 )
@@ -29,11 +31,42 @@ CRYSTAL_OVERLAY_CATEGORIES = (
 
 
 class CrystalOverlayMixin:
+    def _crystal_ellipsoid_replaces_atom_spheres(self) -> bool:
+            molecule = getattr(self, "molecule", None)
+            metadata = getattr(molecule, "metadata", {}) or {}
+            return bool(
+                molecule is not None
+                and metadata.get("crystal_view")
+                and getattr(self, "crystal_ellipsoid_visible", False)
+            )
+
+    def _sync_crystal_atom_visibility(self) -> None:
+            replace_spheres = self._crystal_ellipsoid_replaces_atom_spheres()
+            atom_actor = getattr(self, "atom_actor", None)
+            if atom_actor is not None:
+                atom_actor.SetVisibility(not replace_spheres)
+            atom_outline = getattr(self, "atom_outline_actor", None)
+            if atom_outline is not None:
+                atom_outline.SetVisibility(
+                    not replace_spheres and not getattr(self, "_outline_temporarily_hidden", False)
+                )
+
+    def _sync_crystal_outline_visibility(self, visible: bool) -> None:
+            replace_spheres = self._crystal_ellipsoid_replaces_atom_spheres()
+            atom_outline = getattr(self, "atom_outline_actor", None)
+            if atom_outline is not None:
+                atom_outline.SetVisibility(bool(visible) and not replace_spheres)
+            ellipsoid_outline = getattr(self, "crystal_ellipsoid_outline_actor", None)
+            if ellipsoid_outline is not None:
+                ellipsoid_outline.SetVisibility(bool(visible) and replace_spheres)
+
     def _init_crystal_overlay_cache(self) -> None:
             self._crystal_overlay_category_actors: dict[str, list[object]] = {category: [] for category in CRYSTAL_OVERLAY_CATEGORIES}
             self._crystal_overlay_actor_cache: dict[str, tuple[tuple[object, ...], list[object]]] = {}
             self._crystal_overlay_dirty_categories: set[str] = set()
             self._crystal_overlay_build_category: str | None = None
+            self.crystal_ellipsoid_outline_actor = None
+            self.crystal_ellipsoid_cross_lines_actor = None
             self._crystal_overlay_refresh_pending_source = "crystal_overlay_change"
             self._crystal_overlay_slice_queue: list[str] = []
             self._crystal_overlay_slice_source = "crystal_overlay_change"
@@ -44,6 +77,8 @@ class CrystalOverlayMixin:
             self._crystal_overlay_category_actors = {category: [] for category in CRYSTAL_OVERLAY_CATEGORIES}
             self._crystal_overlay_dirty_categories = set()
             self._crystal_overlay_build_category = None
+            self.crystal_ellipsoid_outline_actor = None
+            self.crystal_ellipsoid_cross_lines_actor = None
             self._crystal_overlay_slice_queue = []
             if clear_global:
                 self.crystal_overlay_actors.clear()
@@ -219,6 +254,17 @@ class CrystalOverlayMixin:
 
     def set_crystal_ellipsoid_visible(self, visible: bool) -> None:
             self.crystal_ellipsoid_visible = bool(visible)
+            atom_actor = getattr(self, "atom_actor", None)
+            atom_outline_actor = getattr(self, "atom_outline_actor", None)
+            molecule = getattr(self, "molecule", None)
+            replace_spheres = bool(visible and bool(getattr(molecule, "metadata", {}).get("crystal_view")))
+            if atom_actor is not None:
+                atom_actor.SetVisibility(not replace_spheres)
+            if atom_outline_actor is not None:
+                atom_outline_actor.SetVisibility(not replace_spheres and not bool(getattr(self, "_outline_temporarily_hidden", False)))
+            ellipsoid_outline = getattr(self, "crystal_ellipsoid_outline_actor", None)
+            if ellipsoid_outline is not None and not replace_spheres:
+                ellipsoid_outline.SetVisibility(False)
             self._request_crystal_overlay_category_refresh("ellipsoid", source="set_crystal_ellipsoid_visible")
 
     def set_crystal_ellipsoid_probability(self, probability: int) -> None:
@@ -228,7 +274,7 @@ class CrystalOverlayMixin:
 
     def set_crystal_ellipsoid_style(self, style: str) -> None:
             style = str(style or "solid").strip().lower()
-            if style not in {"solid", "wireframe", "translucent"}:
+            if style not in {"solid", "wireframe", "translucent", "ortep"}:
                 style = "solid"
             self.crystal_ellipsoid_style = style
             if self.crystal_ellipsoid_visible:
@@ -329,6 +375,9 @@ class CrystalOverlayMixin:
             self._remove_actors(actors)
             self.crystal_overlay_actors[:] = [actor for actor in self.crystal_overlay_actors if id(actor) not in remove_ids]
             self._crystal_overlay_category_actors[category] = []
+            if category == "ellipsoid":
+                self.crystal_ellipsoid_outline_actor = None
+                self.crystal_ellipsoid_cross_lines_actor = None
 
     def _set_crystal_overlay_category_visible(self, category: str, visible: bool) -> None:
             for actor in list(getattr(self, "_crystal_overlay_category_actors", {}).get(category, []) or []):
@@ -393,7 +442,14 @@ class CrystalOverlayMixin:
                     repr(self.crystal_highlight_contacts or getattr(getattr(self, "molecule", None), "metadata", {}).get("crystal_highlight_contacts", [])),
                 )
             if category == "ellipsoid":
-                return (category, mol_key, self.color_mode, self.style_mode, self.crystal_ellipsoid_probability, self.crystal_ellipsoid_style)
+                return (
+                    category,
+                    mol_key,
+                    self.color_mode,
+                    self.style_mode,
+                    self.crystal_ellipsoid_probability,
+                    self.crystal_ellipsoid_style,
+                )
             if category == "miller_plane":
                 return (category, mol_key, self.crystal_miller_plane)
             if category == "void":
@@ -503,6 +559,7 @@ class CrystalOverlayMixin:
     def _build_thermal_ellipsoid_overlays(self) -> None:
             if self.molecule is None or not self.crystal_ellipsoid_visible:
                 return
+            self.crystal_ellipsoid_outline_actor = None
             actor = build_thermal_ellipsoid_actor(
                 self.molecule,
                 color_mode=self.color_mode,
@@ -511,6 +568,28 @@ class CrystalOverlayMixin:
             )
             if actor is not None:
                 self._add_overlay_actor(actor)
+                self.crystal_ellipsoid_cross_lines_actor = None
+                if getattr(self, "crystal_ellipsoid_style", "solid") == "ortep":
+                    cross_lines_actor = build_thermal_ellipsoid_cross_lines_actor(
+                        self.molecule,
+                        probability=self.crystal_ellipsoid_probability,
+                    )
+                    if cross_lines_actor is not None:
+                        self.crystal_ellipsoid_cross_lines_actor = cross_lines_actor
+                        self._add_overlay_actor(cross_lines_actor)
+                policy = getattr(self, "_large_scene_lod_policy", None)
+                outline_allowed = self.outline_emphasis_enabled and not (
+                    policy is not None and policy.enabled and not policy.outline_emphasis_enabled
+                )
+                if outline_allowed:
+                    outline_actor = build_thermal_ellipsoid_outline_actor(
+                        actor,
+                        self.renderer.GetActiveCamera(),
+                        line_width=2.1 if self.style_mode == "Matte" else 2.4,
+                    )
+                    if outline_actor is not None:
+                        self.crystal_ellipsoid_outline_actor = outline_actor
+                        self._add_overlay_actor(outline_actor)
 
     def _build_miller_plane_overlay(self) -> None:
             if self.molecule is None:
@@ -743,13 +822,36 @@ class CrystalOverlayMixin:
             if category not in CRYSTAL_OVERLAY_CATEGORIES:
                 return
             if not self._crystal_overlay_category_enabled(category):
-                self._set_crystal_overlay_category_visible(category, False)
+                # Remove disabled props from the renderer. Keeping hidden cached
+                # actors attached can leave stale crystal overlays in captures or
+                # after rapid view updates; cached instances are reattached on enable.
+                self._remove_crystal_overlay_category(category)
                 return
             key = self._crystal_overlay_cache_key(category)
             cached = getattr(self, "_crystal_overlay_actor_cache", {}).get(category)
             if cached is not None and cached[0] == key:
                 perf_event("gui.molecule_view.crystal_overlay_category_cache_hit", category=category)
                 self._activate_crystal_overlay_category(category, cached[1])
+                if category == "ellipsoid":
+                    self.crystal_ellipsoid_outline_actor = next(
+                        (
+                            actor
+                            for actor in cached[1]
+                            if actor.GetMapper().GetInputConnection(0, 0).GetProducer().GetClassName()
+                            == "vtkPolyDataSilhouette"
+                        ),
+                        None,
+                    )
+                    self.crystal_ellipsoid_cross_lines_actor = next(
+                        (
+                            actor
+                            for actor in cached[1]
+                            if actor.GetMapper().GetInputConnection(0, 0) is not None
+                            and actor.GetMapper().GetInputConnection(0, 0).GetProducer().GetClassName() == "vtkTrivialProducer"
+                            and actor.GetMapper().GetInput().GetNumberOfLines() > 0
+                        ),
+                        None,
+                    )
                 return
             perf_event("gui.molecule_view.crystal_overlay_category_cache_miss", category=category)
             self._remove_crystal_overlay_category(category)

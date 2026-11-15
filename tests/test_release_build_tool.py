@@ -28,6 +28,6 @@ def test_release_inputs_use_manifest_for_documentation() -> None:
     required = set(required_release_paths(ROOT))
     runtime_help = set(runtime_help_paths(ROOT))
     assert "developer/release/wheel_guard.md" in required
-    assert "releases/2.0/2.0.0.md" in required
+    assert "releases/2.1/2.1.0.md" in required
     assert "user/tutorials/cube_esp_surface.md" in runtime_help
     assert "user/tutorials/cube_esp_surface.md" not in required

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 APP_NAME = "Molevia"
 APP_RELEASE_CHANNEL = "beta"
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"
 # Wheel/distribution version follows the application numeric version directly.
 # The user-facing release channel remains part of APP_VERSION_LABEL.
 PACKAGE_VERSION = APP_VERSION

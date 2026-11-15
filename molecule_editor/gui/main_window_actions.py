@@ -332,7 +332,7 @@ def create_main_window_actions(self) -> None:
     self.crystal_ellipsoid_action.setCheckable(True)
     self.crystal_ellipsoid_action.toggled.connect(lambda checked: self._set_crystal_overlay_runtime_setting("crystal_overlay.ellipsoid_visible", checked))
 
-    self.crystal_ellipsoid_settings_action = QtGui.QAction("熱楕円体の確率を設定...", self)
+    self.crystal_ellipsoid_settings_action = QtGui.QAction("熱楕円体の表示設定...", self)
     self.crystal_ellipsoid_settings_action.triggered.connect(self.show_crystal_ellipsoid_settings_dialog)
 
     self.crystal_disorder_action = QtGui.QAction("Disorder/Occupancy 表示制御...", self)

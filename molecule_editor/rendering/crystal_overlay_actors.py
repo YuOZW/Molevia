@@ -227,7 +227,7 @@ def build_thermal_ellipsoid_actor(
     actor.SetMapper(mapper)
     prop = actor.GetProperty()
     adp_style = str(style_mode or "solid").strip().lower()
-    material_style = "Default" if adp_style in {"solid", "wireframe", "translucent"} else style_mode
+    material_style = "Default" if adp_style in {"solid", "wireframe", "translucent", "ortep"} else style_mode
     apply_atom_material_style(prop, actor, material_style)
     if adp_style == "wireframe" and hasattr(prop, "SetRepresentationToWireframe"):
         prop.SetRepresentationToWireframe()
@@ -241,6 +241,121 @@ def build_thermal_ellipsoid_actor(
     if hasattr(actor, "ForceOpaqueOn"):
         actor.ForceOpaqueOn()
     return actor
+
+
+def build_thermal_ellipsoid_cross_lines_actor(
+    molecule: object,
+    *,
+    probability: int,
+    line_width: float = 1.25,
+) -> Optional[object]:
+    """Create three crossed, principal-axis great circles on each ADP ellipsoid."""
+    metadata = getattr(molecule, "metadata", {}) or {}
+    if not metadata.get("crystal_view"):
+        return None
+    atoms = list(getattr(molecule, "atoms", []) or [])
+    instances = metadata.get("crystal_instances") or []
+    if not atoms or not instances:
+        return None
+    prob_scale = {10: 0.764, 30: 1.218, 50: 1.538, 70: 1.914, 90: 2.500, 95: 2.795, 99: 3.368}.get(
+        int(probability), 1.538
+    )
+    points = vtk.vtkPoints()
+    lines = vtk.vtkCellArray()
+    samples = 64
+    built = 0
+    for idx, atom in enumerate(atoms[:2500]):
+        # ORTEP cross-hatching is conventionally omitted for hydrogen atoms.
+        # Leave the ellipsoid surface itself untouched; only skip its line actor.
+        if str(getattr(atom, "symbol", "")).strip().upper() in {"H", "D", "T"}:
+            continue
+        rec = instances[idx] if idx < len(instances) else {}
+        uij = rec.get("uij") if isinstance(rec, dict) else None
+        uiso = rec.get("uiso") if isinstance(rec, dict) else None
+        try:
+            if uij is not None:
+                vals, vecs = np.linalg.eigh(np.asarray(uij, dtype=np.float64))
+                transform = vecs @ np.diag(np.sqrt(np.clip(vals, 0.0025, 0.35)) * prob_scale)
+            elif uiso is not None and float(uiso) > 0.0:
+                transform = np.eye(3, dtype=np.float64) * (np.sqrt(float(uiso)) * prob_scale)
+            else:
+                radius = max(0.12, min(0.45, float(getattr(atom, "radius", 0.25) or 0.25)))
+                transform = np.eye(3, dtype=np.float64) * radius
+            if float(np.max(np.linalg.norm(transform, axis=0))) > 2.5:
+                continue
+            center = np.asarray(atom.pos(), dtype=np.float64)
+        except Exception:
+            continue
+        for plane in ("xy", "xz", "yz"):
+            lines.InsertNextCell(samples + 1)
+            for step in range(samples + 1):
+                theta = 2.0 * np.pi * step / samples
+                if plane == "xy":
+                    local = np.array([np.cos(theta), np.sin(theta), 0.0], dtype=np.float64)
+                elif plane == "xz":
+                    local = np.array([np.cos(theta), 0.0, np.sin(theta)], dtype=np.float64)
+                else:
+                    local = np.array([0.0, np.cos(theta), np.sin(theta)], dtype=np.float64)
+                world = center + transform @ (local * 1.006)
+                point_id = points.InsertNextPoint(float(world[0]), float(world[1]), float(world[2]))
+                lines.InsertCellPoint(point_id)
+        built += 1
+    if built == 0:
+        return None
+    polydata = vtk.vtkPolyData()
+    polydata.SetPoints(points)
+    polydata.SetLines(lines)
+    mapper = vtk.vtkPolyDataMapper()
+    mapper.SetInputData(polydata)
+    if hasattr(mapper, "ScalarVisibilityOff"):
+        mapper.ScalarVisibilityOff()
+    actor = vtk.vtkActor()
+    actor.SetMapper(mapper)
+    prop = actor.GetProperty()
+    prop.SetColor(0.025, 0.025, 0.025)
+    prop.SetLineWidth(float(line_width))
+    prop.LightingOff()
+    if hasattr(actor, "PickableOff"):
+        actor.PickableOff()
+    if hasattr(actor, "ForceOpaqueOn"):
+        actor.ForceOpaqueOn()
+    return actor
+
+
+def build_thermal_ellipsoid_outline_actor(
+    ellipsoid_actor: object,
+    camera: object,
+    *,
+    line_width: float = 2.4,
+) -> Optional[object]:
+    """Build a camera-facing silhouette from the rendered ellipsoid geometry."""
+    if not hasattr(vtk, "vtkPolyDataSilhouette") or ellipsoid_actor is None or camera is None:
+        return None
+    mapper = ellipsoid_actor.GetMapper() if hasattr(ellipsoid_actor, "GetMapper") else None
+    if mapper is None or not hasattr(mapper, "GetInputConnection"):
+        return None
+    try:
+        connection = mapper.GetInputConnection(0, 0)
+    except Exception:
+        connection = None
+    if connection is None:
+        return None
+    silhouette = vtk.vtkPolyDataSilhouette()
+    silhouette.SetInputConnection(connection)
+    silhouette.SetCamera(camera)
+    if hasattr(silhouette, "SetEnableFeatureAngle"):
+        silhouette.SetEnableFeatureAngle(False)
+    outline_mapper = vtk.vtkPolyDataMapper()
+    outline_mapper.SetInputConnection(silhouette.GetOutputPort())
+    outline_actor = vtk.vtkActor()
+    outline_actor.SetMapper(outline_mapper)
+    prop = outline_actor.GetProperty()
+    prop.SetColor(0.0, 0.0, 0.0)
+    prop.LightingOff()
+    prop.SetLineWidth(float(line_width))
+    if hasattr(outline_actor, "PickableOff"):
+        outline_actor.PickableOff()
+    return outline_actor
 
 
 def build_miller_plane_actor(molecule: object, hkl: tuple[int, int, int] | None) -> Optional[object]:

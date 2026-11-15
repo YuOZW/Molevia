@@ -7,13 +7,13 @@ This document summarizes local distribution workflows for Molevia beta.
 The application displays:
 
 ```text
-Molevia beta 2.0.0
+Molevia beta 2.1.0
 ```
 
 The Python package version is PEP 440 compliant:
 
 ```text
-2.0.0
+2.1.0
 ```
 
 ## Source install
@@ -57,13 +57,13 @@ The first public upload should confirm that the `molevia` project name is availa
 Repository-oriented handoff ZIP:
 
 ```bash
-python tools/make_github_upload_zip.py dist/Molevia_beta_2.0.0_github_upload.zip
+python tools/make_github_upload_zip.py dist/Molevia_beta_2.1.0_github_upload.zip
 ```
 
 Runtime-oriented release ZIP:
 
 ```bash
-python tools/make_github_release_zip.py dist/Molevia_beta_2.0.0_runtime.zip
+python tools/make_github_release_zip.py dist/Molevia_beta_2.1.0_runtime.zip
 ```
 
 The GitHub upload ZIP keeps tests and development docs. The runtime release ZIP omits tests, development tools, large calculation logs, caches, build directories, and local profiling outputs.

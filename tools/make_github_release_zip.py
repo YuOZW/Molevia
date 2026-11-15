@@ -256,7 +256,8 @@ def build_github_release_zip(options: ReleasePackageOptions) -> ReleasePackageRe
         "app_version": APP_VERSION_LABEL,
         "sha256": digest,
         "python": sys.version.split()[0],
-        "root": str(root),
+        # Sidecar manifests may be uploaded with the archive; keep host paths private.
+        "root": ".",
         "file_count": len(files),
         "total_uncompressed_size": total_size,
         "archive_prefix": prefix,

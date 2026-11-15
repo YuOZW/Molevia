@@ -59,7 +59,7 @@ Scope behavior uses the section-level model described in `scoped_settings_design
 | `crystal_overlay.highlight_contact_visible` | `crystal_overlay` | ハイライトcontact | `False` | `bool` | `registry default` | `overlay` | - |
 | `crystal_overlay.ellipsoid_visible` | `crystal_overlay` | 熱楕円体/ADP | `False` | `bool` | `registry default` | `overlay` | - |
 | `crystal_overlay.ellipsoid_probability` | `crystal_overlay` | 熱楕円体確率 | `50` | `int` | `registry default` | `overlay` | 10, 30, 50, 70, 90, 95, 99 |
-| `crystal_overlay.ellipsoid_style` | `crystal_overlay` | 熱楕円体スタイル | `'solid'` | `str` | `registry default` | `overlay` | 'solid', 'wireframe', 'translucent' |
+| `crystal_overlay.ellipsoid_style` | `crystal_overlay` | 熱楕円体スタイル | `'solid'` | `str` | `registry default` | `overlay` | 'solid', 'wireframe', 'translucent', 'ortep' |
 | `crystal_overlay.miller_plane_visible` | `crystal_overlay` | Miller面 | `False` | `bool` | `registry default` | `overlay` | - |
 | `crystal_overlay.void_visible` | `crystal_overlay` | Void表面 | `False` | `bool` | `registry default` | `overlay` | - |
 | `crystal_overlay.polyhedra_enabled` | `crystal_overlay` | Polyhedra | `False` | `bool` | `registry default` | `overlay` | - |

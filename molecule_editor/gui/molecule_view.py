@@ -851,6 +851,7 @@ class VTKMoleculeView(CrystalOverlayMixin, ViewportResponsivenessMixin, RenderRe
     def _sync_scene_layers(self) -> None:
         self._scene_spec = self._current_scene_spec()
         sync_bundle_to_layers(self._current_actor_bundle(), self.scene_layers)
+        self._sync_crystal_atom_visibility()
 
     def _emit_selection_changed_with_reason(self, reason: str = "selection", *, previous_selection_count: int = 0) -> None:
         """Emit selection_changed with temporary synchronous context."""
@@ -1160,8 +1161,7 @@ class VTKMoleculeView(CrystalOverlayMixin, ViewportResponsivenessMixin, RenderRe
             and self.outline_emphasis_enabled
             and not (policy is not None and policy.enabled and not policy.outline_emphasis_enabled)
         )
-        if self.atom_outline_actor is not None:
-            self.atom_outline_actor.SetVisibility(actual_visible)
+        self._sync_crystal_outline_visibility(actual_visible)
         for actor in list(self.bond_outline_actors):
             if actor is not None:
                 actor.SetVisibility(actual_visible)
@@ -1186,10 +1186,6 @@ class VTKMoleculeView(CrystalOverlayMixin, ViewportResponsivenessMixin, RenderRe
     def _build_atoms(self) -> None:
         if self.molecule is None:
             return
-        if self.molecule.metadata.get("crystal_view") and self.crystal_ellipsoid_visible:
-            # ADP mode replaces the normal spherical atom glyphs with opaque
-            # anisotropic ellipsoid atoms built in the crystal overlay layer.
-            return
         policy = getattr(self, "_large_scene_lod_policy", None)
         perf_event(
             "gui.molecule_view.build_atoms_policy",
@@ -1206,6 +1202,7 @@ class VTKMoleculeView(CrystalOverlayMixin, ViewportResponsivenessMixin, RenderRe
             self._atom_glyph_high_quality,
         )
         self.atom_actor = actor
+        actor.SetVisibility(not self._crystal_ellipsoid_replaces_atom_spheres())
         self.atom_polydata = poly
         self.atom_glyph_source = source
 
@@ -1221,7 +1218,10 @@ class VTKMoleculeView(CrystalOverlayMixin, ViewportResponsivenessMixin, RenderRe
             )
             if outline_actor is not None:
                 self.atom_outline_actor = outline_actor
-                outline_actor.SetVisibility(not self._outline_temporarily_hidden)
+                outline_actor.SetVisibility(
+                    not self._crystal_ellipsoid_replaces_atom_spheres()
+                    and not self._outline_temporarily_hidden
+                )
                 self._add_actor(outline_actor, SceneLayer.MOLECULE)
 
     def normalize_selection(self, emit: bool = False) -> bool:

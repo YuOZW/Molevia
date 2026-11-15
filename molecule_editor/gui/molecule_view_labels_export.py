@@ -499,6 +499,31 @@ class LabelExportMixin:
                 painter.end()
 
     def _capture_window_image(self, scale: int, rgba: bool) -> vtk.vtkImageData:
+            depth_peeling = bool(self.renderer.GetUseDepthPeeling()) if hasattr(self.renderer, "GetUseDepthPeeling") else False
+            fxaa = bool(self.renderer.GetUseFXAA()) if hasattr(self.renderer, "GetUseFXAA") else False
+            shadows = bool(self.renderer.GetUseShadows()) if hasattr(self.renderer, "GetUseShadows") else False
+            try:
+                if hasattr(self.renderer, "UseDepthPeelingOff"):
+                    # vtkRenderLargeImage may omit translucent props when interactive
+                    # depth peeling is enabled. The large-image pass composites these
+                    # correctly with depth peeling temporarily disabled.
+                    self.renderer.UseDepthPeelingOff()
+                if hasattr(self.renderer, "UseFXAAOff"):
+                    self.renderer.UseFXAAOff()
+                if hasattr(self.renderer, "UseShadowsOff"):
+                    # VTK's shadow pass is tied to the interactive render window and
+                    # produces a blank/incomplete large-image result on Windows.
+                    self.renderer.UseShadowsOff()
+                return self._capture_window_image_without_depth_peeling(scale, rgba)
+            finally:
+                if depth_peeling and hasattr(self.renderer, "UseDepthPeelingOn"):
+                    self.renderer.UseDepthPeelingOn()
+                if fxaa and hasattr(self.renderer, "UseFXAAOn"):
+                    self.renderer.UseFXAAOn()
+                if shadows and hasattr(self.renderer, "UseShadowsOn"):
+                    self.renderer.UseShadowsOn()
+
+    def _capture_window_image_without_depth_peeling(self, scale: int, rgba: bool) -> vtk.vtkImageData:
             large = vtk.vtkRenderLargeImage()
             large.SetInput(self.renderer)
             large.SetMagnification(max(1, int(scale)))
@@ -565,10 +590,6 @@ class LabelExportMixin:
             try:
                 self.render_window.SetAlphaBitPlanes(1)
                 render_quality_state = apply_rendering_quality_preset(self.renderer, self.render_window, "publication_export")
-                if transparent and hasattr(self.render_window, "SetMultiSamples"):
-                    self.render_window.SetMultiSamples(0)
-                if transparent and hasattr(self.renderer, "UseFXAAOff"):
-                    self.renderer.UseFXAAOff()
                 label_specs = self._collect_label_export_specs()
                 self._suppress_labels_for_export = True
                 self._set_label_actor_visibility(False)
@@ -598,10 +619,6 @@ class LabelExportMixin:
             try:
                 self.render_window.SetAlphaBitPlanes(1)
                 render_quality_state = apply_rendering_quality_preset(self.renderer, self.render_window, "publication_export")
-                if transparent and hasattr(self.render_window, "SetMultiSamples"):
-                    self.render_window.SetMultiSamples(0)
-                if transparent and hasattr(self.renderer, "UseFXAAOff"):
-                    self.renderer.UseFXAAOff()
 
                 # Keep the visible renderer labels at their normal on-screen size.
                 # Capture label positions/sizes, then hide labels from the VTK large-image

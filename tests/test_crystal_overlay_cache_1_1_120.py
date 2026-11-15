@@ -127,7 +127,7 @@ def test_category_refresh_only_rebuilds_dirty_overlay_category_and_caches_actor(
     assert view._crystal_overlay_category_actors["morphology"][0] is first_actor
 
 
-def test_hidden_overlay_category_keeps_cached_actor_instead_of_rebuilding() -> None:
+def test_hidden_overlay_category_detaches_cached_actor_and_reuses_it_on_enable() -> None:
     view = FakeOverlayView()
     view.crystal_morphology_visible = True
     view._refresh_crystal_overlay_categories({"morphology"})
@@ -138,14 +138,16 @@ def test_hidden_overlay_category_keeps_cached_actor_instead_of_rebuilding() -> N
     view._refresh_crystal_overlay_categories({"morphology"})
 
     assert view.calls == []
-    assert actor.visible is False
-    assert actor in view.crystal_overlay_actors
+    assert actor in view.removed
+    assert actor not in view.crystal_overlay_actors
+    assert view._crystal_overlay_category_actors["morphology"] == []
 
     view.crystal_morphology_visible = True
     view._refresh_crystal_overlay_categories({"morphology"})
 
     assert view.calls == []
-    assert actor.visible is True
+    assert actor in view.crystal_overlay_actors
+    assert view._crystal_overlay_category_actors["morphology"] == [actor]
 
 
 def test_overlay_setters_mark_only_their_category_when_timer_is_unavailable() -> None:

@@ -15,7 +15,7 @@ def show_ellipsoid_settings_dialog(window) -> None:  # noqa: ANN001
         except Exception:
             values = {}
     dlg = QtWidgets.QDialog(window)
-    dlg.setWindowTitle("熱楕円体/ADP 表示設定")
+    dlg.setWindowTitle("熱楕円体の表示設定")
     layout = QtWidgets.QFormLayout(dlg)
     probability_combo = QtWidgets.QComboBox(dlg)
     probability_combo.setObjectName("crystal_ellipsoid_probability_combo")
@@ -27,7 +27,12 @@ def show_ellipsoid_settings_dialog(window) -> None:  # noqa: ANN001
     layout.addRow("確率レベル", probability_combo)
     style_combo = QtWidgets.QComboBox(dlg)
     style_combo.setObjectName("crystal_ellipsoid_style_combo")
-    for key, label in (("solid", "ソリッド"), ("wireframe", "ワイヤーフレーム"), ("translucent", "半透明")):
+    for key, label in (
+        ("solid", "ソリッド"),
+        ("wireframe", "ワイヤーフレーム"),
+        ("translucent", "半透明"),
+        ("ortep", "ORTEP（クロス線）"),
+    ):
         style_combo.addItem(label, key)
     current_style = str(values.get("crystal_overlay.ellipsoid_style", getattr(window.view, "crystal_ellipsoid_style", "solid")) or "solid")
     idx = style_combo.findData(current_style)
@@ -50,4 +55,10 @@ def show_ellipsoid_settings_dialog(window) -> None:  # noqa: ANN001
         style_setter = getattr(window.view, "set_crystal_ellipsoid_style", None)
         if callable(style_setter):
             style_setter(style)
-    window.statusBar().showMessage(f"熱楕円体: {probability}% / {style} に設定しました", 3000)
+    style_label = {
+        "solid": "ソリッド",
+        "wireframe": "ワイヤーフレーム",
+        "translucent": "半透明",
+        "ortep": "ORTEP（クロス線）",
+    }.get(style, style)
+    window.statusBar().showMessage(f"熱楕円体: {probability}% / {style_label} に設定しました", 3000)

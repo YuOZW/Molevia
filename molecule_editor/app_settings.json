@@ -9,7 +9,7 @@
   "rotation_sensitivity": 4.0,
   "rotation_mouse_button": "right",
   "default_visual_preset": "gaussview",
-  "builder_template_path": "/tmp/templates.json",
+  "builder_template_path": "",
   "crystal_default_packing_mode": "asu_symmetry",
   "high_quality_image_scale": 5,
   "view_camera_policy": "per_file",

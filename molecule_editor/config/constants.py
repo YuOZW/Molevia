@@ -109,17 +109,19 @@ CRYSTAL_VIEW_LABELS = {
 CRYSTAL_PERSISTENT_PACKING_MODES = tuple(CRYSTAL_VIEW_LABELS)
 
 ADP_PROBABILITIES = (10, 30, 50, 70, 90, 95, 99)
-ADP_STYLES = ("solid", "wireframe", "translucent")
+ADP_STYLES = ("solid", "wireframe", "translucent", "ortep")
 ADP_STYLE_LABELS = {
     "solid": "ソリッド",
     "wireframe": "ワイヤーフレーム",
     "translucent": "半透明",
+    "ortep": "ORTEP（クロス線）",
 }
 ADP_STYLE_ALIASES = {
     "ball": "solid",
     "sphere": "solid",
     "mesh": "wireframe",
     "transparent": "translucent",
+    "cross_lines": "ortep",
 }
 
 BOND_ORDER_DISPLAY_MODE_LABELS = {

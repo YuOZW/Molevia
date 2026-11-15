@@ -2,7 +2,7 @@
 
 **Molevia** is a PySide6 + VTK desktop workbench for molecular editing, quantum-chemistry result viewing, and molecular-crystal inspection.
 
-Current release: **Molevia beta 2.0.0**
+Current release: **Molevia beta 2.1.0**
 
 Molevia targets a GaussView-class molecular builder/input workflow, a Chemcraft-class calculation-result viewer, and a Mercury-class crystal-structure viewer while keeping optional native acceleration and Python fallbacks.
 

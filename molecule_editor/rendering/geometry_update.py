@@ -31,6 +31,7 @@ class GeometryRefreshSignature:
     has_cube: bool
     force_arrows_visible: bool
     dipole_arrow_visible: bool
+    overlay_display_signature: Tuple[Tuple[object, ...], ...] = ()
 
 
 def normalized_bond_signature(mol: Molecule) -> Tuple[Tuple[int, int, int], ...]:
@@ -74,6 +75,16 @@ def geometry_refresh_signature(
     metadata = getattr(mol, "metadata", {}) or {}
     atom_symbols = tuple(str(getattr(atom, "symbol", "")) for atom in mol.atoms)
     bonds = normalized_bond_signature(mol)
+    overlay_display_signature = tuple(
+        (
+            bool(layer.get("visible", True)),
+            tuple(int(value) for value in (layer.get("color") or ())),
+            round(float(layer.get("opacity", 1.0)), 8),
+            str(layer.get("name", "")),
+        )
+        for layer in (metadata.get("overlay_layers") or [])
+        if isinstance(layer, dict)
+    )
     return GeometryRefreshSignature(
         atom_count=len(mol.atoms),
         atom_symbols=atom_symbols,
@@ -89,6 +100,7 @@ def geometry_refresh_signature(
         has_cube=bool(getattr(mol, "cube", None) is not None),
         force_arrows_visible=bool(force_arrows_visible),
         dipole_arrow_visible=bool(dipole_arrow_visible),
+        overlay_display_signature=overlay_display_signature,
     )
 
 

@@ -28,7 +28,7 @@
     "visual_preset": "gaussview"
   },
   "builder": {
-    "template_path": "/tmp/templates.json",
+    "template_path": "",
     "element_config_path": "",
     "quick_clean_refinement": "uff"
   },

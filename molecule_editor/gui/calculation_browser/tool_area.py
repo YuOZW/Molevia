@@ -1811,19 +1811,8 @@ class CalculationBrowserToolAreaMixin:
             form = QtWidgets.QFormLayout()
             form.setContentsMargins(0, 0, 0, 0)
             for title, key, object_name in (
-                ("単位胞枠", "crystal_overlay.cell_visible", "crystal_overlay_cell_visible_box"),
-                ("水素結合", "crystal_overlay.hbond_visible", "crystal_overlay_hbond_visible_box"),
-                ("短接触", "crystal_overlay.short_contact_visible", "crystal_overlay_short_contact_visible_box"),
-                ("ハロゲン結合", "crystal_overlay.halogen_visible", "crystal_overlay_halogen_visible_box"),
-                ("π–π", "crystal_overlay.pi_visible", "crystal_overlay_pi_visible_box"),
-                ("C-H···π", "crystal_overlay.ch_pi_visible", "crystal_overlay_ch_pi_visible_box"),
                 ("ユーザー定義contact", "crystal_overlay.custom_contact_visible", "crystal_overlay_custom_contact_visible_box"),
                 ("ハイライトcontact", "crystal_overlay.highlight_contact_visible", "crystal_overlay_highlight_contact_visible_box"),
-                ("熱楕円体/ADP", "crystal_overlay.ellipsoid_visible", "crystal_overlay_ellipsoid_visible_box"),
-                ("Miller面", "crystal_overlay.miller_plane_visible", "crystal_overlay_miller_plane_visible_box"),
-                ("Void表面", "crystal_overlay.void_visible", "crystal_overlay_void_visible_box"),
-                ("Polyhedra", "crystal_overlay.polyhedra_enabled", "crystal_overlay_polyhedra_enabled_box"),
-                ("BFDH形態", "crystal_overlay.morphology_visible", "crystal_overlay_morphology_visible_box"),
             ):
                 form.addRow(self._make_crystal_overlay_box(title, key, object_name))
             section.addLayout(form)
@@ -2111,6 +2100,7 @@ class CalculationBrowserToolAreaMixin:
             self._add_button_to_layout(common, "選択分子の周囲を表示...", self.show_selected_crystal_environment, icon_id="contact_grow")
 
             cell_box = QtWidgets.QCheckBox("単位胞枠")
+            cell_box.setObjectName("crystal_overlay_cell_visible_box")
             cell_box.setChecked(bool(self._crystal_overlay_tool_values(mol).get("crystal_overlay.cell_visible", True)))
             cell_box.setProperty("molevia_setting_key", "crystal_overlay.cell_visible")
             setattr(cell_box, "_molevia_tool_setting_key", "crystal_overlay.cell_visible")
@@ -2139,6 +2129,7 @@ class CalculationBrowserToolAreaMixin:
                 }
                 key = key_map[layer]
                 box.setChecked(bool(self._crystal_overlay_tool_values(mol).get(key, False)))
+                box.setObjectName(f"crystal_overlay_{layer}_visible_box")
                 box.setProperty("molevia_setting_key", key)
                 setattr(box, "_molevia_tool_setting_key", key)
                 self._connect_tool_signal_once(box, "toggled", box.toggled, self._on_crystal_overlay_scoped_box_toggled, key=f"crystal_overlay.{key}.toggled", widget_type="QCheckBox", setting_key=key)
@@ -2152,12 +2143,13 @@ class CalculationBrowserToolAreaMixin:
 
             analysis = self._tool_section("解析表示", "crystal.analysis", expanded=False, icon_id="miller_plane")
             ellipsoid_box = QtWidgets.QCheckBox("熱楕円体/ADP")
+            ellipsoid_box.setObjectName("crystal_overlay_ellipsoid_visible_box")
             ellipsoid_box.setChecked(bool(self._crystal_overlay_tool_values(mol).get("crystal_overlay.ellipsoid_visible", False)))
             ellipsoid_box.setProperty("molevia_setting_key", "crystal_overlay.ellipsoid_visible")
             setattr(ellipsoid_box, "_molevia_tool_setting_key", "crystal_overlay.ellipsoid_visible")
             self._connect_tool_signal_once(ellipsoid_box, "toggled", ellipsoid_box.toggled, self._on_crystal_overlay_scoped_box_toggled, key="crystal_overlay.ellipsoid_visible", widget_type="QCheckBox")
             analysis.addWidget(ellipsoid_box)
-            self._add_button_to_layout(analysis, "熱楕円体確率...", self.show_crystal_ellipsoid_settings_dialog, icon_id="ellipsoid")
+            self._add_button_to_layout(analysis, "熱楕円体の表示設定", self.show_crystal_ellipsoid_settings_dialog, icon_id="ellipsoid")
             self._add_button_to_layout(analysis, "Miller面 ON/OFF", self.toggle_crystal_miller_plane_overlay, icon_id="miller_plane")
             self._add_button_to_layout(analysis, "Void表面 ON/OFF", lambda: self._set_crystal_overlay_scoped_setting("crystal_overlay.void_visible", not bool(self._crystal_overlay_tool_values(mol).get("crystal_overlay.void_visible", False))), icon_id="void")
             self._add_button_to_layout(analysis, "Polyhedra ON/OFF", lambda: self._set_crystal_overlay_scoped_setting("crystal_overlay.polyhedra_enabled", not bool(self._crystal_overlay_tool_values(mol).get("crystal_overlay.polyhedra_enabled", False))), icon_id="polyhedra")

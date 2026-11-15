@@ -35,7 +35,7 @@ Remote Gaussianではリモートプロファイル、投入プレビュー、�
 
 ## 5. 結晶解析
 
-CIFでは単位胞、Packing、接触、ADP、occupancy、disorder、粉末XRD、void、Miller面、多面体、morphologyなどを確認できます。結晶由来構造を編集する場合は編集用コピーを作成します。
+CIFでは単位胞、Packing、接触、ADP、occupancy、disorder、粉末XRD、void、Miller面、多面体、morphologyなどを確認できます。熱楕円体/ADPの設定で「ORTEP（クロス線）」スタイルを選ぶと、各楕円体の表面に主軸に沿った交差線を表示できます。結晶由来構造を編集する場合は編集用コピーを作成します。
 
 ## 6. ボリューム／表面解析
 

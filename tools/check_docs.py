@@ -32,7 +32,13 @@ def _current_inventory(docs: Path, expected: set[str]) -> set[str]:
     for root_name in ("user", "reference", "developer"):
         root = docs / root_name
         if root.exists():
-            actual.update(path.relative_to(docs).as_posix() for path in root.rglob("*") if path.is_file())
+            for path in root.rglob("*"):
+                if not path.is_file():
+                    continue
+                relative = path.relative_to(docs).as_posix()
+                # Keep the local Codex workflow note out of public docs checks.
+                if relative != "developer/codex.md":
+                    actual.add(relative)
     for relative in ("index.md", "assets/icon_catalog.png", "releases/CHANGELOG.md"):
         if (docs / relative).is_file():
             actual.add(relative)

@@ -624,6 +624,7 @@ class MainWindow(MainWindowWorkflowMixin, MainWindowInputEventsMixin, MainWindow
 
     def _create_toolbar(self) -> None:
         toolbar = self.addToolBar("メイン")
+        toolbar.setObjectName("mainToolBar")
         toolbar.setMovable(False)
         apply_icon_only_toolbar_policy(toolbar, ICON_ONLY_MAIN_TOOLBAR_ACTIONS)
         toolbar.addAction(self.open_action)

@@ -17,6 +17,10 @@ Before declaring a beta build, complete the following checklist.
 - [ ] Confirm Help menu topics open from manifest-generated packaged docs and no extra developer/history docs are packaged.
 - [ ] Confirm shortcut registry has no duplicate default shortcuts.
 - [ ] Confirm sample projects are present and lightweight.
+- [ ] Inspect the GitHub source ZIP manifest and file list; verify Codex configuration, internal reports, profiling output, generated artifacts, and bulk scientific datasets are excluded.
+- [ ] Confirm GitHub artifact sidecar manifests contain no absolute local workspace path.
+- [ ] Inspect the repository diff intended for publication and confirm no credentials, machine-specific paths, or private user data are included.
+- [ ] Confirm the public changelog, release notes, README version, package version, and GitHub artifact names agree.
 - [ ] Publish known limitations with the release.
 
 ## Native extension policy
