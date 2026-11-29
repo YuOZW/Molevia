@@ -102,6 +102,7 @@ class CrystalSite:
     uiso: Optional[float] = None
     uij: Optional[np.ndarray] = None
     raw_tags: Dict[str, Any] = field(default_factory=dict)
+    aniso_raw_tags: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -129,6 +130,7 @@ class CrystalAtomInstance:
     disorder_group: Optional[str] = None
     uiso: Optional[float] = None
     uij: Optional[np.ndarray] = None
+    disorder_assembly_shift: Optional[Tuple[int, int, int]] = None
 
 
 @dataclass

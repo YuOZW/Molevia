@@ -85,7 +85,7 @@ def test_crystal_settings_have_one_control_per_setting_and_rename_button() -> No
         def close_dialog() -> None:
             dialog = QtWidgets.QApplication.activeModalWidget()
             assert dialog is not None
-            assert dialog.windowTitle() == "熱楕円体の表示設定"
+            assert dialog.windowTitle() == "原子変位楕円体の表示設定"
             dialog.accept()
 
         QtCore.QTimer.singleShot(100, close_dialog)
@@ -104,7 +104,10 @@ def test_ortep_cross_lines_exclude_hydrogen_but_keep_heavy_atoms() -> None:
         view.resize(720, 560)
         view.show()
         QtTest.QTest.qWait(120)
-        view.set_molecule(read_cif(str(ROOT / "tests/fixtures/crystal/minimal.cif")))
+        molecule = read_cif(str(ROOT / "tests/fixtures/crystal/minimal.cif"))
+        for record in molecule.metadata["crystal_instances"]:
+            record["uiso"] = 0.02
+        view.set_molecule(molecule)
         view.set_crystal_ellipsoid_style("ortep")
         view.set_crystal_ellipsoid_visible(True)
         QtTest.QTest.qWait(250)

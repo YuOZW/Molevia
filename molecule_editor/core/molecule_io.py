@@ -923,6 +923,10 @@ def read_structure_file(path: str, options: DocumentLoadOptions | None = None) -
         mols = [read_mol2(path, opts)]
     elif suffix == ".cif":
         mols = read_cif_all(path, opts)
+    elif suffix == ".molevia-scene":
+        from molecule_editor.crystal.scene_storage import read_crystal_scene
+
+        return apply_loaded_file_editability_policy(path, [read_crystal_scene(path)])
     else:
         raise ValueError(f"未対応の拡張子です: {suffix}")
     from molecule_editor.core.bond_order_inference import apply_auto_bond_order_inference_if_needed

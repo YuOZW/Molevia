@@ -16,13 +16,13 @@ from molecule_editor.crystal.initial_display import build_initial_cif_display_mo
 # avoids rebuilding the Molecule/atoms/bonds display object when another lazy
 # placeholder points at the same block or when the tree rebuilds lightweight
 # placeholders around an already materialized ref.
-_DISPLAY_CACHE: Dict[Tuple[str, str, int, str, bool], Molecule] = {}
+_DISPLAY_CACHE: Dict[Tuple[str, str, int, str, str, bool], Molecule] = {}
 
 
-def cif_lazy_block_cache_key(ref: CifLazyBlockRef) -> Tuple[str, str, int, str]:
+def cif_lazy_block_cache_key(ref: CifLazyBlockRef) -> Tuple[str, str, int, str, str]:
     """Return the stable cache key for one CIF lazy data block."""
 
-    return (str(ref.path), str(ref.data_name or ""), int(ref.block_index), str(ref.loader or "fallback"))
+    return (str(ref.path), str(ref.data_name or ""), int(ref.block_index), str(ref.loader or "fallback"), str(ref.metadata.get("cif_source_sha256") or ""))
 
 
 def clear_lazy_cif_block_display_cache_for_tests() -> None:
@@ -137,7 +137,7 @@ def _copy_display_template(template: Molecule) -> Molecule:
     return copy.deepcopy(template)
 
 
-def _display_cache_key(ref: CifLazyBlockRef, *, color_by_molecule: bool) -> tuple[str, str, int, str, bool]:
+def _display_cache_key(ref: CifLazyBlockRef, *, color_by_molecule: bool) -> tuple[str, str, int, str, str, bool]:
     return (*cif_lazy_block_cache_key(ref), bool(color_by_molecule))
 
 

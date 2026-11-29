@@ -1869,7 +1869,7 @@ class MainWindow(MainWindowWorkflowMixin, MainWindowInputEventsMixin, MainWindow
 
     def undo(self) -> None:
         mol = self.view.molecule
-        if mol is None:
+        if mol is None or self._step_crystal_figure_history(redo=False):
             return
         previous = self._edit_history.pop_undo(mol)
         if previous is None:
@@ -1880,7 +1880,7 @@ class MainWindow(MainWindowWorkflowMixin, MainWindowInputEventsMixin, MainWindow
 
     def redo(self) -> None:
         mol = self.view.molecule
-        if mol is None:
+        if mol is None or self._step_crystal_figure_history(redo=True):
             return
         next_snapshot = self._edit_history.pop_redo(mol)
         if next_snapshot is None:

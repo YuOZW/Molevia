@@ -72,8 +72,8 @@ class CrystalInteractionExplorerDialog(QtWidgets.QDialog):
         button_row.addWidget(self.summary_label)
         layout.addLayout(button_row)
         self.table = QtWidgets.QTableWidget(self)
-        self.table.setColumnCount(8)
-        self.table.setHorizontalHeaderLabels(["#", "種類", "ラベル", "距離", "角度", "分子間", "原子", "対称操作"])
+        self.table.setColumnCount(10)
+        self.table.setHorizontalHeaderLabels(["#", "種類", "ラベル", "距離", "角度", "分子間", "原子", "対称操作", "出所", "状態"])
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -111,10 +111,16 @@ class CrystalInteractionExplorerDialog(QtWidgets.QDialog):
                 "yes" if item.intermolecular else "",
                 item.atom_text,
                 item.symmetry_code,
+                item.source,
+                item.status,
             ]
             for col, value in enumerate(values):
-                self.table.setItem(row, col, QtWidgets.QTableWidgetItem(value))
-        self.summary_label.setText(f"{len(self._filtered)} / {len(self._all)} contacts")
+                cell = QtWidgets.QTableWidgetItem(value)
+                cell.setToolTip(f"CIF報告値 {item.raw.get('reported_values', {})}\n座標再計算値 {item.raw.get('recalculated_values', {})}")
+                self.table.setItem(row, col, cell)
+        unresolved = self.mol.metadata.get("crystal_unresolved_reported_contacts") or []
+        self.summary_label.setText(f"{len(self._filtered)} / {len(self._all)} contacts / 未解決CIF報告 {len(unresolved)}")
+        self.summary_label.setToolTip("\n".join(f"{item.get('label', '')} — {item.get('reason', '')}" for item in unresolved))
         self.table.resizeColumnsToContents()
 
     def _copy_csv(self) -> None:

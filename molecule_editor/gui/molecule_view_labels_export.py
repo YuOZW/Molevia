@@ -16,6 +16,7 @@ from molecule_editor.config.constants import (
 )
 from molecule_editor.core.arrays import molecule_positions
 from molecule_editor.core.performance import perf_span
+from molecule_editor.crystal.figure_state import is_crystal_label_mode
 from molecule_editor.rendering.layers import SceneLayer
 from molecule_editor.rendering.quality import apply_rendering_quality_preset, restore_rendering_quality_state
 from molecule_editor.utils.geometry import clamp, unit_vector
@@ -64,11 +65,31 @@ class LabelExportMixin:
     def _build_labels_impl(self) -> None:
             if self.molecule is None:
                 return
+            state = self.molecule.metadata.get("crystal_figure_state") or {}
+            presentation = getattr(self, "crystal_figure_presentation", None)
+            self._build_crystal_measurement_annotations(state, presentation)
             policy = getattr(self, "_large_scene_lod_policy", None)
-            if policy is not None and policy.enabled and not policy.build_labels:
+            figure_mode = state.get("label_mode")
+            if is_crystal_label_mode(figure_mode) and presentation is not None:
+                from molecule_editor.crystal.figure_state import crystal_label_texts, display_instance_ids
+
+                texts = crystal_label_texts(self.molecule, state, presentation.visible, presentation.contacts)
+                self.label_items = _make_label_items(self.molecule, self.atom_label_mode, text_by_index=texts)
+                self._crystal_label_ids = display_instance_ids(self.molecule)
+                self._unplaced_crystal_labels = set(texts) - {item.index for item in self.label_items}
+            elif policy is not None and policy.enabled and not policy.build_labels:
                 self.label_items = []
                 return
-            self.label_items = _make_label_items(self.molecule, self.atom_label_mode)
+            elif figure_mode == "none":
+                self.label_items = []
+            else:
+                visible = None if presentation is None else sorted(presentation.visible)
+                self.label_items = _make_label_items(self.molecule, self.atom_label_mode, indices=visible)
+            color = state.get("label_color")
+            if isinstance(color, (tuple, list)) and len(color) == 3 and all(type(part) is int and 0 <= part <= 255 for part in color):
+                rgb = tuple(part / 255 for part in color)
+                for item in self.label_items:
+                    item.mapper.GetTextProperty().SetColor(*rgb)
             for item in self.label_items:
                 self._add_actor2d(item.actor, layer=SceneLayer.LABEL)
             self._update_label_positions()
@@ -268,7 +289,12 @@ class LabelExportMixin:
                 self._syncing_labels_before_render = False
 
     def _update_label_positions(self) -> None:
+            self._update_crystal_measurement_labels()
             if self.molecule is None or not self.label_items:
+                return
+            state = self.molecule.metadata.get("crystal_figure_state") or {}
+            if is_crystal_label_mode(state.get("label_mode")):
+                self._position_crystal_figure_labels(state)
                 return
             if len(self.molecule.atoms) > 1000:
                 for item in self.label_items:
@@ -372,6 +398,198 @@ class LabelExportMixin:
                 item.mapper.GetTextProperty().SetFontSize(font_size)
                 item.actor.SetPosition(float(label_xy[0]), float(label_xy[1]))
                 item.actor.SetVisibility(True)
+
+    def _position_crystal_figure_labels(self, state: dict) -> None:
+        width, height = self.render_window.GetSize()
+        if width <= 0 or height <= 0:
+            return
+        positions = molecule_positions(self.molecule, dtype=np.float64)
+        xy, z = self._project_points_to_display(positions)
+        fixed = state.get("label_offsets") or {}
+        preview = getattr(self, "_crystal_label_drag", None)
+        if preview and preview.get("offset") is not None:
+            fixed = {**fixed, preview["id"]: preview["offset"]}
+        ids = self._crystal_label_ids
+        boxes = []
+        unplaced = set(self._unplaced_crystal_labels)
+        font_size = max(8, min(48, int(state.get("label_size", 14))))
+        for item in sorted(self.label_items, key=lambda item: (ids[item.index] not in fixed, item.index)):
+            x, y = xy[item.index]
+            label_id = ids[item.index]
+            item.actor.SetVisibility(False)
+            if not np.isfinite([x, y, z[item.index]]).all() or not -1 <= z[item.index] <= 1:
+                unplaced.add(item.index)
+                continue
+            half_w = max(font_size, len(item.mapper.GetInput()) * font_size * 0.34)
+            half_h = font_size * 0.75
+            offset = fixed.get(label_id)
+            offsets = [(offset[0] * width, offset[1] * height)] if offset is not None else [
+                (half_w + 10, font_size + 10), (-half_w - 10, font_size + 10),
+                (0, -font_size - 10), (half_w + 10, -font_size - 10), (0, font_size * 3),
+            ]
+            for dx, dy in offsets:
+                px, py = x + dx, y + dy
+                box = (px - half_w, py - half_h, px + half_w, py + half_h)
+                if not (0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height):
+                    continue
+                if offset is None and any(box[0] < right and box[2] > left and box[1] < top and box[3] > bottom for left, bottom, right, top in boxes):
+                    continue
+                boxes.append(box)
+                item.mapper.GetTextProperty().SetFontSize(font_size)
+                item.actor.SetPosition(float(px), float(py))
+                item.actor.SetVisibility(True)
+                break
+            else:
+                unplaced.add(item.index)
+        self.molecule.metadata["crystal_unplaced_label_ids"] = [ids[index] for index in sorted(unplaced) if ids[index] is not None]
+
+    def _handle_crystal_label_mouse_event(self, event) -> bool:
+        state = (getattr(getattr(self, "molecule", None), "metadata", {}) or {}).get("crystal_figure_state") or {}
+        if not is_crystal_label_mode(state.get("label_mode")) or not self.label_items:
+            return False
+        kind = event.type()
+        mouse = QtCore.QEvent.Type
+        if kind not in (mouse.MouseButtonPress, mouse.MouseMove, mouse.MouseButtonRelease):
+            return False
+        width, height = self.render_window.GetSize()
+        if width <= 0 or height <= 0:
+            return False
+        point = event.position()
+        x = point.x() * width / max(1, self.vtk_widget.width())
+        y = height - point.y() * height / max(1, self.vtk_widget.height())
+        drag = getattr(self, "_crystal_label_drag", None)
+        if drag is None:
+            if kind != mouse.MouseButtonPress or event.button() != QtCore.Qt.LeftButton or not event.modifiers() & QtCore.Qt.AltModifier:
+                return False
+            hits = []
+            for item in self.label_items:
+                if not item.actor.GetVisibility():
+                    continue
+                px, py = item.actor.GetPosition()
+                font = item.mapper.GetTextProperty().GetFontSize()
+                if abs(x - px) <= max(font, len(item.mapper.GetInput()) * font * 0.35) and abs(y - py) <= font:
+                    hits.append(((x - px) ** 2 + (y - py) ** 2, item.index, px - x, py - y))
+            if not hits:
+                return False
+            _, index, grab_x, grab_y = min(hits)
+            self._crystal_label_drag = {"id": self._crystal_label_ids[index], "index": index, "grab": (grab_x, grab_y)}
+            return True
+        if kind not in (mouse.MouseMove, mouse.MouseButtonRelease):
+            return True
+        ax, ay, _ = self._world_to_display(np.asarray(self.molecule.atoms[drag["index"]].pos()))
+        shift = [(x + drag["grab"][0] - ax) / width, (y + drag["grab"][1] - ay) / height]
+        drag["offset"] = shift
+        if kind == mouse.MouseButtonRelease:
+            self._crystal_label_drag = None
+            callback = getattr(self.window(), "_commit_crystal_label_position", None)
+            if callable(callback) and drag["id"] is not None:
+                callback(drag["id"], shift)
+        else:
+            self._position_crystal_figure_labels(state)
+            self._render()
+        return True
+
+    def _clear_crystal_measurement_annotations(self) -> None:
+        self._remove_actors(getattr(self, "_crystal_measurement_actors", []))
+        self._crystal_measurement_actors = []
+        self._crystal_measurement_labels = []
+        self._crystal_legend_labels = []
+
+    def _build_crystal_measurement_annotations(self, state: dict, presentation) -> None:
+        self._clear_crystal_measurement_annotations()
+        if presentation is None:
+            return
+        from molecule_editor.crystal.figure_state import display_instance_ids
+        from molecule_editor.rendering.crystal_overlay_actors import make_line_actor
+
+        by_id = {ident: index for index, ident in enumerate(display_instance_ids(self.molecule)) if ident is not None}
+        color = (0.14, 0.23, 0.50)
+        segments = []
+        for measurement in state.get("measurements", ()):
+            indices = [by_id.get(ident) for ident in measurement.get("instances", [])]
+            if len(indices) not in (2, 3, 4) or not all(index in presentation.visible for index in indices):
+                continue
+            positions = [self.molecule.atoms[index].pos() for index in indices]
+            segments.extend(zip(positions[:-1], positions[1:]))
+            point = tuple(float(value) for value in np.mean(positions, axis=0))
+            self._add_crystal_figure_text(str(measurement.get("text", "")), color, point)
+        line_actor = make_line_actor(segments, color, width=1.3, dashed=True)
+        if line_actor is not None:
+            self._crystal_measurement_actors.append(line_actor)
+            self._add_actor(line_actor, SceneLayer.MEASUREMENT)
+        if state.get("geometry_annotations"):
+            from molecule_editor.crystal.figure_geometry import evaluate_geometry_annotation
+            from molecule_editor.rendering.crystal_geometry_annotations import geometry_annotation_segments, geometry_plane_actor
+
+            for row, record in enumerate(state["geometry_annotations"]):
+                evaluated = evaluate_geometry_annotation(self.molecule, record)
+                state["geometry_annotations"][row] = evaluated
+                groups = evaluated.get("resolved_indices") or []
+                if evaluated["status"] == "unresolved" or any(index not in presentation.visible for group in groups for index in group):
+                    continue
+                for plane, group in zip(evaluated.get("planes", ()), groups):
+                    actor = geometry_plane_actor(plane, [self.molecule.atoms[index].pos() for index in group]) if record.get("kind") != "centroid" else None
+                    if actor is not None:
+                        self._crystal_measurement_actors.append(actor)
+                        self._add_actor(actor, SceneLayer.MEASUREMENT)
+                actor = make_line_actor(geometry_annotation_segments(evaluated), color, width=1.5, dashed=True)
+                if actor is not None:
+                    self._crystal_measurement_actors.append(actor)
+                    self._add_actor(actor, SceneLayer.MEASUREMENT)
+                points = evaluated.get("points") or []
+                if points:
+                    self._add_crystal_figure_text(evaluated.get("name") or evaluated["kind"], color, tuple(np.mean(points, axis=0)))
+                    self._add_crystal_figure_text(evaluated["text"], color)
+        if state.get("show_crystal_axes"):
+            cell = self.molecule.metadata.get("crystal_unit_cell") or {}
+            matrix = np.asarray(cell.get("frac_to_cart") or [])
+            if matrix.shape == (3, 3):
+                self._add_crystal_figure_text("0", (0.1, 0.1, 0.1), (0.0, 0.0, 0.0))
+                for name, vector, axis_color in zip("abc", matrix, ((0.72, 0.17, 0.18), (0.08, 0.48, 0.20), (0.09, 0.26, 0.72))):
+                    endpoint = tuple(float(value) for value in vector * 0.33)
+                    axis_actor = make_line_actor([((0.0, 0.0, 0.0), endpoint)], axis_color, width=2.2)
+                    if axis_actor is not None:
+                        self._crystal_measurement_actors.append(axis_actor)
+                        self._add_actor(axis_actor, SceneLayer.MEASUREMENT)
+                    self._add_crystal_figure_text(name, axis_color, endpoint)
+        for text, rgb in self._crystal_contact_legend(presentation.contacts or ()):
+            self._add_crystal_figure_text(text, rgb)
+
+    def _add_crystal_figure_text(self, text: str, color, point=None) -> None:
+        label = _rendering_labels_module().make_text_label(-1, text)
+        label.mapper.GetTextProperty().SetColor(*color)
+        if point is not None:
+            self._crystal_measurement_labels.append((label, point))
+        else:
+            label.mapper.GetTextProperty().SetJustificationToLeft()
+            self._crystal_legend_labels.append(label)
+        self._crystal_measurement_actors.append(label.actor)
+        self._add_actor2d(label.actor, layer=SceneLayer.MEASUREMENT)
+
+    @staticmethod
+    def _crystal_contact_legend(contacts) -> list:
+        groups = {(row.get("type"), row.get("source")) for row in contacts}
+        definitions = (
+            ("hbond", "cif_reported", "-- CIF-reported H bonds", (0.10, 0.35, 1.0)),
+            ("hbond", "geometry_candidate", "-- H-bond / D···A candidates", (0.52, 0.25, 0.82)),
+            ("short_contact", "geometry_candidate", "-- Intermolecular short contacts", (1.0, 0.25, 0.15)),
+            ("halogen_bond", "geometry_candidate", "-- Halogen contact candidates", (0.15, 0.60, 0.75)),
+            ("pi_pi", "geometry_candidate", "-- π contact candidates", (0.80, 0.40, 0.12)),
+        )
+        return [(text, color) for kind, source, text, color in definitions if (kind, source) in groups]
+
+    def _update_crystal_measurement_labels(self) -> None:
+        origin = None
+        for label, point in getattr(self, "_crystal_measurement_labels", []):
+            x, y, _ = self._world_to_display(point)
+            name = label.mapper.GetInput()
+            if name == "0":
+                origin = (x, y)
+            elif name in ("a", "b", "c") and origin is not None and np.hypot(x - origin[0], y - origin[1]) < 16:
+                x, y = origin[0] + 20, origin[1] - 14
+            label.actor.SetPosition(float(x), float(y + 14))
+        for row, label in enumerate(getattr(self, "_crystal_legend_labels", [])):
+            label.actor.SetPosition(12, 14 + 18 * row)
 
     def _render(self) -> None:
             with perf_span("gui.molecule_view.render"):
@@ -524,6 +742,8 @@ class LabelExportMixin:
                     self.renderer.UseShadowsOn()
 
     def _capture_window_image_without_depth_peeling(self, scale: int, rgba: bool) -> vtk.vtkImageData:
+            if min(self.render_window.GetSize()) < 1:
+                raise RuntimeError("画像を取得するには、描画可能な3Dビューを表示してください。")
             large = vtk.vtkRenderLargeImage()
             large.SetInput(self.renderer)
             large.SetMagnification(max(1, int(scale)))

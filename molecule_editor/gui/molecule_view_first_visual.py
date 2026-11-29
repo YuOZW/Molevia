@@ -25,7 +25,9 @@ def _should_stage(view: object) -> bool:
 def _prepare_camera(view: object, *, reset_camera: bool) -> None:
     if reset_camera:
         view.renderer.ResetCamera()
-        view._focus_camera_on_molecule_center()
+        figure = _metadata(view).get("crystal_figure_state") or {}
+        if not (figure.get("show_crystal_axes") and view.crystal_cell_visible):
+            view._focus_camera_on_molecule_center()
     view._update_zoom_limits()
 
 
@@ -37,6 +39,25 @@ def _build_post_visual_details(view: object) -> None:
     if view.dipole_arrow_visible and view.dipole_vector is not None:
         view._build_dipole_arrow_actor()
     view.refresh_mo_display(render=False)
+    if _metadata(view).get("crystal_external_fields"):
+        from molecule_editor.gui.crystal_external_field_view import refresh_external_field_view
+
+        refresh_external_field_view(view)
+    if _metadata(view).get("crystal_analysis_layers"):
+        from molecule_editor.gui.crystal_analysis_view import refresh_analysis_view
+
+        refresh_analysis_view(view)
+
+
+def clear_saved_analysis_view(view):
+    if getattr(view, "_crystal_external_field_actors", None):
+        from molecule_editor.gui.crystal_external_field_view import clear_external_field_view
+
+        clear_external_field_view(view)
+    if getattr(view, "_crystal_analysis_actors", None):
+        from molecule_editor.gui.crystal_analysis_view import clear_analysis_view
+
+        clear_analysis_view(view)
 
 
 def build_scene_with_first_visual_staging(view: object, *, reset_camera: bool) -> None:

@@ -55,6 +55,11 @@ release = [
   "releases/CHANGELOG.md",
   "releases/2.0/2.0.0.md",
   "releases/2.1/2.1.0.md",
+  "releases/2.1/2.1.1.md",
+  "releases/2.1/2.1.2.md",
+  "releases/2.1/2.1.3.md",
+  "releases/2.1/2.1.4.md",
+  "releases/2.1/2.1.5.md",
 ]
 
 [packaging]
@@ -75,7 +80,7 @@ runtime_help = [
   "user/tutorials/lammps_workflow.md",
   "user/tutorials/crystal_contacts.md",
   "user/tutorials/cube_esp_surface.md",
-  "releases/2.1/2.1.0.md",
+  "releases/2.1/2.1.5.md",
 ]
 required_beta = [
   "user/quick_start.md",
@@ -115,6 +120,11 @@ required_release = [
   "releases/CHANGELOG.md",
   "releases/2.0/2.0.0.md",
   "releases/2.1/2.1.0.md",
+  "releases/2.1/2.1.1.md",
+  "releases/2.1/2.1.2.md",
+  "releases/2.1/2.1.3.md",
+  "releases/2.1/2.1.4.md",
+  "releases/2.1/2.1.5.md",
 ]
 
 [archive]

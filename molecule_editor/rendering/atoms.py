@@ -21,6 +21,12 @@ def _make_atom_polydata(mol: Molecule, display_mode: str, color_mode: str, style
         raise ValueError(f"Rendering is limited to {MAX_ATOMS:,} atoms")
 
     radii = np.asarray(stats.radii_for(f"atom_radius:{display_mode}", lambda symbol: atom_radius(symbol, display_mode)), dtype=np.float32)
+    radius_scales = mol.metadata.get("figure_atom_radius_scales")
+    if radius_scales is not None:
+        multipliers = np.asarray(radius_scales, dtype=np.float32)
+        if multipliers.shape != (n_atoms,) or not np.isfinite(multipliers).all() or np.any(multipliers <= 0.0):
+            raise ValueError("Atom radius multipliers must be finite positive values for every displayed atom")
+        radii = radii * multipliers
     scales = np.repeat(radii[:, None], 3, axis=1).astype(np.float32, copy=False)
     metadata_colors = mol.metadata.get("atom_colors_u8") if hasattr(mol, "metadata") else None
     if metadata_colors is not None:

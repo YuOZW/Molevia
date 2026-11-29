@@ -503,6 +503,9 @@ class MainWindowViewStateMixin(MainWindowSideTextMixin):
 
     def closeEvent(self, event: QtGui.QCloseEvent) -> None:
         self._save_persistent_ui_state()
+        comparison = getattr(self, "_crystal_comparison_window", None)
+        if comparison is not None:
+            comparison.close()
         self._shutdown_vtk_resources()
         super().closeEvent(event)
 
@@ -629,8 +632,9 @@ class MainWindowViewStateMixin(MainWindowSideTextMixin):
         self.edit_mode_action.setEnabled(caps.geometry_editable)
         self.build_mode_action.setEnabled(caps.build_tools_enabled)
 
-        self.save_action.setEnabled(caps.can_save_in_place)
+        self.save_action.setEnabled(caps.can_save_in_place or bool(mol and mol.metadata.get("crystal_scene_path")))
         self.save_as_action.setEnabled(caps.can_save_as)
+        self.save_crystal_scene_action.setEnabled(self._can_save_crystal_scene(mol))
         self.save_image_action.setEnabled(has_mol)
         self.copy_image_action.setEnabled(has_mol)
         self.copy_transparent_image_action.setEnabled(has_mol)
@@ -643,8 +647,8 @@ class MainWindowViewStateMixin(MainWindowSideTextMixin):
         self.export_publication_crystal_figure_action.setEnabled(caps.crystal_tools_enabled)
         self.export_overlay_rmsd_csv_action.setEnabled(caps.overlay_tools_enabled)
         self.clear_open_files_action.setEnabled(bool(self.molecules) and not getattr(self, "_file_loading_active", False))
-        self.undo_action.setEnabled(caps.geometry_editable and bool(mol and self._undo.get(id(mol), [])))
-        self.redo_action.setEnabled(caps.geometry_editable and bool(mol and self._redo.get(id(mol), [])))
+        self.undo_action.setEnabled(bool(mol and (mol.metadata.get("_crystal_figure_undo") or (caps.geometry_editable and self._undo.get(id(mol), [])))))
+        self.redo_action.setEnabled(bool(mol and (mol.metadata.get("_crystal_figure_redo") or (caps.geometry_editable and self._redo.get(id(mol), [])))))
 
         # Selection/navigation actions remain available whenever a molecule is
         # displayed.  Geometry-changing actions are gated by document kind and

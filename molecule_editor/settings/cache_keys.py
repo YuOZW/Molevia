@@ -66,6 +66,7 @@ def _disorder_signature_from_metadata(molecule: Molecule, values: dict[str, Any]
         tuple(_list_tuple(values.get("crystal.disorder_group_filters", metadata.get("crystal_disorder_group_filters") or metadata.get("crystal_disorder_group_filter")))),
         bool(values.get("crystal.disorder_include_ungrouped", metadata.get("crystal_disorder_include_ungrouped", False))),
         tuple(_list_tuple(values.get("crystal.disorder_assembly_filters", metadata.get("crystal_disorder_assembly_filters") or metadata.get("crystal_disorder_assembly_filter")))),
+        tuple(sorted((values.get("crystal.disorder_assembly_choices", metadata.get("crystal_disorder_assembly_choices")) or {}).items())),
         bool(values.get("crystal.disorder_include_unassembled", metadata.get("crystal_disorder_include_unassembled", False))),
         bool(values.get("crystal.show_hidden_disorder_parts", metadata.get("crystal_show_hidden_disorder_parts", False))),
         str(values.get("crystal.selected_disorder_component", metadata.get("crystal_selected_disorder_component", "")) or ""),

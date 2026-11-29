@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from collections import defaultdict, deque
 from dataclasses import dataclass
+from hashlib import sha256
+import json
 from itertools import combinations
 from math import asin, atan2, cos, degrees, radians, sin, sqrt
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -11,6 +13,7 @@ import numpy as np
 from molecule_editor.core.models import Atom, Bond, Molecule
 from molecule_editor.core.documents import DocumentKind, annotate_document_kind
 from molecule_editor.core.overlay import make_overlay_molecule
+from molecule_editor.core.parser_progress import check_parser_cancelled, report_parser_progress
 from molecule_editor.native.analysis import halogen_bonds_native, hydrogen_bonds_native, short_contacts_native
 
 ATOMIC_NUMBERS: Dict[str, int] = {
@@ -107,7 +110,10 @@ def component_ids(mol: Molecule) -> List[int]:
     return comp
 
 
-def detect_hydrogen_bonds(mol: Molecule, max_results: int = 2000) -> List[Dict[str, Any]]:
+def _detect_hydrogen_bond_candidates(
+    mol: Molecule, max_results: int = 2000, *, max_ha: float = 2.75,
+    max_da: float = 3.45, min_angle: float = 120.0, options=None,
+) -> List[Dict[str, Any]]:
     pos = atom_positions(mol)
     adj = bond_adjacency(mol)
     comps = component_ids(mol)
@@ -130,7 +136,8 @@ def detect_hydrogen_bonds(mol: Molecule, max_results: int = 2000) -> List[Dict[s
         bonded,
         comps,
         max_results=int(max_results),
-    )
+    ) if (max_ha, max_da, min_angle) == (2.75, 3.45, 120.0) else None
+    check_parser_cancelled(options, phase="crystal_hbond_candidates")
     if native_records is not None:
         for rec in np.asarray(native_records, dtype=np.float64).reshape((-1, 7)):
             d_idx = int(rec[0])
@@ -146,13 +153,16 @@ def detect_hydrogen_bonds(mol: Molecule, max_results: int = 2000) -> List[Dict[s
                 "atoms": (d_idx, h_idx, a_idx),
                 "line": (h_idx, a_idx),
                 "distance": h_a,
+                "donor_acceptor_distance": _d_a,
                 "angle": dha,
                 "intermolecular": intermolecular,
             })
         return results
     acc_tree = _ckdtree(pos[acceptors])
-    for d_idx, h_idx in donor_h_pairs:
-        near = acc_tree.query_ball_point(pos[h_idx], r=2.75)
+    for index, (d_idx, h_idx) in enumerate(donor_h_pairs):
+        if options is not None and index % 128 == 0:
+            check_parser_cancelled(options, phase="crystal_hbond_candidates")
+        near = acc_tree.query_ball_point(pos[h_idx], r=max_ha)
         for local_a in near:
             a_idx = int(acceptors[local_a])
             if a_idx in {d_idx, h_idx}:
@@ -162,13 +172,14 @@ def detect_hydrogen_bonds(mol: Molecule, max_results: int = 2000) -> List[Dict[s
             h_a = float(np.linalg.norm(pos[h_idx] - pos[a_idx]))
             d_a = float(np.linalg.norm(pos[d_idx] - pos[a_idx]))
             dha = angle_degrees(pos[d_idx], pos[h_idx], pos[a_idx])
-            if h_a <= 2.75 and d_a <= 3.45 and dha >= 120.0:
+            if h_a <= max_ha and d_a <= max_da and dha >= min_angle:
                 results.append({
                     "type": "hbond",
                     "label": f"D-H···A {d_idx+1}-{h_idx+1}···{a_idx+1}: H···A={h_a:.2f} Å, ∠={dha:.0f}°",
                     "atoms": (d_idx, h_idx, a_idx),
                     "line": (h_idx, a_idx),
                     "distance": h_a,
+                    "donor_acceptor_distance": d_a,
                     "angle": dha,
                     "intermolecular": comps[d_idx] != comps[a_idx],
                 })
@@ -176,11 +187,91 @@ def detect_hydrogen_bonds(mol: Molecule, max_results: int = 2000) -> List[Dict[s
                     return results
     return results
 
-def detect_short_contacts(mol: Molecule, tolerance: float = 0.10, max_results: int = 2500) -> List[Dict[str, Any]]:
+
+def _locally_exclusive_contact(mol: Molecule, indices: Sequence[int]) -> bool:
+    records = mol.metadata.get("crystal_instances") or []
+    if len(records) != len(mol.atoms):
+        return False
+    for i, j in combinations(indices, 2):
+        first, second = records[i], records[j]
+        assembly = first.get("disorder_assembly")
+        groups = first.get("disorder_group"), second.get("disorder_group")
+        same_image = (first.get("symop_index"), tuple(first.get("disorder_assembly_shift") or first.get("display_cell_shift", first.get("cell_shift", ())))) == (second.get("symop_index"), tuple(second.get("disorder_assembly_shift") or second.get("display_cell_shift", second.get("cell_shift", ()))))
+        if same_image and assembly and assembly == second.get("disorder_assembly") and all(group not in (None, "", "0", ".", "?") for group in groups) and groups[0] != groups[1]:
+            return True
+    return False
+
+
+def detect_hydrogen_bonds(
+    mol: Molecule, max_results: int = 2000, *, include_reported: bool = True,
+    include_candidates: bool = True, max_ha: float = 2.75,
+    max_da: float = 3.45, min_angle: float = 120.0, options=None,
+) -> List[Dict[str, Any]]:
+    """Return reported contacts and separately identified geometric candidates."""
+    from molecule_editor.crystal.reported_contacts import reported_hydrogen_bonds
+
+    results = reported_hydrogen_bonds(mol, options=options) if include_reported else []
+    if not include_candidates or max_results <= 0:
+        return results
+    limits = (float(max_ha), float(max_da), float(min_angle))
+    if not all(np.isfinite(limits)) or min(limits[:2]) <= 0 or not 0 <= limits[2] <= 180:
+        raise ValueError("Hydrogen-bond candidate distances and angle are invalid.")
+    criteria = {"max_ha": limits[0], "max_da": limits[1], "min_angle": limits[2], "donors": sorted(HBOND_DONORS), "acceptors": sorted(HBOND_ACCEPTORS)}
+    candidates = _detect_hydrogen_bond_candidates(mol, max_results, max_ha=limits[0], max_da=limits[1], min_angle=limits[2], options=options)
+    if not any(atom.symbol in {"H", "D"} for atom in mol.atoms):
+        candidates = _donor_acceptor_proximities(mol, max_results, limits[1])
+    for candidate in candidates:
+        if _locally_exclusive_contact(mol, candidate["atoms"]):
+            continue
+        candidate.update(source="geometry_candidate", criteria=dict(criteria))
+        candidate.setdefault("status", "candidate")
+        candidate["label"] = "幾何候補 " + candidate["label"]
+        candidate["recalculated_values"] = {"distance_ha": candidate["distance"] if candidate["angle"] is not None else None, "distance_da": candidate["donor_acceptor_distance"], "angle_dha": candidate["angle"]}
+        records = mol.metadata.get("crystal_instances") or []
+        identities = [[records[index].get("site_index"), records[index].get("symop_index"), records[index].get("cell_shift")] for index in candidate["atoms"]] if len(records) == len(mol.atoms) else list(candidate["atoms"])
+        crystal = mol.metadata.get("crystal_structure")
+        source = getattr(crystal, "metadata", {})
+        identity = [source.get("cif_source_sha256"), source.get("data_block"), identities, criteria]
+        candidate["contact_id"] = "candidate:" + sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+        results.append(candidate)
+    return results
+
+
+def _donor_acceptor_proximities(mol: Molecule, max_results: int, max_da: float) -> list[dict]:
+    """Describe proximity when the input contains no hydrogen coordinates."""
+    positions = atom_positions(mol)
+    indices = [index for index, atom in enumerate(mol.atoms) if atom.symbol in HBOND_DONORS & HBOND_ACCEPTORS]
+    if not indices:
+        return []
+    tree = _ckdtree(positions[indices])
+    bonded = bond_pairs(mol)
+    components = component_ids(mol)
+    output = []
+    for local_i, local_j in sorted(tree.query_pairs(max_da)):
+        i, j = indices[local_i], indices[local_j]
+        if (min(i, j), max(i, j)) in bonded or components[i] == components[j]:
+            continue
+        distance = float(np.linalg.norm(positions[i] - positions[j]))
+        if distance <= 1e-12:
+            continue
+        output.append({"type": "hbond", "classification": "donor_acceptor_proximity", "label": f"D···A近接 {i+1}···{j+1}: {distance:.2f} Å（H座標なし）", "status": "hydrogen_coordinates_unavailable", "atoms": (i, j), "line": (i, j), "distance": distance, "donor_acceptor_distance": distance, "angle": None, "intermolecular": True})
+        if len(output) >= max_results:
+            break
+    return output
+
+
+def detect_short_contacts(
+    mol: Molecule, tolerance: float = 0.10, max_results: int = 2500,
+    *, intermolecular_only: bool | None = None, options=None,
+) -> List[Dict[str, Any]]:
     pos = atom_positions(mol)
     n = len(mol.atoms)
     if n < 2:
         return []
+    crystal_view = bool(mol.metadata.get("crystal_view") or mol.metadata.get("crystal_structure") or mol.source_format == "cif")
+    only_inter = crystal_view if intermolecular_only is None else bool(intermolecular_only)
+    components = component_ids(mol)
+    has_disorder = any(record.get("disorder_group") not in (None, "", "0", ".", "?") for record in (mol.metadata.get("crystal_instances") or []))
     bonded = bond_pairs(mol)
     adj = bond_adjacency(mol)
     one_three: set[tuple[int, int]] = set()
@@ -197,7 +288,8 @@ def detect_short_contacts(mol: Molecule, tolerance: float = 0.10, max_results: i
         one_three,
         tolerance=float(tolerance),
         max_results=int(max_results),
-    )
+    ) if not only_inter and not has_disorder else None
+    check_parser_cancelled(options, phase="crystal_short_contacts")
     if native_records is not None:
         for rec in np.asarray(native_records, dtype=np.float64).reshape((-1, 4)):
             i = int(rec[0])
@@ -212,12 +304,22 @@ def detect_short_contacts(mol: Molecule, tolerance: float = 0.10, max_results: i
                 "line": (i, j),
                 "distance": d,
                 "vdw_cutoff": cutoff,
+                "intermolecular": components[i] != components[j],
+                "source": "geometry_candidate",
+                "status": "candidate",
+                "criteria": {"radius_table": "Molevia VDW_RADII", "tolerance_subtracted_angstrom": float(tolerance), "intermolecular_only": only_inter, "exclude_bond_graph_distances": [1, 2]},
             })
         return results
     tree = _ckdtree(pos)
-    for i, j in tree.query_pairs(r=4.2):
+    for index, (i, j) in enumerate(tree.query_pairs(r=4.2)):
+        if options is not None and index % 256 == 0:
+            check_parser_cancelled(options, phase="crystal_short_contacts")
         key = tuple(sorted((int(i), int(j))))
         if key in bonded or key in one_three:
+            continue
+        if only_inter and components[int(i)] == components[int(j)]:
+            continue
+        if _locally_exclusive_contact(mol, (int(i), int(j))):
             continue
         a, b = mol.atoms[int(i)], mol.atoms[int(j)]
         d = float(np.linalg.norm(pos[int(i)] - pos[int(j)]))
@@ -230,13 +332,44 @@ def detect_short_contacts(mol: Molecule, tolerance: float = 0.10, max_results: i
                 "line": (int(i), int(j)),
                 "distance": d,
                 "vdw_cutoff": cutoff,
+                "intermolecular": components[int(i)] != components[int(j)],
+                "source": "geometry_candidate",
+                "status": "candidate",
+                "criteria": {"radius_table": "Molevia VDW_RADII", "tolerance_subtracted_angstrom": float(tolerance), "intermolecular_only": only_inter, "exclude_bond_graph_distances": [1, 2]},
             })
             if len(results) >= max_results:
                 return results
     return results
 
 
-def detect_halogen_bonds(mol: Molecule, max_results: int = 1000) -> List[Dict[str, Any]]:
+def default_contact_criteria(criteria=None) -> dict:
+    defaults = {
+        "halogen_bond": {"vdw_tolerance": 0.15, "min_angle": 145.0},
+        "pi_pi": {"min_centroid_distance": 2.8, "max_centroid_distance": 5.2,
+                  "max_plane_angle": 30.0, "max_normal_distance": 4.0, "max_slip": 2.2},
+    }
+    for family, values in defaults.items():
+        saved = criteria.get(family) if isinstance(criteria, dict) else None
+        if isinstance(saved, dict):
+            for key in values:
+                if key in saved:
+                    value = float(saved[key])
+                    if not np.isfinite(value):
+                        raise ValueError("接触候補の条件に有限値を指定してください。")
+                    values[key] = value
+    pi, halogen = defaults["pi_pi"], defaults["halogen_bond"]
+    if not (0 <= pi["min_centroid_distance"] <= pi["max_centroid_distance"] and 0 <= pi["max_plane_angle"] <= 90
+            and min(pi["max_normal_distance"], pi["max_slip"]) >= 0 and -1 <= halogen["vdw_tolerance"] <= 5
+            and 0 <= halogen["min_angle"] <= 180):
+        raise ValueError("接触候補の距離・角度条件を確認してください。")
+    return defaults
+
+
+def detect_halogen_bonds(mol: Molecule, max_results: int = 1000, *, criteria=None, options=None) -> List[Dict[str, Any]]:
+    limits = default_contact_criteria(criteria)["halogen_bond"]
+    evidence = {**limits, "radius_table": "Molevia VDW_RADII", "donors": ["C", "N", "S", "P", "Si"],
+                "halogens": sorted(HALOGENS), "acceptors": sorted(HBOND_ACCEPTORS - HALOGENS),
+                "excluded": ["directly_bonded_endpoints", "locally_exclusive_disorder"]}
     pos = atom_positions(mol)
     adj = bond_adjacency(mol)
     bonded = bond_pairs(mol)
@@ -257,8 +390,10 @@ def detect_halogen_bonds(mol: Molecule, max_results: int = 1000) -> List[Dict[st
         [vdw_radius(atom.symbol) for atom in mol.atoms],
         bonded,
         max_results=int(max_results),
-    )
+    ) if limits == default_contact_criteria()["halogen_bond"] else None
+    check_parser_cancelled(options, phase="crystal_halogen_candidates")
     results: List[Dict[str, Any]] = []
+    components = component_ids(mol)
     if native_records is not None:
         for rec in np.asarray(native_records, dtype=np.float64).reshape((-1, 6)):
             d_idx = int(rec[0])
@@ -267,6 +402,8 @@ def detect_halogen_bonds(mol: Molecule, max_results: int = 1000) -> List[Dict[st
             dist = float(rec[3])
             angle = float(rec[4])
             _cutoff = float(rec[5])
+            if _locally_exclusive_contact(mol, (d_idx, x_idx, a_idx)):
+                continue
             atom = mol.atoms[x_idx]
             results.append({
                 "type": "halogen_bond",
@@ -275,21 +412,29 @@ def detect_halogen_bonds(mol: Molecule, max_results: int = 1000) -> List[Dict[st
                 "line": (x_idx, a_idx),
                 "distance": dist,
                 "angle": angle,
+                "source": "geometry_candidate", "status": "candidate", "criteria": dict(evidence),
+                "intermolecular": components[x_idx] != components[a_idx],
             })
         return results
     acc_tree = _ckdtree(pos[acceptors])
-    for d_idx, x_idx in donor_x_pairs:
-        near = acc_tree.query_ball_point(pos[x_idx], r=4.0)
+    max_cutoff = (max(vdw_radius(mol.atoms[x].symbol) for _, x in donor_x_pairs)
+                  + max(vdw_radius(mol.atoms[a].symbol) for a in acceptors) + limits["vdw_tolerance"]) if donor_x_pairs else 0
+    for pair_index, (d_idx, x_idx) in enumerate(donor_x_pairs):
+        if pair_index % 128 == 0:
+            check_parser_cancelled(options, phase="crystal_halogen_candidates")
+        near = acc_tree.query_ball_point(pos[x_idx], r=max_cutoff)
         for local_a in near:
             a_idx = int(acceptors[local_a])
             if a_idx in {x_idx, d_idx}:
                 continue
             if tuple(sorted((x_idx, a_idx))) in bonded:
                 continue
+            if _locally_exclusive_contact(mol, (d_idx, x_idx, a_idx)):
+                continue
             dist = float(np.linalg.norm(pos[x_idx] - pos[a_idx]))
             angle = angle_degrees(pos[d_idx], pos[x_idx], pos[a_idx])
-            cutoff = vdw_radius(mol.atoms[x_idx].symbol) + vdw_radius(mol.atoms[a_idx].symbol) + 0.15
-            if dist <= cutoff and angle >= 145.0:
+            cutoff = vdw_radius(mol.atoms[x_idx].symbol) + vdw_radius(mol.atoms[a_idx].symbol) + limits["vdw_tolerance"]
+            if dist <= cutoff and angle >= limits["min_angle"]:
                 results.append({
                     "type": "halogen_bond",
                     "label": f"{mol.atoms[d_idx].symbol}{d_idx+1}-{mol.atoms[x_idx].symbol}{x_idx+1}···{mol.atoms[a_idx].symbol}{a_idx+1}: {dist:.2f} Å, ∠={angle:.0f}°",
@@ -297,6 +442,8 @@ def detect_halogen_bonds(mol: Molecule, max_results: int = 1000) -> List[Dict[st
                     "line": (x_idx, a_idx),
                     "distance": dist,
                     "angle": angle,
+                    "source": "geometry_candidate", "status": "candidate", "criteria": dict(evidence),
+                    "intermolecular": components[x_idx] != components[a_idx],
                 })
                 if len(results) >= max_results:
                     return results
@@ -382,28 +529,37 @@ def ring_geometry(mol: Molecule, ring: Sequence[int]) -> tuple[np.ndarray, np.nd
     return centroid, normal
 
 
-def detect_pi_pi(mol: Molecule, max_results: int = 500) -> List[Dict[str, Any]]:
+def detect_pi_pi(mol: Molecule, max_results: int = 500, *, criteria=None, options=None) -> List[Dict[str, Any]]:
+    from molecule_editor.crystal.figure_geometry import least_squares_plane
+
+    limits = default_contact_criteria(criteria)["pi_pi"]
+    evidence = {**limits, "ring_selection": "bond_graph_5_6_cycle_and_planarity", "aromaticity": "unassigned",
+                "max_ring_rms_deviation": 0.25, "excluded": ["overlapping_rings", "undefined_plane", "locally_exclusive_disorder"]}
     rings = find_small_rings(mol)
     if len(rings) < 2:
         return []
     comps = component_ids(mol)
-    geoms = [ring_geometry(mol, r) for r in rings]
+    geoms = [least_squares_plane([mol.atoms[index].pos() for index in ring]) for ring in rings]
     results: List[Dict[str, Any]] = []
-    for i, j in combinations(range(len(rings)), 2):
+    for pair_index, (i, j) in enumerate(combinations(range(len(rings)), 2)):
+        if pair_index % 128 == 0:
+            check_parser_cancelled(options, phase="crystal_pi_candidates")
         # Skip identical or heavily overlapping rings.
         if set(rings[i]) & set(rings[j]):
             continue
-        ci, ni = geoms[i]
-        cj, nj = geoms[j]
+        if geoms[i]["normal"] is None or geoms[j]["normal"] is None or _locally_exclusive_contact(mol, [*rings[i], *rings[j]]):
+            continue
+        ci, ni = np.asarray(geoms[i]["centroid"]), np.asarray(geoms[i]["normal"])
+        cj, nj = np.asarray(geoms[j]["centroid"]), np.asarray(geoms[j]["normal"])
         dist = float(np.linalg.norm(ci - cj))
-        if dist > 5.2 or dist < 2.8:
+        if dist > limits["max_centroid_distance"] or dist < limits["min_centroid_distance"]:
             continue
         plane_angle = degrees(np.arccos(np.clip(abs(float(np.dot(ni, nj))), -1.0, 1.0)))
-        if plane_angle > 30.0:
+        if plane_angle > limits["max_plane_angle"]:
             continue
         normal_sep = abs(float(np.dot(cj - ci, ni)))
         slippage = sqrt(max(dist * dist - normal_sep * normal_sep, 0.0))
-        if normal_sep <= 4.0 and slippage <= 2.2:
+        if normal_sep <= limits["max_normal_distance"] and slippage <= limits["max_slip"]:
             results.append({
                 "type": "pi_pi",
                 "label": f"π–π ring {i+1}···{j+1}: centroid={dist:.2f} Å, angle={plane_angle:.1f}°, slip={slippage:.2f} Å",
@@ -413,6 +569,8 @@ def detect_pi_pi(mol: Molecule, max_results: int = 500) -> List[Dict[str, Any]]:
                 "angle": plane_angle,
                 "slippage": slippage,
                 "intermolecular": comps[rings[i][0]] != comps[rings[j][0]],
+                "normal_component": normal_sep,
+                "source": "geometry_candidate", "status": "candidate", "criteria": dict(evidence),
             })
             if len(results) >= max_results:
                 return results
@@ -467,18 +625,27 @@ def analyze_interactions(
     include_halogen: bool = True,
     include_pi: bool = True,
     include_ch_pi: bool = True,
+    options=None,
+    criteria=None,
 ) -> List[Dict[str, Any]]:
     results: List[Dict[str, Any]] = []
-    if include_hbonds:
-        results.extend(detect_hydrogen_bonds(mol))
-    if include_short_contacts:
-        results.extend(detect_short_contacts(mol))
-    if include_halogen:
-        results.extend(detect_halogen_bonds(mol))
-    if include_pi:
-        results.extend(detect_pi_pi(mol))
-    if include_ch_pi:
-        results.extend(detect_ch_pi(mol))
+    detectors = [detector for enabled, detector in (
+        (include_hbonds, detect_hydrogen_bonds), (include_short_contacts, detect_short_contacts),
+        (include_halogen, detect_halogen_bonds), (include_pi, detect_pi_pi), (include_ch_pi, detect_ch_pi),
+    ) if enabled]
+    for index, detector in enumerate(detectors):
+        check_parser_cancelled(options, phase="crystal_contact_search")
+        report_parser_progress(options, "crystal_contact_search", current=index, total=len(detectors))
+        if detector in (detect_halogen_bonds, detect_pi_pi):
+            results.extend(detector(mol, criteria=criteria, options=options))
+        elif options is not None and detector in (detect_hydrogen_bonds, detect_short_contacts):
+            results.extend(detector(mol, options=options))
+        else:
+            results.extend(detector(mol))
+    check_parser_cancelled(options, phase="crystal_contact_search")
+    for item in results:
+        item.setdefault("source", "geometry_candidate")
+        item.setdefault("status", "candidate")
     return results
 
 

@@ -35,6 +35,7 @@ Scope behavior uses the section-level model described in `scoped_settings_design
 | `crystal.major_occupancy_only` | `crystal` | major occupancy のみ | `False` | `bool` | `registry default` | `camera_plan, crystal_geometry` | - |
 | `crystal.min_occupancy_filter` | `crystal` | 最小 occupancy | `None` | `float | int | NoneType` | `registry default` | `camera_plan, crystal_geometry` | - |
 | `crystal.disorder_group_filters` | `crystal` | disorder group | `[]` | `list | tuple | str` | `registry default` | `camera_plan, crystal_geometry` | - |
+| `crystal.disorder_assembly_choices` | `crystal` | assemblyごとの表示group | `{}` | `dict` | `registry default` | `camera_plan, crystal_geometry` | assemblyごとのgroup指定 |
 | `crystal.disorder_assembly_filters` | `crystal` | disorder assembly | `[]` | `list | tuple | str` | `registry default` | `camera_plan, crystal_geometry` | - |
 | `crystal.disorder_include_ungrouped` | `crystal` | group未設定を表示 | `False` | `bool` | `registry default` | `camera_plan, crystal_geometry` | - |
 | `crystal.disorder_include_unassembled` | `crystal` | assembly未設定を表示 | `False` | `bool` | `registry default` | `camera_plan, crystal_geometry` | - |

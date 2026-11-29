@@ -29,6 +29,7 @@ _READER_SPECS: tuple[ReaderSpec, ...] = (
     ReaderSpec((".pdb",), "molecule_editor.core.molecule_io", "read_pdb", "PDB", may_return_many=False),
     ReaderSpec((".com", ".gjf"), "molecule_editor.core.molecule_io", "read_gaussian_input", "Gaussian input", may_return_many=False),
     ReaderSpec((".cif",), "molecule_editor.core.molecule_io", "read_cif_all", "CIF crystal"),
+    ReaderSpec((".molevia-scene",), "molecule_editor.crystal.scene_storage", "read_crystal_scene", "Molevia crystal scene", may_return_many=False),
     ReaderSpec((".cube", ".cub"), "molecule_editor.core.molecule_io", "read_cube_structure", "Gaussian cube", may_return_many=False),
     ReaderSpec((".fchk", ".fch"), "molecule_editor.core.fchk", "read_fchk", "Gaussian formatted checkpoint", may_return_many=False),
     ReaderSpec((".molden", ".mold"), "molecule_editor.core.molden", "read_molden_all", "Molden"),

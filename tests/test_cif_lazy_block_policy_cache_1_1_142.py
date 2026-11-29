@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from hashlib import sha256
 from pathlib import Path
 
 
@@ -99,3 +100,24 @@ def test_cif_lazy_display_call_site_uses_policy_helper() -> None:
     assert "should_defer_lazy_cif_block_resolution" in source
     assert "tree_navigation_deferred_cif_lazy_block" in source
     assert "cif_lazy_block_cache_hit" in source
+
+
+def test_cif_reload_does_not_reuse_display_from_changed_source(tmp_path: Path) -> None:
+    from molecule_editor.crystal.cif_lazy_display import build_lazy_cif_block_placeholder, resolve_lazy_cif_block_molecule
+    from molecule_editor.crystal.cif_reader import read_cif_block_refs
+
+    path = tmp_path / "changed.cif"
+    initial = _tiny_cif().encode("utf-8")
+    path.write_bytes(initial)
+    [ref] = read_cif_block_refs(str(path))
+    old = resolve_lazy_cif_block_molecule(build_lazy_cif_block_placeholder(ref))
+
+    updated = initial.replace(b"C1 C 0 0 0", b"C1 C 1 0 0")
+    path.write_bytes(updated)
+    [ref] = read_cif_block_refs(str(path))
+    current = resolve_lazy_cif_block_molecule(build_lazy_cif_block_placeholder(ref))
+
+    assert old.atoms[0].x == 0.0
+    assert current.atoms[0].x == 5.0
+    assert old.metadata["crystal_structure"].metadata["cif_source_sha256"] == sha256(initial).hexdigest()
+    assert current.metadata["crystal_structure"].metadata["cif_source_sha256"] == sha256(updated).hexdigest()

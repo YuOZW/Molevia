@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 from typing import Any, Iterable, Mapping, Sequence
 
 
@@ -14,10 +15,12 @@ class DisorderSelectionOptions:
     include_ungrouped: bool = False
     include_unassembled: bool = False
     major_occupancy_only: bool = False
+    assembly_choices: Mapping[str, str] | None = None
 
 
 def _clean(value: object) -> str:
-    return str(value if value is not None else "").strip().strip("'\"")
+    text = str(value if value is not None else "").strip().strip("'\"")
+    return "" if text in {".", "?"} else text
 
 
 def _clean_value_set(values: Sequence[str] | None, fallback: str | None = None) -> set[str]:
@@ -85,16 +88,75 @@ def _matches_optional_multi_filter(value: str, selected: set[str], include_blank
     return bool(include_blank)
 
 
+def resolve_assembly_choices(records: Sequence[object], options: DisorderSelectionOptions) -> tuple[dict[str, str], dict[str, str]]:
+    """Resolve source-assembly choices for a recorded periodic display model.
+
+    Only groups with consistent, known occupancy can be ranked automatically.
+    Source group numbers carry no occupancy-correlation claim between cells.
+    """
+    by_assembly: dict[str, dict[str, list[float | None]]] = {}
+    for record in records:
+        assembly = _field(record, "disorder_assembly")
+        group = _field(record, "disorder_group")
+        if not group or group == "0":
+            continue
+        value = record.get("occupancy") if isinstance(record, Mapping) else getattr(record, "occupancy", None)
+        raw = record.get("raw_tags", {}) if isinstance(record, Mapping) else getattr(record, "raw_tags", {})
+        if isinstance(raw, Mapping) and "_atom_site_occupancy" in raw and not _clean(raw["_atom_site_occupancy"]):
+            value = None
+        try:
+            occupancy = float(value)
+            if not isfinite(occupancy) or not 0 <= occupancy <= 1:
+                occupancy = None
+        except (TypeError, ValueError):
+            occupancy = None
+        by_assembly.setdefault(assembly, {}).setdefault(group, []).append(occupancy)
+
+    selected: dict[str, str] = {}
+    unresolved: dict[str, str] = {}
+    explicit = dict(options.assembly_choices or {})
+    for assembly, groups in by_assembly.items():
+        if assembly in explicit:
+            group = _clean(explicit[assembly])
+            if group in groups:
+                selected[assembly] = group
+            else:
+                unresolved[assembly] = f"指定group {group} が見つかりません"
+            continue
+        if not options.major_occupancy_only:
+            continue
+        if not assembly:
+            unresolved[assembly] = "assembly未指定のため配座を確定できません"
+            continue
+        scores = {}
+        for group, occupancies in groups.items():
+            if any(value is None for value in occupancies):
+                unresolved[assembly] = "occupancyが欠損または不正です"
+                break
+            values = [float(value) for value in occupancies]
+            if max(values) - min(values) > 1e-6:
+                unresolved[assembly] = "同じgroup内のoccupancyが一致しません"
+                break
+            scores[group] = values[0]
+        if assembly in unresolved:
+            continue
+        largest = max(scores.values())
+        winners = [group for group, occupancy in scores.items() if abs(occupancy - largest) <= 1e-6]
+        if len(winners) == 1:
+            selected[assembly] = winners[0]
+        else:
+            unresolved[assembly] = "最大occupancyが同率です。groupを指定してください"
+    for assembly, group in explicit.items():
+        if assembly not in by_assembly:
+            unresolved[assembly] = f"指定assembly/group {assembly}/{group} が見つかりません"
+    return selected, unresolved
+
+
 def select_records(records: Sequence[object], options: DisorderSelectionOptions) -> list[int]:
     min_occ = float(options.min_occupancy)
     groups = _clean_group_set(options.disorder_groups, options.disorder_group)
     assemblies = _clean_value_set(options.disorder_assemblies, options.disorder_assembly)
-    max_by_assembly: dict[str, float] = {}
-    if options.major_occupancy_only:
-        for rec in records:
-            assembly = _field(rec, "disorder_assembly") or _field(rec, "label")
-            if assembly:
-                max_by_assembly[assembly] = max(max_by_assembly.get(assembly, -1.0), _occupancy(rec))
+    selected, _ = resolve_assembly_choices(records, options)
     keep: list[int] = []
     for i, rec in enumerate(records):
         occ = _occupancy(rec)
@@ -108,9 +170,9 @@ def select_records(records: Sequence[object], options: DisorderSelectionOptions)
             bool(options.include_unassembled),
         ):
             continue
-        if options.major_occupancy_only:
-            assembly = _field(rec, "disorder_assembly") or _field(rec, "label")
-            if assembly and occ + 1.0e-12 < max_by_assembly.get(assembly, occ):
-                continue
+        assembly = _field(rec, "disorder_assembly")
+        group = _field(rec, "disorder_group")
+        if assembly in selected and group not in {"", "0", selected[assembly]}:
+            continue
         keep.append(i)
     return keep

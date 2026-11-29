@@ -2,6 +2,47 @@
 
 This public changelog begins with beta 2.0.0.
 
+## beta 2.1.5 — 2026-11-24
+
+- Imports external intermolecular energy data and draws signed, scaled cylinders between periodic molecular images.
+- Computes periodic probe accessibility, individual void volumes, and channel directions.
+- Draws coordination polyhedra and periodic networks with editable ligand adoption and recorded bond evidence.
+
+Details are in the [beta 2.1.5 release notes](2.1/2.1.5.md).
+
+## beta 2.1.4 — 2026-11-24
+
+- Displays externally calculated Hirshfeld surfaces with nearest-nucleus normalized contact distances and area-weighted fingerprints.
+- Links selection between the 3D surface, fingerprint bins, and directed element pairs.
+- Saves the analysis, selection, and provenance in crystal scenes and exports a combined publication figure with its caption.
+
+Details are in the [beta 2.1.4 release notes](2.1/2.1.4.md).
+
+## beta 2.1.3 — 2026-11-24
+
+- Adds Cube grids and VTP isosurfaces as crystal figure layers with coordinate registration, units, and provenance.
+- Embeds field data and appearance in saved crystal scenes. Publication exports retain the restored field layers and scalar legends.
+- Shares scalar ranges and a common color legend between comparison panels with matching quantities and units.
+
+Details are in the [beta 2.1.3 release notes](2.1/2.1.3.md).
+
+## beta 2.1.2 — 2026-11-24
+
+- Adds crystal centroid and plane measurements, herringbone geometry, projected twist, and configurable π and halogen candidate criteria.
+- Adds proper rigid alignment, camera-linked crystal comparison, and two- to four-panel publication figures with a shared physical scale.
+- Adds reproducible comparison scenes, caption drafts, component roles and occupancy filters, and reusable figure recipes with resumable batch output.
+
+Details are in the [beta 2.1.2 release notes](2.1/2.1.2.md).
+
+## beta 2.1.1 — 2026-11-24
+
+- Adds saved crystal scenes and publication PNGs with physical dimensions, DPI, white or transparent backgrounds, and optional matching scene files.
+- Adds crystal figure presets, per-instance styling and visibility, label placement, measurement annotations, and reversible presentation edits.
+- Adds fractional packing bounds, direct-lattice and plane-normal views, complete-molecule neighborhoods, and cancellable packing and contact growth.
+- Preserves CIF symmetry references, disorder assembly images, missing coordinates, and bond provenance. Distinguishes reported contacts from candidates and uses Cartesian ADP tensors for ellipsoid drawing.
+
+Details are in the [beta 2.1.1 release notes](2.1/2.1.1.md).
+
 ## beta 2.1.0 — 2026-11-15
 
 - Improves viewport image copying so visible molecular-orbital surfaces, force arrows, and other rendered overlays are included.

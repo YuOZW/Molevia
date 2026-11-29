@@ -26,8 +26,7 @@ def test_pyproject_has_pip_installable_metadata() -> None:
 def test_package_version_is_pep440_beta_while_app_label_remains_beta() -> None:
     from molecule_editor.version import APP_VERSION_LABEL, PACKAGE_VERSION
 
-    assert APP_VERSION_LABEL == "beta 2.1.0"
-    assert PACKAGE_VERSION == "2.1.0"
+    assert APP_VERSION_LABEL == f"beta {PACKAGE_VERSION}"
     assert re.fullmatch(r"\d+\.\d+\.\d+", PACKAGE_VERSION)
 
 

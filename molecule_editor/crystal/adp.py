@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
+from math import erf, exp, isfinite, pi, sqrt
 from typing import Iterable, Mapping, Optional, Sequence
 
 import numpy as np
@@ -57,15 +59,48 @@ def tensor_from_components(values: Sequence[float], *, input_kind: str = "U") ->
     return arr
 
 
+@lru_cache(maxsize=128)
 def probability_scale(probability: float) -> float:
+    """Return sqrt(chi-square(3).ppf(p)) without importing SciPy at startup."""
     p = float(probability)
-    key = min(PROBABILITY_SCALE_3D, key=lambda k: abs(k - p))
-    if abs(key - p) < 1.0e-9 or key in {0.50, 0.90, 0.95, 0.99}:
-        return float(PROBABILITY_SCALE_3D[key])
-    # Smooth monotonic fallback; sufficient for UI sizing when user enters an
-    # uncommon probability.  Exact values are not needed for parser validation.
-    p = min(max(p, 1.0e-6), 0.999999)
-    return float(np.sqrt(max(-2.0 * np.log(1.0 - p), 0.0)))
+    if not isfinite(p) or not 0.0 < p < 1.0:
+        raise ValueError("ADP probability must be between 0 and 1")
+    # The radius of a standard 3D normal has the Maxwell distribution.
+    low, high = 0.0, 16.0
+    for _ in range(64):
+        radius = (low + high) / 2.0
+        cumulative = erf(radius / sqrt(2.0)) - sqrt(2.0 / pi) * radius * exp(-radius * radius / 2.0)
+        if cumulative < p:
+            low = radius
+        else:
+            high = radius
+    return (low + high) / 2.0
+
+
+def cif_u_to_cartesian(tensor: object, lattice_rows: object) -> np.ndarray:
+    """Convert CIF Uij (angstrom squared) using UnitCell's row-vector lattice."""
+    lattice = np.asarray(lattice_rows, dtype=np.float64).T
+    reciprocal_lengths = np.linalg.norm(np.linalg.inv(lattice), axis=1)
+    basis = lattice @ np.diag(reciprocal_lengths)
+    return basis @ np.asarray(tensor, dtype=np.float64) @ basis.T
+
+
+def transform_cartesian_adp(tensor: object, lattice_rows: object, rotation: object) -> np.ndarray:
+    """Apply a fractional-coordinate symmetry rotation to a Cartesian ADP."""
+    lattice = np.asarray(lattice_rows, dtype=np.float64).T
+    cart_rotation = lattice @ np.asarray(rotation, dtype=np.float64) @ np.linalg.inv(lattice)
+    return cart_rotation @ np.asarray(tensor, dtype=np.float64) @ cart_rotation.T
+
+
+def ellipsoid_transform(tensor: object, probability: float) -> np.ndarray:
+    """Return right-handed principal axes, preserving physical eigenvalues."""
+    validation = validate_uij("", tensor, eps=0.0)
+    if not validation.is_positive_definite:
+        raise ValueError(validation.message)
+    values, vectors = np.linalg.eigh(np.asarray(tensor, dtype=np.float64))
+    if np.linalg.det(vectors) < 0.0:
+        vectors[:, 0] *= -1.0
+    return vectors @ np.diag(np.sqrt(values) * probability_scale(probability))
 
 
 def validate_uij(label: str, tensor: object, *, eps: float = 1.0e-10) -> ADPValidationResult:
@@ -75,6 +110,8 @@ def validate_uij(label: str, tensor: object, *, eps: float = 1.0e-10) -> ADPVali
         arr = np.asarray(tensor, dtype=np.float64)
         if arr.shape != (3, 3):
             return ADPValidationResult(str(label), True, False, None, f"ADP tensor shape is {arr.shape}, expected (3, 3)")
+        if not np.isfinite(arr).all() or not np.allclose(arr, arr.T, atol=max(eps, 1.0e-12), rtol=0.0):
+            return ADPValidationResult(str(label), True, False, None, "ADP tensor must be finite and symmetric")
         eig = tuple(float(x) for x in np.linalg.eigvalsh(arr))
         ok = all(x > eps for x in eig)
         return ADPValidationResult(str(label), True, bool(ok), eig, "" if ok else "ADP tensor is not positive definite")

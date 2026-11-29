@@ -106,6 +106,8 @@ class DirtyRefreshMixin:
         return True
 
     def _update_atom_color_array_for_dirty_refresh(self) -> bool:
+        if getattr(self, "crystal_figure_presentation", None) is not None:
+            return False
         mol = getattr(self, "molecule", None)
         poly = getattr(self, "atom_polydata", None)
         if mol is None or poly is None:

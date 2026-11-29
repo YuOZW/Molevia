@@ -37,6 +37,7 @@ _OLD_TO_NEW_KEYS = {
     "crystal_min_occupancy_filter": "crystal.min_occupancy_filter",
     "crystal_disorder_group_filters": "crystal.disorder_group_filters",
     "crystal_disorder_assembly_filters": "crystal.disorder_assembly_filters",
+    "crystal_disorder_assembly_choices": "crystal.disorder_assembly_choices",
     "crystal_disorder_include_ungrouped": "crystal.disorder_include_ungrouped",
     "crystal_disorder_include_unassembled": "crystal.disorder_include_unassembled",
     "crystal_major_occupancy_only": "crystal.major_occupancy_only",

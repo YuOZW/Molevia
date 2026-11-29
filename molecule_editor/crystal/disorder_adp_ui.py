@@ -6,7 +6,7 @@ from typing import Any, Iterable, Mapping, Sequence
 import numpy as np
 
 from molecule_editor.core.models import Molecule
-from molecule_editor.crystal.disorder import DisorderSelectionOptions, select_records
+from molecule_editor.crystal.disorder import DisorderSelectionOptions, resolve_assembly_choices, select_records
 from molecule_editor.crystal.models import CrystalStructure
 
 
@@ -29,10 +29,13 @@ class DisorderVisibilityPlan:
     hidden_records: tuple[dict[str, Any], ...]
     component_options: tuple[DisorderComponentOption, ...]
     show_hidden_parts: bool = False
+    assembly_choices: tuple[tuple[str, str], ...] = ()
+    unresolved_assemblies: tuple[tuple[str, str], ...] = ()
 
 
 def _clean(value: object) -> str:
-    return str(value if value is not None else "").strip().strip("'\"")
+    text = str(value if value is not None else "").strip().strip("'\"")
+    return "" if text in {".", "?"} else text
 
 
 def _record_field(record: object, name: str, default: object = "") -> Any:
@@ -145,6 +148,7 @@ def disorder_selection_options_from_settings(values: Mapping[str, Any]) -> Disor
         include_ungrouped=bool(values.get("crystal.disorder_include_ungrouped", False)),
         include_unassembled=bool(values.get("crystal.disorder_include_unassembled", False)),
         major_occupancy_only=bool(values.get("crystal.major_occupancy_only", False)),
+        assembly_choices=values.get("crystal.disorder_assembly_choices") or {},
     )
 
 
@@ -161,7 +165,9 @@ def _selected_indices_for_component(records: Sequence[object], selected_componen
 
 
 def build_disorder_visibility_plan(records: Sequence[object], values: Mapping[str, Any]) -> DisorderVisibilityPlan:
-    keep = tuple(select_records(records, disorder_selection_options_from_settings(values)))
+    options = disorder_selection_options_from_settings(values)
+    choices, unresolved = resolve_assembly_choices(records, options)
+    keep = tuple(select_records(records, options))
     keep_set = set(keep)
     hidden = tuple(idx for idx in range(len(records)) if idx not in keep_set)
     selected = _selected_indices_for_component(records, str(values.get("crystal.selected_disorder_component", "") or ""))
@@ -174,6 +180,8 @@ def build_disorder_visibility_plan(records: Sequence[object], values: Mapping[st
         hidden_records=hidden_records,
         component_options=build_disorder_component_options(records),
         show_hidden_parts=show_hidden,
+        assembly_choices=tuple(sorted(choices.items())),
+        unresolved_assemblies=tuple(sorted(unresolved.items())),
     )
 
 

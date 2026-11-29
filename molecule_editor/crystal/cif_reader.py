@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import shlex
 from dataclasses import dataclass, field
+from hashlib import file_digest
 from pathlib import Path
 from molecule_editor.core.document_options import DocumentLoadOptions, coerce_load_options
 from molecule_editor.core.parser_progress import check_parser_cancelled, report_parser_progress
@@ -18,7 +19,7 @@ from molecule_editor.crystal.models import (
     CrystalStructure,
     UnitCell,
 )
-from molecule_editor.crystal.spacegroup_symmetry import resolve_space_group_symmetry
+from molecule_editor.crystal.spacegroup_symmetry import parse_cif_symmetry_reference, resolve_space_group_symmetry
 from molecule_editor.crystal.adp import tensor_from_components, summarize_adps
 from molecule_editor.crystal.cif_validation import validate_crystal_structure as validate_cif_structure, warning_dicts
 from molecule_editor.crystal.disorder import summarize_disorder
@@ -50,6 +51,8 @@ ATOM_FRAC_Z_TAGS = ("_atom_site_fract_z",)
 ATOM_CART_X_TAGS = ("_atom_site_Cartn_x", "_atom_site_cartn_x")
 ATOM_CART_Y_TAGS = ("_atom_site_Cartn_y", "_atom_site_cartn_y")
 ATOM_CART_Z_TAGS = ("_atom_site_Cartn_z", "_atom_site_cartn_z")
+ATOM_FRAC_TAGS = (ATOM_FRAC_X_TAGS, ATOM_FRAC_Y_TAGS, ATOM_FRAC_Z_TAGS)
+ATOM_CART_TAGS = (ATOM_CART_X_TAGS, ATOM_CART_Y_TAGS, ATOM_CART_Z_TAGS)
 
 
 def _normalized_symbol(raw: str) -> str:
@@ -192,6 +195,8 @@ class CifLazyBlockRef:
                 crystal = _crystal_from_parsed(self.path, self.data_name, scalars, loops, loader=self.loader)
             crystal.metadata["data_block_index"] = int(self.block_index)
             crystal.metadata["data_block_count"] = int(self.block_count)
+            if "cif_source_sha256" in self.metadata:
+                crystal.metadata["cif_source_sha256"] = self.metadata["cif_source_sha256"]
             crystal.metadata["cif_lazy_block_built"] = True
             crystal.metadata["cif_lazy_block_cache_hit"] = False
             self._crystal = crystal
@@ -358,6 +363,11 @@ def _cif_block_metadata_from_gemmi(block: Any) -> Dict[str, Any]:
     }
 
 
+def _source_fingerprint(path: Path) -> tuple[int, int, int, int, int]:
+    stat = path.stat()
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+
+
 def read_cif_block_refs(path: str, options: DocumentLoadOptions | None = None) -> List[CifLazyBlockRef]:
     """Read one CIF document and return metadata-first lazy block refs."""
     opts = coerce_load_options(options)
@@ -367,7 +377,13 @@ def read_cif_block_refs(path: str, options: DocumentLoadOptions | None = None) -
         report_parser_progress(opts, "cif_parse_blocks_start", current=0, total=1, path=str(path), parser="cif")
         check_parser_cancelled(opts, phase="cif_parse_blocks_start", path=str(path))
         with startup_span("cif.parse_blocks", path=str(path), preferred_loader=str(preferred_loader)):
+            source = Path(path)
+            fingerprint = _source_fingerprint(source)
             document = _load_cif_document(path, preferred_loader=preferred_loader)
+            with source.open("rb") as stream:
+                source_sha256 = file_digest(stream, "sha256").hexdigest()
+            if _source_fingerprint(source) != fingerprint:
+                raise ValueError("読み込み中にCIFファイルが変更されました。最新のファイルを開き直してください。")
         total_blocks = document.block_count
         report_parser_progress(
             opts,
@@ -396,6 +412,7 @@ def read_cif_block_refs(path: str, options: DocumentLoadOptions | None = None) -
             )
             metadata_started = startup_timer()
             metadata = document.block_metadata(zero_index)
+            metadata["cif_source_sha256"] = source_sha256
             startup_duration(
                 "cif.block_metadata",
                 metadata_started,
@@ -443,6 +460,10 @@ def _clean_value(value: Any) -> str:
 
 def _is_nullish(value: Any) -> bool:
     return _clean_value(value) in {"", ".", "?"}
+
+
+def _optional_text(value: Any) -> str | None:
+    return None if _is_nullish(value) else _clean_value(value)
 
 
 def _tokenize_line(line: str) -> List[str]:
@@ -558,6 +579,9 @@ def _split_cif_blocks(path: str) -> List[Tuple[str, List[str]]]:
 
 
 def _gemmi_value_to_str(value: Any) -> str:
+    # Gemmi's as_string returns an empty string for both CIF null markers.
+    if value in ("?", "."):
+        return value
     try:
         import gemmi  # type: ignore
         converted = gemmi.cif.as_string(value)
@@ -710,8 +734,14 @@ def _get_first(mapping: Dict[str, str], names: Iterable[str], default: Any = "")
     return mapping.get(key, default)
 
 
-def _record_has_any(mapping: Dict[str, str], names: Iterable[str]) -> bool:
-    return _find_key(mapping, names) is not None
+def _optional_number(value: Any) -> float | None:
+    number = _strip_uncertainty(value, float("nan"))
+    return number if np.isfinite(number) else None
+
+
+def _site_coordinates(record: Dict[str, str], tags: Iterable[Iterable[str]]) -> np.ndarray | None:
+    values = [_optional_number(_get_first(record, axis_tags)) for axis_tags in tags]
+    return None if None in values else np.asarray(values, dtype=np.float64)
 
 
 def _symmetry_from_space_group(name: str | None, number: int | None) -> List[str]:
@@ -760,20 +790,9 @@ def _symmetry_from_space_group(name: str | None, number: int | None) -> List[str
 
 
 def parse_cif_symmetry_code(code: Any) -> Optional[Tuple[int, Tuple[int, int, int]]]:
-    """Parse CIF symmetry suffix such as '2_565'.
-
-    The operation index is returned as zero-based.  The translation part follows
-    the crystallographic convention where 555 means no cell shift.
-    """
-    s = _clean_value(code)
-    if s in {"", ".", "?"}:
-        return None
-    m = re.match(r"^\s*(\d+)\s*_\s*([+-]?\d)([+-]?\d)([+-]?\d)\s*$", s)
-    if not m:
-        return None
-    op_index = max(0, int(m.group(1)) - 1)
-    shift = tuple(int(m.group(i)) - 5 for i in (2, 3, 4))
-    return op_index, shift  # type: ignore[return-value]
+    """Parse the zero-based equivalent of the CIF operation number and its shift."""
+    parsed = parse_cif_symmetry_reference(code)
+    return None if parsed is None else (parsed[0] - 1, parsed[1])
 
 
 def _parse_geom_bonds(loops: List[Tuple[List[str], List[List[str]]]]) -> List[CrystalBondRecord]:
@@ -799,7 +818,7 @@ def _parse_geom_hbonds(loops: List[Tuple[List[str], List[List[str]]]]) -> List[C
         donor = _clean_value(_get_first(rec, ("_geom_hbond_atom_site_label_D",), ""))
         hydrogen = _clean_value(_get_first(rec, ("_geom_hbond_atom_site_label_H",), ""))
         acceptor = _clean_value(_get_first(rec, ("_geom_hbond_atom_site_label_A",), ""))
-        if not donor or not hydrogen or not acceptor or donor in {".", "?"} or hydrogen in {".", "?"} or acceptor in {".", "?"}:
+        if _is_nullish(donor) or _is_nullish(acceptor):
             continue
         records.append(
             CrystalHydrogenBondRecord(
@@ -861,41 +880,33 @@ def _crystal_from_parsed_impl(
     atom_headers, atom_rows = _find_loop(loops, ("_atom_site_label", "_atom_site_type_symbol", "_atom_site_fract_x", "_atom_site_Cartn_x"))
     records = _loop_records(atom_headers, atom_rows)
     sites: List[CrystalSite] = []
+    unresolved_sites = []
     for rec in records:
-        label = _clean_value(_get_first(rec, ATOM_LABEL_TAGS, ""))
+        label = _optional_text(_get_first(rec, ATOM_LABEL_TAGS))
         raw_symbol = _get_first(rec, ATOM_SYMBOL_TAGS, label)
-        element = _normalized_symbol(raw_symbol or label)
-        if _record_has_any(rec, ATOM_FRAC_X_TAGS) and _record_has_any(rec, ATOM_FRAC_Y_TAGS) and _record_has_any(rec, ATOM_FRAC_Z_TAGS):
-            frac = np.array([
-                _strip_uncertainty(_get_first(rec, ATOM_FRAC_X_TAGS, 0.0), 0.0),
-                _strip_uncertainty(_get_first(rec, ATOM_FRAC_Y_TAGS, 0.0), 0.0),
-                _strip_uncertainty(_get_first(rec, ATOM_FRAC_Z_TAGS, 0.0), 0.0),
-            ], dtype=np.float64)
-        elif _record_has_any(rec, ATOM_CART_X_TAGS) and _record_has_any(rec, ATOM_CART_Y_TAGS) and _record_has_any(rec, ATOM_CART_Z_TAGS):
-            cart = np.array([
-                _strip_uncertainty(_get_first(rec, ATOM_CART_X_TAGS, 0.0), 0.0),
-                _strip_uncertainty(_get_first(rec, ATOM_CART_Y_TAGS, 0.0), 0.0),
-                _strip_uncertainty(_get_first(rec, ATOM_CART_Z_TAGS, 0.0), 0.0),
-            ], dtype=np.float64)
+        element = _normalized_symbol(_optional_text(raw_symbol) or label or "X")
+        frac = _site_coordinates(rec, ATOM_FRAC_TAGS)
+        if frac is None:
+            cart = _site_coordinates(rec, ATOM_CART_TAGS)
+            if cart is None:
+                unresolved_sites.append(dict(rec))
+                continue
             frac = cell.cart_to_fractional(cart)
-        else:
-            continue
         occ = _strip_uncertainty(_get_first(rec, ("_atom_site_occupancy",), 1.0), 1.0)
-        uiso = None
-        if _record_has_any(rec, ("_atom_site_U_iso_or_equiv",)):
-            uiso = _strip_uncertainty(_get_first(rec, ("_atom_site_U_iso_or_equiv",), 0.0), 0.0)
-        elif _record_has_any(rec, ("_atom_site_B_iso_or_equiv",)):
-            b_iso = _strip_uncertainty(_get_first(rec, ("_atom_site_B_iso_or_equiv",), 0.0), 0.0)
-            uiso = b_iso / (8.0 * np.pi * np.pi) if b_iso > 0 else None
+        uiso = _optional_number(_get_first(rec, ("_atom_site_U_iso_or_equiv",)))
+        if uiso is None:
+            b_iso = _optional_number(_get_first(rec, ("_atom_site_B_iso_or_equiv",)))
+            if b_iso is not None:
+                uiso = b_iso / (8.0 * np.pi * np.pi)
         sites.append(
             CrystalSite(
                 label=label or f"{element}{len(sites) + 1}",
                 element=element,
                 frac=frac,
                 occupancy=occ,
-                disorder_assembly=_clean_value(_get_first(rec, ("_atom_site_disorder_assembly",), "")) or None,
-                disorder_group=_clean_value(_get_first(rec, ("_atom_site_disorder_group",), "")) or None,
-                adp_type=_clean_value(_get_first(rec, ("_atom_site_adp_type",), "")) or None,
+                disorder_assembly=_optional_text(_get_first(rec, ("_atom_site_disorder_assembly",))),
+                disorder_group=_optional_text(_get_first(rec, ("_atom_site_disorder_group",))),
+                adp_type=_optional_text(_get_first(rec, ("_atom_site_adp_type",))),
                 uiso=uiso,
                 raw_tags=dict(rec),
             )
@@ -905,47 +916,48 @@ def _crystal_from_parsed_impl(
         raise ValueError("CIFから_atom_site座標を検出できませんでした。")
 
     aniso_headers, aniso_rows = _find_loop(loops, ("_atom_site_aniso_label", "_atom_site_aniso_U_11", "_atom_site_aniso_B_11"))
-    aniso_by_label: Dict[str, np.ndarray] = {}
+    aniso_by_label: Dict[str, Dict[str, str]] = {}
     for rec in _loop_records(aniso_headers, aniso_rows):
         label = _clean_value(_get_first(rec, ("_atom_site_aniso_label",), ""))
-        if not label:
-            continue
-        use_b = _record_has_any(rec, ("_atom_site_aniso_B_11",)) and not _record_has_any(rec, ("_atom_site_aniso_U_11",))
-        prefix = "_atom_site_aniso_B_" if use_b else "_atom_site_aniso_U_"
-        vals = [
-            _strip_uncertainty(_get_first(rec, (prefix + "11",), 0.0), 0.0),
-            _strip_uncertainty(_get_first(rec, (prefix + "22",), 0.0), 0.0),
-            _strip_uncertainty(_get_first(rec, (prefix + "33",), 0.0), 0.0),
-            _strip_uncertainty(_get_first(rec, (prefix + "12",), 0.0), 0.0),
-            _strip_uncertainty(_get_first(rec, (prefix + "13",), 0.0), 0.0),
-            _strip_uncertainty(_get_first(rec, (prefix + "23",), 0.0), 0.0),
-        ]
-        aniso_by_label[label] = tensor_from_components(vals, input_kind="B" if use_b else "U")
+        if label:
+            aniso_by_label[label] = rec
     for site in sites:
-        if site.label in aniso_by_label:
-            site.uij = aniso_by_label[site.label]
+        rec = aniso_by_label.get(site.label)
+        if rec is None:
+            continue
+        site.aniso_raw_tags = dict(rec)
+        for kind in ("U", "B"):
+            vals = [_optional_number(_get_first(rec, (f"_atom_site_aniso_{kind}_{suffix}",))) for suffix in ("11", "22", "33", "12", "13", "23")]
+            if None not in vals:
+                site.uij = tensor_from_components(vals, input_kind=kind)
+                break
 
     sym_values: List[str] = []
+    sym_ids: List[str] = []
     sym_headers, sym_rows = _find_loop(loops, ("_space_group_symop_operation_xyz", "_symmetry_equiv_pos_as_xyz"))
-    for rec in _loop_records(sym_headers, sym_rows):
+    for row_number, rec in enumerate(_loop_records(sym_headers, sym_rows), start=1):
         val = _get_first(rec, ("_space_group_symop_operation_xyz", "_symmetry_equiv_pos_as_xyz"), "")
-        if val and not _is_nullish(val):
-            sym_values.append(_clean_value(val))
+        sym_values.append(_clean_value(val) or "?")
+        sym_ids.append(_clean_value(_get_first(rec, ("_space_group_symop_id", "_symmetry_equiv_pos_site_id"), str(row_number))))
     if not sym_values:
         for key in ("_space_group_symop_operation_xyz", "_symmetry_equiv_pos_as_xyz"):
             val = _get_first(scalars, (key,), "")
             if val and not _is_nullish(val):
                 sym_values.append(_clean_value(val))
+                sym_ids.append(_clean_value(_get_first(scalars, ("_space_group_symop_id", "_symmetry_equiv_pos_site_id"), "1")))
+                break
 
-    sg_name = _get_first(scalars, ("_space_group_name_H-M_alt", "_symmetry_space_group_name_H-M", "_space_group_name_Hall"), None)
+    sg_name = _get_first(scalars, ("_space_group_name_H-M_alt", "_symmetry_space_group_name_H-M"), None)
+    sg_hall = _get_first(scalars, ("_space_group_name_Hall", "_symmetry_space_group_name_Hall"), None)
     sg_number_raw = _get_first(scalars, ("_space_group_IT_number", "_symmetry_Int_Tables_number"), "")
     try:
         sg_number = int(float(sg_number_raw)) if sg_number_raw not in {"", ".", "?"} else None
     except Exception:
         sg_number = None
 
-    sg_name_clean = _clean_value(sg_name) if sg_name else None
-    symmetry_ops, symmetry_metadata = resolve_space_group_symmetry(sg_name_clean, sg_number, sym_values)
+    sg_name_clean = None if _is_nullish(sg_name) else _clean_value(sg_name)
+    sg_hall_clean = None if _is_nullish(sg_hall) else _clean_value(sg_hall)
+    symmetry_ops, symmetry_metadata = resolve_space_group_symmetry(sg_name_clean, sg_number, sym_values, cif_ids=sym_ids, hall=sg_hall_clean)
 
     geom_bonds = _parse_geom_bonds(loops)
     geom_hbonds = _parse_geom_hbonds(loops)
@@ -953,6 +965,10 @@ def _crystal_from_parsed_impl(
     metadata: Dict[str, Any] = {
         "data_block": data_name,
         "cif_loader": loader,
+        "space_group_hall": sg_hall_clean,
+        "adp_basis": "cif",
+        "unresolved_cif_sites": unresolved_sites,
+        "unresolved_cif_aniso_labels": [site.label for site in sites if site.aniso_raw_tags and site.uij is None],
         "formula_sum": _get_first(scalars, ("_chemical_formula_sum",), ""),
         "formula_moiety": _get_first(scalars, ("_chemical_formula_moiety",), ""),
         "cell_formula_units_Z": _get_first(scalars, ("_cell_formula_units_Z",), ""),
@@ -972,7 +988,7 @@ def _crystal_from_parsed_impl(
         cell=cell,
         sites_asym=sites,
         symmetry_ops=symmetry_ops,
-        space_group_name=sg_name_clean,
+        space_group_name=sg_name_clean or sg_hall_clean,
         space_group_number=sg_number,
         metadata=metadata,
         geom_bonds=geom_bonds,
@@ -1011,6 +1027,14 @@ def _crystal_from_parsed_impl(
     except Exception:
         pass
     warnings = _validate_crystal_structure(crystal, scalars, loops, loader)
+    if symmetry_metadata.get("symmetry_setting_conflict"):
+        warnings.append(CifReadWarning("symmetry_setting_conflict", str(symmetry_metadata["symmetry_generation_warning"])))
+    if symmetry_metadata.get("cif_symmetry_invalid_operation_ids") or symmetry_metadata.get("cif_symmetry_duplicate_operation_ids"):
+        warnings.append(CifReadWarning("unresolved_symmetry_operation", "一部のCIF対称操作の式または操作IDを解決できませんでした。"))
+    if unresolved_sites:
+        warnings.append(CifReadWarning("unresolved_site_coordinates", f"座標が欠損または不正なsite {len(unresolved_sites)} 個を描画対象から除外しました。"))
+    if crystal.metadata["unresolved_cif_aniso_labels"]:
+        warnings.append(CifReadWarning("incomplete_anisotropic_adp", f"成分が欠損または不正な異方性ADPが {len(crystal.metadata['unresolved_cif_aniso_labels'])} 個あります。"))
     crystal.read_warnings = warnings
     crystal.metadata["read_warnings"] = warning_dicts(warnings)
     return crystal
@@ -1055,34 +1079,6 @@ def _read_cif_crystals_impl(path: str) -> List[CrystalStructure]:
             errors.append(f"data_{ref.data_name or ref.block_index}: {exc}")
             continue
         crystal.metadata["data_block_index"] = int(ref.block_index)
-        crystal.metadata["data_block_count"] = total_blocks
-        crystals.append(crystal)
-    if not crystals:
-        detail = "\n".join(errors[:8]) if errors else "data blockが見つかりませんでした。"
-        raise ValueError("CIFから読み込み可能な構造を検出できませんでした。\n" + detail)
-    return crystals
-
-
-def read_cif_crystals(path: str) -> List[CrystalStructure]:
-    """Read every structure-bearing data block from a CIF file."""
-    with perf_span("core.cif.read_cif_crystals", path=str(path)):
-        return _read_cif_crystals_impl(path)
-
-
-def _read_cif_crystals_impl(path: str) -> List[CrystalStructure]:
-    crystals: List[CrystalStructure] = []
-    errors: List[str] = []
-    loader = _block_loader_name(path)
-    parsed_blocks = parse_cif_blocks(path)
-    total_blocks = len(parsed_blocks)
-    for block_index, parsed in enumerate(parsed_blocks, start=1):
-        data_name, _scalars, _loops = parsed
-        try:
-            crystal = _crystal_from_parsed(path, *parsed, loader=loader)
-        except Exception as exc:
-            errors.append(f"data_{data_name or block_index}: {exc}")
-            continue
-        crystal.metadata["data_block_index"] = block_index
         crystal.metadata["data_block_count"] = total_blocks
         crystals.append(crystal)
     if not crystals:

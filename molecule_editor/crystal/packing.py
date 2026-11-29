@@ -11,6 +11,7 @@ from molecule_editor.config.constants import MAX_ATOMS, CRYSTAL_VIEW_LABELS
 from molecule_editor.core.models import Atom, Bond, Molecule
 from molecule_editor.core.documents import DocumentKind, annotate_document_kind
 from molecule_editor.crystal.models import CrystalAtomInstance, CrystalBondRecord, CrystalStructure
+from molecule_editor.crystal.spacegroup_symmetry import display_symmetry_code_formatter
 from molecule_editor.crystal.display_ranges import component_index_map as _component_index_map, seed_display_ranges as _seed_display_ranges, source_display_ranges as _source_display_ranges, subset_bonds as _subset_bonds
 from molecule_editor.crystal.seed_anchor import anchor_seed_records, normalized_shift as _normalized_shift, seed_indices_from_records
 from molecule_editor.crystal.environment_service import (
@@ -34,10 +35,10 @@ from molecule_editor.crystal.display_connectivity import (
     infer_display_bonds,
 )
 
-def _dedup_key(element: str, frac: np.ndarray, shift_sensitive: bool = False) -> tuple:
+def _dedup_key(site_index: int, frac: np.ndarray, shift_sensitive: bool = False) -> tuple:
     if shift_sensitive:
-        return (element, tuple(np.round(frac, 5)))
-    return (element, tuple(np.round(frac % 1.0, 5)))
+        return (site_index, tuple(np.round(frac, 5)))
+    return (site_index, tuple(np.round(frac % 1.0, 5)))
 
 
 def _instance_sort_key(item: tuple[int, int, int, int]) -> tuple[int, int, int, int, int]:
@@ -90,7 +91,7 @@ def _expanded_neighborhood_instances(
         for site_idx, site in enumerate(crystal.sites_asym):
             frac_raw = op.apply(site.frac)
             frac = np.asarray(frac_raw, dtype=np.float64) + shift
-            key = _dedup_key(site.element, frac, shift_sensitive=True)
+            key = _dedup_key(site_idx, frac, shift_sensitive=True)
             if key in seen:
                 continue
             seen.add(key)
@@ -108,6 +109,7 @@ def _expanded_neighborhood_instances(
                     disorder_group=site.disorder_group,
                     uiso=site.uiso,
                     uij=site.uij,
+                    disorder_assembly_shift=shift_tuple,
                 )
             )
     return instances, ranges
@@ -155,6 +157,7 @@ def _expand_crystal_instances(
                     disorder_group=site.disorder_group,
                     uiso=site.uiso,
                     uij=site.uij,
+                    disorder_assembly_shift=(0, 0, 0),
                 )
             )
         return instances, ranges
@@ -165,7 +168,7 @@ def _expand_crystal_instances(
         for site_idx, site in enumerate(crystal.sites_asym):
             frac_raw = op.apply(site.frac)
             frac_unit = frac_raw - np.floor(frac_raw)
-            key = _dedup_key(site.element, frac_unit, shift_sensitive=False)
+            key = _dedup_key(site_idx, frac_unit, shift_sensitive=False)
             if key in seen:
                 continue
             seen.add(key)
@@ -173,7 +176,7 @@ def _expand_crystal_instances(
                 CrystalAtomInstance(
                     site_index=site_idx,
                     symop_index=sym_idx,
-                    cell_shift=(0, 0, 0),
+                    cell_shift=tuple(int(x) for x in -np.floor(frac_raw)),
                     frac=frac_unit,
                     cart=crystal.cell.frac_to_cartesian(frac_unit),
                     element=site.element,
@@ -183,6 +186,7 @@ def _expand_crystal_instances(
                     disorder_group=site.disorder_group,
                     uiso=site.uiso,
                     uij=site.uij,
+                    disorder_assembly_shift=(0, 0, 0),
                 )
             )
 
@@ -197,7 +201,7 @@ def _expand_crystal_instances(
                         CrystalAtomInstance(
                             site_index=inst.site_index,
                             symop_index=inst.symop_index,
-                            cell_shift=shift_tuple,
+                            cell_shift=tuple(int(x + y) for x, y in zip(inst.cell_shift, shift_tuple)),
                             frac=frac,
                             cart=crystal.cell.frac_to_cartesian(frac),
                             element=inst.element,
@@ -207,6 +211,7 @@ def _expand_crystal_instances(
                             disorder_group=inst.disorder_group,
                             uiso=inst.uiso,
                             uij=inst.uij,
+                            disorder_assembly_shift=shift_tuple,
                         )
                     )
     return instances, ranges
@@ -422,13 +427,15 @@ def _crystal_molecule_from_instances(
     extra_metadata: Optional[Dict[str, Any]] = None,
     precomputed_bonds: Optional[Sequence[Bond]] = None,
     instance_display_shifts: Optional[Sequence[tuple[int, int, int]]] = None,
+    options=None,
 ) -> Molecule:
     if len(instances) > MAX_ATOMS:
         raise ValueError(f"表示対象が {len(instances):,} 原子になりました。現在の上限は {MAX_ATOMS:,} 原子です。表示範囲を小さくしてください。")
     atoms = [Atom(inst.element, float(inst.cart[0]), float(inst.cart[1]), float(inst.cart[2])) for inst in instances]
-    bonds = list(precomputed_bonds) if precomputed_bonds is not None else infer_display_bonds(instances, crystal=crystal)
+    bonds = list(precomputed_bonds) if precomputed_bonds is not None else infer_display_bonds(instances, crystal=crystal, options=options)
     components = connected_components(len(atoms), bonds)
     cell_ranges = ranges if ranges is not None else _ranges_for_instances(instances)
+    format_symmetry_code = display_symmetry_code_formatter(crystal)
 
     metadata: Dict[str, Any] = {
         "tree_kind": "crystal",
@@ -444,7 +451,7 @@ def _crystal_molecule_from_instances(
                 "site_index": inst.site_index,
                 "symop_index": inst.symop_index,
                 "symop_text": crystal.symmetry_ops[int(inst.symop_index)].text if 0 <= int(inst.symop_index) < len(crystal.symmetry_ops) else "",
-                "symmetry_code": f"{int(inst.symop_index) + 1}_{int(inst.cell_shift[0]) + 5}{int(inst.cell_shift[1]) + 5}{int(inst.cell_shift[2]) + 5}",
+                "symmetry_code": format_symmetry_code(inst.symop_index, inst.cell_shift),
                 "cell_shift": tuple(inst.cell_shift),
                 "display_cell_shift": tuple(instance_display_shifts[i]) if instance_display_shifts is not None and i < len(instance_display_shifts) else tuple(inst.cell_shift),
                 "frac": [float(v) for v in inst.frac],
@@ -453,6 +460,7 @@ def _crystal_molecule_from_instances(
                 "occupancy": inst.occupancy,
                 "disorder_assembly": inst.disorder_assembly,
                 "disorder_group": inst.disorder_group,
+                "disorder_assembly_shift": tuple(inst.cell_shift if inst.disorder_assembly_shift is None else inst.disorder_assembly_shift),
                 "uiso": None if inst.uiso is None else float(inst.uiso),
                 "uij": None if inst.uij is None else np.asarray(inst.uij, dtype=np.float64).tolist(),
                 "component_id": int(components[i]) if i < len(components) else -1,
@@ -530,7 +538,18 @@ def build_display_molecule(crystal: CrystalStructure, mode: str = "unit_cell", *
 
 
 
-_CRYSTAL_VIEW_METADATA_KEEP_KEYS = ("crystal_structure", "crystal_summary", "crystal_unit_cell", "view_center_key", "view_center_xyz", "file_path", "settings_scope", "structure_settings", "settings_dirty_categories", "crystal_min_occupancy_filter", "crystal_disorder_group_filter", "crystal_disorder_group_filters", "crystal_disorder_include_ungrouped", "crystal_disorder_assembly_filter", "crystal_disorder_assembly_filters", "crystal_disorder_include_unassembled", "crystal_major_occupancy_only", "crystal_show_hidden_disorder_parts", "crystal_selected_disorder_component", "cif_roundtrip_metadata", "crystal_disorder_components", "display_geometry_cache_source_id", "structure_revision", "geometry_revision", "edit_revision")
+_CRYSTAL_VIEW_METADATA_KEEP_KEYS = (
+    "crystal_structure", "crystal_summary", "crystal_unit_cell", "view_center_key", "view_center_xyz", "file_path",
+    "settings_scope", "structure_settings", "settings_dirty_categories", "crystal_min_occupancy_filter",
+    "crystal_disorder_group_filter", "crystal_disorder_group_filters", "crystal_disorder_include_ungrouped",
+    "crystal_disorder_assembly_filter", "crystal_disorder_assembly_filters", "crystal_disorder_include_unassembled",
+    "crystal_disorder_assembly_choices", "crystal_disorder_display_model", "crystal_disorder_unresolved_assemblies",
+    "crystal_major_occupancy_only", "crystal_show_hidden_disorder_parts", "crystal_selected_disorder_component",
+    "cif_roundtrip_metadata", "crystal_disorder_components", "display_geometry_cache_source_id", "structure_revision",
+    "geometry_revision", "edit_revision", "crystal_figure_state", "_crystal_figure_undo", "_crystal_figure_redo",
+    "crystal_scene_path", "crystal_scene_camera", "crystal_scene_export", "crystal_scene_view",
+    "crystal_scene_source_path", "crystal_scene_issues", "camera_projection_mode", "crystal_external_fields", "crystal_analysis_layers",
+)
 
 def _copy_keep_metadata(old_mol: Molecule, new_mol: Molecule) -> None:
     keep = {key: old_mol.metadata.get(key) for key in _CRYSTAL_VIEW_METADATA_KEEP_KEYS}
@@ -603,8 +622,9 @@ def build_selected_molecular_environment(
     *,
     radius: float = 5.0,
     color_by_molecule: bool = False,
+    options=None,
 ) -> Molecule:
-    result = _build_environment_from_molecule(source, selected_indices, radius=float(radius))
+    result = _build_environment_from_molecule(source, selected_indices, radius=float(radius), options=options)
     crystal = result.request.crystal
     if not result.seed_records:
         raise ValueError("周囲表示の中心になる分子の原子を選択してください。")
@@ -621,6 +641,7 @@ def build_selected_molecular_environment(
         ranges=result.cell_ranges,
         extra_metadata=result.metadata,
         instance_display_shifts=result.display_shifts,
+        options=options,
     )
 
 def apply_selected_environment_to_molecule(
@@ -648,8 +669,19 @@ def extract_atoms_as_molecule(source: Molecule, indices: Sequence[int], name: st
     bonds: List[Bond] = []
     for bond in source.bonds:
         if bond.i in mapping and bond.j in mapping:
-            bonds.append(Bond(mapping[bond.i], mapping[bond.j], bond.order))
-    mol = Molecule(name=name, path="", atoms=atoms, bonds=bonds, source_format="xyz", comment="extracted from CIF", modified=True)
+            bonds.append(Bond(mapping[bond.i], mapping[bond.j], bond.order, provenance=bond.provenance))
+    crystal = source.metadata.get("crystal_structure")
+    metadata = {"editable_copy": True, "editable_copy_of_document_kind": "crystal"}
+    if isinstance(crystal, CrystalStructure):
+        from molecule_editor.crystal.figure_state import display_instance_ids
+
+        identities = display_instance_ids(source)
+        metadata["editable_copy_of_source_path"] = crystal.path
+        metadata["crystal_extraction_origin"] = {
+            "path": crystal.path, "source_sha256": crystal.metadata.get("cif_source_sha256"),
+            "data_block": crystal.metadata.get("data_block"), "instances": [identities[index] for index in ordered],
+        }
+    mol = Molecule(name=name, path="", atoms=atoms, bonds=bonds, source_format="xyz", comment="extracted from CIF", modified=True, metadata=metadata)
     return mol
 
 def _interaction_component_edges(mol: Molecule, interactions: Sequence[Dict[str, Any]]) -> dict[int, set[int]]:
@@ -688,6 +720,7 @@ def build_interaction_grown_environment(
     generations: int = 1,
     interaction_types: Optional[set[str]] = None,
     color_by_molecule: bool = False,
+    options=None,
 ) -> Molecule:
     """Grow the display to molecules connected by selected intermolecular contacts.
 
@@ -699,6 +732,7 @@ def build_interaction_grown_environment(
         selected_indices,
         radius=float(radius),
         extra_metadata={"crystal_interaction_grow_radius": float(radius)},
+        options=options,
     )
     crystal = env_result.request.crystal
     seed_records = list(env_result.seed_records)
@@ -716,13 +750,25 @@ def build_interaction_grown_environment(
         ranges=env_result.cell_ranges,
         extra_metadata=env_result.metadata,
         instance_display_shifts=env_result.display_shifts,
+        options=options,
     )
     from molecule_editor.crystal.analysis import analyze_interactions
+    from molecule_editor.core.parser_progress import check_parser_cancelled, report_parser_progress
 
-    interactions = analyze_interactions(env)
     allowed = {str(t) for t in interaction_types} if interaction_types else None
-    if allowed is not None:
-        interactions = [item for item in interactions if str(item.get("type", "")) in allowed]
+    report_parser_progress(options, "crystal_contact_search", current=0, total=0)
+    check_parser_cancelled(options, phase="crystal_contact_search")
+    interactions = analyze_interactions(
+        env,
+        include_hbonds=allowed is None or "hbond" in allowed,
+        include_short_contacts=allowed is None or "short_contact" in allowed,
+        include_halogen=allowed is None or "halogen_bond" in allowed,
+        include_pi=allowed is None or "pi_pi" in allowed,
+        include_ch_pi=allowed is None or "ch_pi" in allowed,
+        options=options,
+        criteria=(source.metadata.get("crystal_figure_state") or {}).get("contact_criteria"),
+    )
+    check_parser_cancelled(options, phase="crystal_contact_growth")
     seed_indices = _environment_seed_indices(instances, seed_records)
     comps = env.metadata.get("crystal_component_ids") or connected_components(len(env.atoms), env.bonds)
     grow = _grow_components_by_interactions(comps, interactions, seed_indices, generations=int(generations))
@@ -738,13 +784,13 @@ def build_interaction_grown_environment(
         label=f"接触に基づく展開 {depth}世代 / {float(radius):.1f} Å",
         color_by_molecule=bool(color_by_molecule),
         ranges=_ranges_for_instances(selected_instances),
+        precomputed_bonds=_subset_bonds(env.bonds, selected_atom_indices),
         extra_metadata={
             **dict(env_result.metadata),
             "crystal_selected_seed_records": seed_records,
             "crystal_interaction_grow_radius": float(radius),
             "crystal_interaction_grow_generations": depth,
             "crystal_interaction_grow_types": sorted(allowed) if allowed is not None else [],
-            "crystal_last_interactions": interactions,
         },
     )
     return out

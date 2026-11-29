@@ -19,3 +19,7 @@ def test_collect_startup_open_request_ignores_unknown_non_files() -> None:
     req = collect_startup_open_request(["main.py", "--profile-startup", "notes.txt", "a.cif"])
     assert req.paths == ("a.cif",)
     assert "notes.txt" in req.ignored
+
+
+def test_collect_startup_open_request_recognizes_comparison_scene() -> None:
+    assert collect_startup_open_request(["main.py", "study.molevia-comparison"]).paths == ("study.molevia-comparison",)

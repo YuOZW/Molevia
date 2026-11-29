@@ -128,6 +128,144 @@ def make_line_actor(
     return actor
 
 
+def _thermal_atom_transform(molecule: object, atom: object, record: object, probability: int) -> tuple[object, str]:
+    from molecule_editor.crystal.adp import cif_u_to_cartesian, ellipsoid_transform, probability_scale, transform_cartesian_adp
+
+    rec = record if isinstance(record, dict) else {}
+    metadata = getattr(molecule, "metadata", {}) or {}
+    uij, uiso = rec.get("uij"), rec.get("uiso")
+    radius = max(0.12, min(0.45, float(getattr(atom, "radius", 0.25) or 0.25)))
+    fallback = np.eye(3, dtype=np.float64) * radius
+    if uij is not None:
+        try:
+            tensor = np.asarray(uij, dtype=np.float64)
+            matrix = _crystal_matrix(molecule)
+            basis = rec.get("uij_basis", metadata.get("adp_basis", "cif" if matrix is not None else "cartesian"))
+            if basis == "cif":
+                if matrix is None:
+                    return fallback, "invalid"
+                tensor = cif_u_to_cartesian(tensor, matrix)
+                crystal = metadata.get("crystal_structure")
+                operations = getattr(crystal, "symmetry_ops", [])
+                index = int(rec.get("symop_index", 0))
+                if operations and 0 <= index < len(operations):
+                    rotation = operations[index].rotation
+                elif rec.get("symop_text"):
+                    from molecule_editor.crystal.symmetry import parse_symmetry_operation
+
+                    rotation = parse_symmetry_operation(rec["symop_text"]).rotation
+                else:
+                    rotation = np.eye(3)
+                tensor = transform_cartesian_adp(tensor, matrix, rotation)
+            elif basis != "cartesian":
+                return fallback, "invalid"
+            return ellipsoid_transform(tensor, float(probability) / 100.0), "anisotropic"
+        except (ValueError, TypeError, IndexError, np.linalg.LinAlgError):
+            return fallback, "invalid"
+    if uiso is not None:
+        try:
+            value = float(uiso)
+            if np.isfinite(value) and value > 0.0:
+                return np.eye(3) * (np.sqrt(value) * probability_scale(float(probability) / 100.0)), "isotropic"
+        except (ValueError, TypeError):
+            pass
+        return fallback, "invalid"
+    return fallback, "missing"
+
+
+def _thermal_ellipsoid_glyph_mapper(molecule, atoms, instances, sphere, color_mode, style_mode, probability):
+    """Store one center, scale and quaternion per ellipsoid for GPU instancing."""
+    from molecule_editor.rendering.styles import atom_color_u8
+    from vtkmodules.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
+    from vtkmodules.vtkCommonCore import vtkMath
+
+    mapper = vtk.vtkGlyph3DMapper()
+    required = ("SetOrientationModeToQuaternion", "SetScaleModeToScaleByVectorComponents", "SetOrientationArray")
+    if any(not hasattr(mapper, name) for name in required):
+        return None, ()
+    count = len(atoms)
+    centers = np.empty((count, 3), dtype=np.float64)
+    scales = np.empty((count, 3), dtype=np.float64)
+    quaternions = np.empty((count, 4), dtype=np.float64)
+    colors = np.empty((count, 3), dtype=np.uint8)
+    metadata = getattr(molecule, "metadata", {}) or {}
+    metadata_colors = metadata.get("atom_colors_u8")
+    if metadata_colors is None:
+        metadata_colors = []
+    statuses = []
+    for index, atom in enumerate(atoms):
+        record = instances[index] if index < len(instances) else {}
+        transform, status = _thermal_atom_transform(molecule, atom, record, probability)
+        statuses.append(status)
+        centers[index] = atom.pos()
+        scales[index] = np.linalg.norm(transform, axis=0)
+        orientation = transform / scales[index]
+        # VTK's quaternion convention is (w, x, y, z).
+        quaternion = [0.0, 0.0, 0.0, 0.0]
+        vtkMath.Matrix3x3ToQuaternion(orientation.tolist(), quaternion)
+        quaternions[index] = quaternion
+        try:
+            color = metadata_colors[index] if index < len(metadata_colors) else atom_color_u8(atom.symbol, color_mode, style_mode)
+        except (ValueError, TypeError, IndexError):
+            color = atom_color_u8(atom.symbol, color_mode, style_mode)
+        colors[index] = (230, 55, 160) if status == "invalid" else color
+    points = vtk.vtkPoints()
+    points.SetData(numpy_to_vtk(centers, deep=True))
+    polydata = vtk.vtkPolyData()
+    polydata.SetPoints(points)
+    point_data = polydata.GetPointData()
+    for name, values in (("adp_scale", scales), ("adp_orientation", quaternions), ("colors", colors)):
+        array = numpy_to_vtk(values, deep=True)
+        array.SetName(name)
+        point_data.AddArray(array)
+    point_data.SetActiveScalars("colors")
+    source_indices = metadata.get("figure_source_indices")
+    if source_indices is None:
+        source_indices = range(count)
+    selection_ids = numpy_to_vtkIdTypeArray(np.asarray(source_indices, dtype=np.int64), deep=True)
+    selection_ids.SetName("source_atom_index")
+    point_data.AddArray(selection_ids)
+    mapper.SetInputData(polydata)
+    mapper.SetSourceConnection(sphere.GetOutputPort())
+    mapper.SetScaleArray("adp_scale")
+    mapper.SetScaleModeToScaleByVectorComponents()
+    mapper.SetScaleFactor(1.0)
+    mapper.ScalingOn()
+    mapper.SetOrientationArray("adp_orientation")
+    mapper.SetOrientationModeToQuaternion()
+    mapper.OrientOn()
+    mapper.SetScalarModeToUsePointData()
+    mapper.SetColorModeToDirectScalars()
+    mapper.ScalarVisibilityOn()
+    if hasattr(mapper, "SetSelectionIdArray"):
+        mapper.SetSelectionIdArray("source_atom_index")
+        mapper.UseSelectionIdsOn()
+    return mapper, tuple(statuses)
+
+
+def _thermal_ellipsoid_actor(mapper, statuses, style_mode):
+    from molecule_editor.rendering.styles import apply_atom_material_style
+
+    actor = vtk.vtkActor()
+    actor.adp_display_status = tuple(statuses)
+    actor.adp_glyph_batched = bool(mapper.IsA("vtkGlyph3DMapper"))
+    actor.SetMapper(mapper)
+    prop = actor.GetProperty()
+    adp_style = str(style_mode or "solid").strip().lower()
+    material_style = "Default" if adp_style in {"solid", "wireframe", "translucent", "ortep"} else style_mode
+    apply_atom_material_style(prop, actor, material_style)
+    if adp_style == "wireframe" and hasattr(prop, "SetRepresentationToWireframe"):
+        prop.SetRepresentationToWireframe()
+        prop.SetLineWidth(1.1)
+    if adp_style == "translucent":
+        prop.SetOpacity(0.38)
+        actor.ForceTranslucentOn()
+    else:
+        prop.SetOpacity(1.0)
+        actor.ForceOpaqueOn()
+    return actor
+
+
 def build_thermal_ellipsoid_actor(
     molecule: object,
     *,
@@ -142,11 +280,7 @@ def build_thermal_ellipsoid_actor(
     instances = metadata.get("crystal_instances") or []
     if not atoms or not instances:
         return None
-    max_ellipsoids = min(len(atoms), 2500)
-    prob_scale = {10: 0.764, 30: 1.218, 50: 1.538, 70: 1.914, 90: 2.500, 95: 2.795, 99: 3.368}.get(
-        int(probability), 1.538
-    )
-    from molecule_editor.rendering.styles import apply_atom_material_style, atom_color_u8
+    from molecule_editor.rendering.styles import atom_color_u8
     from vtkmodules.util.numpy_support import numpy_to_vtk
 
     sphere = vtk.vtkSphereSource()
@@ -154,30 +288,23 @@ def build_thermal_ellipsoid_actor(
     sphere.SetThetaResolution(18)
     sphere.SetPhiResolution(12)
     sphere.Update()
+    adp_style = str(style_mode or "solid").strip().lower()
+    if len(atoms) > 2500 and adp_style not in {"ortep", "wireframe"}:
+        mapper, statuses = _thermal_ellipsoid_glyph_mapper(molecule, atoms, instances, sphere, color_mode, style_mode, probability)
+        if mapper is not None:
+            actor = _thermal_ellipsoid_actor(mapper, statuses, style_mode)
+            actor.adp_source_metadata = metadata
+            return actor
     append = vtk.vtkAppendPolyData()
     built = 0
-    metadata_colors = metadata.get("atom_colors_u8") or []
-    for idx, atom in enumerate(atoms[:max_ellipsoids]):
+    metadata_colors = metadata.get("atom_colors_u8")
+    if metadata_colors is None:
+        metadata_colors = []
+    display_status = []
+    for idx, atom in enumerate(atoms):
         rec = instances[idx] if idx < len(instances) else {}
-        uij = rec.get("uij") if isinstance(rec, dict) else None
-        uiso = rec.get("uiso") if isinstance(rec, dict) else None
-        try:
-            if uij is not None:
-                u = np.asarray(uij, dtype=np.float64)
-                vals, vecs = np.linalg.eigh(u)
-                vals = np.clip(vals, 0.0025, 0.35)
-                axes = np.sqrt(vals) * prob_scale
-                transform_matrix = vecs @ np.diag(axes)
-            elif uiso is not None and float(uiso) > 0.0:
-                axes = np.repeat(np.sqrt(float(uiso)) * prob_scale, 3)
-                transform_matrix = np.diag(axes)
-            else:
-                radius = max(0.12, min(0.45, float(getattr(atom, "radius", 0.25) or 0.25)))
-                transform_matrix = np.diag([radius, radius, radius])
-        except Exception:
-            continue
-        if np.max(np.linalg.norm(transform_matrix, axis=0)) > 2.5:
-            continue
+        transform_matrix, status = _thermal_atom_transform(molecule, atom, rec, probability)
+        display_status.append(status)
         transform = vtk.vtkTransform()
         mat = vtk.vtkMatrix4x4()
         mat.Identity()
@@ -197,6 +324,8 @@ def build_thermal_ellipsoid_actor(
             color = tuple(int(x) for x in metadata_colors[idx]) if idx < len(metadata_colors) else atom_color_u8(atom.symbol, color_mode, style_mode)
         except Exception:
             color = atom_color_u8(atom.symbol, color_mode, style_mode)
+        if status == "invalid":
+            color = (230, 55, 160)
         colors = np.tile(np.asarray(color, dtype=np.uint8), (poly.GetNumberOfPoints(), 1))
         arr = numpy_to_vtk(colors, deep=True, array_type=vtk.VTK_UNSIGNED_CHAR)
         arr.SetName("colors")
@@ -223,24 +352,7 @@ def build_thermal_ellipsoid_actor(
         mapper.SetScalarModeToUsePointData()
     if hasattr(mapper, "SetColorModeToDirectScalars"):
         mapper.SetColorModeToDirectScalars()
-    actor = vtk.vtkActor()
-    actor.SetMapper(mapper)
-    prop = actor.GetProperty()
-    adp_style = str(style_mode or "solid").strip().lower()
-    material_style = "Default" if adp_style in {"solid", "wireframe", "translucent", "ortep"} else style_mode
-    apply_atom_material_style(prop, actor, material_style)
-    if adp_style == "wireframe" and hasattr(prop, "SetRepresentationToWireframe"):
-        prop.SetRepresentationToWireframe()
-        prop.SetLineWidth(1.1)
-    elif adp_style == "translucent":
-        prop.SetOpacity(0.38)
-        if hasattr(actor, "ForceTranslucentOn"):
-            actor.ForceTranslucentOn()
-        return actor
-    prop.SetOpacity(1.0)
-    if hasattr(actor, "ForceOpaqueOn"):
-        actor.ForceOpaqueOn()
-    return actor
+    return _thermal_ellipsoid_actor(mapper, display_status, style_mode)
 
 
 def build_thermal_ellipsoid_cross_lines_actor(
@@ -257,35 +369,20 @@ def build_thermal_ellipsoid_cross_lines_actor(
     instances = metadata.get("crystal_instances") or []
     if not atoms or not instances:
         return None
-    prob_scale = {10: 0.764, 30: 1.218, 50: 1.538, 70: 1.914, 90: 2.500, 95: 2.795, 99: 3.368}.get(
-        int(probability), 1.538
-    )
     points = vtk.vtkPoints()
     lines = vtk.vtkCellArray()
     samples = 64
     built = 0
-    for idx, atom in enumerate(atoms[:2500]):
+    for idx, atom in enumerate(atoms):
         # ORTEP cross-hatching is conventionally omitted for hydrogen atoms.
         # Leave the ellipsoid surface itself untouched; only skip its line actor.
         if str(getattr(atom, "symbol", "")).strip().upper() in {"H", "D", "T"}:
             continue
         rec = instances[idx] if idx < len(instances) else {}
-        uij = rec.get("uij") if isinstance(rec, dict) else None
-        uiso = rec.get("uiso") if isinstance(rec, dict) else None
-        try:
-            if uij is not None:
-                vals, vecs = np.linalg.eigh(np.asarray(uij, dtype=np.float64))
-                transform = vecs @ np.diag(np.sqrt(np.clip(vals, 0.0025, 0.35)) * prob_scale)
-            elif uiso is not None and float(uiso) > 0.0:
-                transform = np.eye(3, dtype=np.float64) * (np.sqrt(float(uiso)) * prob_scale)
-            else:
-                radius = max(0.12, min(0.45, float(getattr(atom, "radius", 0.25) or 0.25)))
-                transform = np.eye(3, dtype=np.float64) * radius
-            if float(np.max(np.linalg.norm(transform, axis=0))) > 2.5:
-                continue
-            center = np.asarray(atom.pos(), dtype=np.float64)
-        except Exception:
+        transform, status = _thermal_atom_transform(molecule, atom, rec, probability)
+        if status not in {"anisotropic", "isotropic"}:
             continue
+        center = np.asarray(atom.pos(), dtype=np.float64)
         for plane in ("xy", "xz", "yz"):
             lines.InsertNextCell(samples + 1)
             for step in range(samples + 1):
@@ -333,6 +430,12 @@ def build_thermal_ellipsoid_outline_actor(
         return None
     mapper = ellipsoid_actor.GetMapper() if hasattr(ellipsoid_actor, "GetMapper") else None
     if mapper is None or not hasattr(mapper, "GetInputConnection"):
+        return None
+    if mapper.IsA("vtkGlyph3DMapper"):
+        ellipsoid_actor.adp_outline_status = "GPU glyph ellipsoids use the large-scene display without silhouette outlines."
+        metadata = getattr(ellipsoid_actor, "adp_source_metadata", None)
+        if metadata is not None:
+            metadata["crystal_ellipsoid_outline_status"] = ellipsoid_actor.adp_outline_status
         return None
     try:
         connection = mapper.GetInputConnection(0, 0)

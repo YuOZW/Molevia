@@ -1,15 +1,183 @@
 from __future__ import annotations
 
+from copy import copy
+from dataclasses import replace
 from pathlib import Path
 
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
-from molecule_editor.config.constants import EXPORT_IMAGE_SCALE_DEFAULT, EXPORT_IMAGE_SCALE_MAX
+from molecule_editor.config.constants import CRYSTAL_SCENE_FILTER, CRYSTAL_SCENE_SUFFIX, EXPORT_IMAGE_SCALE_DEFAULT, EXPORT_IMAGE_SCALE_MAX
 from molecule_editor.gui.app_icon import apply_app_icon
 from molecule_editor.gui.file_dialogs import get_save_file_name
 
 
+_SCENE_VISUAL_SETTINGS = (
+    "display_mode", "color_mode", "style_mode", "bond_order_display_mode",
+    "atom_label_mode", "outline_emphasis_enabled",
+)
+_SCENE_OVERLAY_SWITCHES = (
+    "cell_visible", "hbond_visible", "short_contact_visible", "halogen_visible",
+    "pi_visible", "ch_pi_visible", "ellipsoid_visible", "custom_contact_visible",
+)
+
+
+def _crystal_figure_image_notes(image: QtGui.QImage) -> str:
+    notes = []
+    if image.text("Molevia translucency") == "VTK fallback blending":
+        notes.append("透明面は代替ブレンドで描画しました。")
+    substitutions = image.text("Molevia font substitutions")
+    if substitutions:
+        notes.append(f"一部の文字が代替記号になります。{substitutions}")
+    overlaps = image.text("Molevia overlapping labels")
+    if overlaps:
+        notes.append(f"一部の文字が重なります。{overlaps}")
+    return "\n".join(notes)
+
+
 class ExportActionsMixin:
+    @staticmethod
+    def _choose_export_directory(parent, title: str, initial: str = "") -> str:
+        return QtWidgets.QFileDialog.getExistingDirectory(parent, title, initial)
+
+    def _warn_metadata_loss_for_save(self, mol, path: str) -> None:
+        from molecule_editor.core.property_editors import metadata_loss_warnings_for_format
+        from molecule_editor.gui.message_boxes import safe_warning
+
+        warnings = metadata_loss_warnings_for_format(mol, Path(path).suffix.lower().lstrip("."))
+        if warnings:
+            safe_warning(self, "保存時の注釈", "\n".join(warnings))
+
+    def _can_save_crystal_scene(self, mol) -> bool:
+        return bool(mol is not None and (self._is_crystal_molecule(mol)
+            or mol.metadata.get("editable_copy_of_document_kind") == "crystal"
+            or mol.metadata.get("crystal_scene_path")))
+
+    def _view_settings_for_crystal_scene(self) -> dict[str, object]:
+        view = self.view
+        return {
+            "visual": {key: getattr(view, key) for key in _SCENE_VISUAL_SETTINGS},
+            "overlays": {key: bool(getattr(view, f"crystal_{key}")) for key in _SCENE_OVERLAY_SWITCHES},
+            "ellipsoid_probability": int(view.crystal_ellipsoid_probability),
+            "ellipsoid_style": str(view.crystal_ellipsoid_style),
+            "custom_contacts": list(view.crystal_custom_contacts),
+            "axes_visible": bool(view.axes_visible),
+            "background_rgb": tuple(view.renderer.GetBackground()),
+        }
+
+    def _apply_captured_crystal_scene_view(self, state: dict[str, object]) -> None:
+        visual = state.get("visual")
+        if isinstance(visual, dict):
+            for key in _SCENE_VISUAL_SETTINGS:
+                if key in visual and isinstance(visual[key], (str, bool)):
+                    self._apply_visual_setting_to_view(f"visual.{key}", visual[key])
+        overlays = state.get("overlays")
+        if isinstance(overlays, dict):
+            for key in _SCENE_OVERLAY_SWITCHES:
+                if isinstance(overlays.get(key), bool):
+                    setattr(self.view, f"crystal_{key}", overlays[key])
+        probability = state.get("ellipsoid_probability")
+        if type(probability) is int and 10 <= probability <= 99:
+            self.view.crystal_ellipsoid_probability = probability
+        style = state.get("ellipsoid_style")
+        if style in ("solid", "translucent", "wireframe", "ortep"):
+            self.view.crystal_ellipsoid_style = style
+        contacts = state.get("custom_contacts")
+        if isinstance(contacts, list):
+            self.view.crystal_custom_contacts = [row for row in contacts if isinstance(row, dict)]
+        axes = state.get("axes_visible")
+        if isinstance(axes, bool) and axes != self.view.axes_visible:
+            with QtCore.QSignalBlocker(self.axes_action):
+                self.axes_action.setChecked(axes)
+            self.view.set_axes_visible(axes)
+        background = state.get("background_rgb")
+        if isinstance(background, (list, tuple)) and len(background) == 3 and all(isinstance(channel, (int, float)) and 0 <= channel <= 1 for channel in background):
+            self.view.renderer.SetBackground(*background)
+
+    def _crystal_scene_state_for_switch(self, current, target):
+        current_is_scene = bool(current is not None and current.metadata.get("crystal_scene_path"))
+        restore_scene = bool(target.metadata.get("crystal_scene_path"))
+        switching = current is not target
+        if switching and current_is_scene:
+            current.metadata["crystal_scene_camera"] = self.view.camera_state()
+            current.metadata["crystal_scene_view"] = self._view_settings_for_crystal_scene()
+        scene_view = target.metadata.get("crystal_scene_view") if restore_scene and switching else None
+        scene_camera = None
+        if restore_scene:
+            scene_camera = target.metadata.get("crystal_scene_camera") if switching else self.view.camera_state()
+        if isinstance(scene_view, dict) and not current_is_scene:
+            self._view_before_crystal_scene = self._view_settings_for_crystal_scene()
+        elif current_is_scene and not restore_scene:
+            previous = getattr(self, "_view_before_crystal_scene", None)
+            if isinstance(previous, dict):
+                self._apply_captured_crystal_scene_view(previous)
+        return restore_scene, scene_view, scene_camera
+
+    def _show_crystal_scene_issues(self, mol) -> None:
+        messages = [str(issue.get("message", "")) for issue in mol.metadata.get("crystal_scene_issues") or () if isinstance(issue, dict)]
+        if any(messages):
+            self.statusBar().showMessage(" / ".join(filter(None, messages)), 10000)
+
+    def _save_current_crystal_scene(self, mol) -> bool:
+        path = mol.metadata.get("crystal_scene_path")
+        if not path:
+            return False
+        try:
+            self.save_crystal_scene_to_path(path)
+        except (OSError, ValueError) as exc:
+            from molecule_editor.gui.message_boxes import safe_warning
+
+            safe_warning(self, "結晶シーン保存エラー", str(exc))
+            return True
+        mol.modified = False
+        self._update_tree_for_molecule(mol)
+        return True
+
+    def capture_current_crystal_scene(self, *, export=None) -> bytes:
+        from molecule_editor.crystal.scene_storage import capture_crystal_scene
+
+        mol = self.view.molecule
+        if not self._can_save_crystal_scene(mol):
+            raise ValueError("結晶シーンとして保存する構造を選択してください。")
+        snapshot_mol = copy(mol)
+        snapshot_mol.metadata = dict(mol.metadata)
+        snapshot_mol.metadata["crystal_scene_view"] = self._view_settings_for_crystal_scene()
+        snapshot_mol.metadata["camera_projection_mode"] = self.view.camera_projection_mode
+        if export is None:
+            export = snapshot_mol.metadata.get("crystal_scene_export")
+        return capture_crystal_scene(snapshot_mol, camera=self.view.camera_state(), export=export)
+
+    def save_crystal_scene_to_path(self, path: str | Path) -> Path:
+        from molecule_editor.crystal.scene_storage import write_crystal_scene
+
+        target = Path(path)
+        if target.suffix.lower() != CRYSTAL_SCENE_SUFFIX:
+            target = target.with_name(target.name + CRYSTAL_SCENE_SUFFIX)
+        write_crystal_scene(target, self.capture_current_crystal_scene())
+        self.statusBar().showMessage(f"結晶シーンを保存しました。{target}", 5000)
+        return target
+
+    def save_crystal_scene_as(self) -> None:
+        mol = self.view.molecule
+        if not self._can_save_crystal_scene(mol):
+            return
+        path, _ = get_save_file_name(
+            self, title="結晶シーンを保存", suggested_name=f"{Path(mol.name).stem}{CRYSTAL_SCENE_SUFFIX}",
+            file_filter=CRYSTAL_SCENE_FILTER,
+        )
+        if path:
+            try:
+                target = self.save_crystal_scene_to_path(path)
+                if mol.metadata.get("editable_copy_of_document_kind") == "crystal" and not mol.path:
+                    mol.path = str(target)
+                    mol.metadata["crystal_scene_path"] = str(target)
+                    mol.modified = False
+                    self._update_tree_for_molecule(mol)
+                    self._update_actions_enabled()
+            except (OSError, ValueError) as exc:
+                from molecule_editor.gui.message_boxes import safe_warning
+
+                safe_warning(self, "結晶シーン保存エラー", str(exc))
+
     def apply_visual_preset(self, preset: str) -> None:
             """Apply a named visual preset without changing molecular data."""
             from molecule_editor.core.visual_presets import get_visual_preset
@@ -169,7 +337,7 @@ class ExportActionsMixin:
             layout.addRow(buttons)
 
             def browse_dir() -> None:
-                directory = QtWidgets.QFileDialog.getExistingDirectory(dialog, "保存フォルダを選択", dir_edit.text())
+                directory = self._choose_export_directory(dialog, "保存フォルダを選択", dir_edit.text())
                 if directory:
                     dir_edit.setText(directory)
 
@@ -248,10 +416,11 @@ class ExportActionsMixin:
             from molecule_editor.crystal.publication_export import (
                 CrystalFigureExportSettings,
                 build_publication_crystal_figure_plan,
-                export_publication_crystal_png,
                 write_publication_crystal_svg,
             )
 
+            if settings is None:
+                settings = mol.metadata.get("crystal_scene_export") or {"width_mm": 88, "dpi": 600, "margin_mm": 3}
             opts = settings if isinstance(settings, CrystalFigureExportSettings) else CrystalFigureExportSettings.from_dict(settings)
             target = Path(path)
             if target.suffix.lower() == ".svg":
@@ -261,8 +430,53 @@ class ExportActionsMixin:
                 return plan
             if not target.suffix:
                 target = target.with_suffix(".png")
-            plan = export_publication_crystal_png(self.view, mol, target, opts)
-            self.statusBar().showMessage(f"結晶図PNGを書き出しました: {target}", 5000)
+            if target.suffix.lower() != ".png":
+                raise ValueError("結晶図の出力形式はPNGまたはSVGを指定してください。")
+            from molecule_editor.crystal.scene_storage import _write_scene_bytes, restore_crystal_scene_file, write_crystal_scene
+            from molecule_editor.gui.crystal_figure_png import capture_crystal_figure_png
+
+            opts = replace(opts, view_axis=None, file_format="png").clipped()
+            viewport_width, viewport_height = self.view.render_window.GetSize()
+            if min(viewport_width, viewport_height) < 1:
+                raise RuntimeError("出力する結晶図を3Dビューに表示してください。")
+            width, height = opts.pixel_dimensions(aspect=viewport_width / viewport_height)
+            width_mm, height_mm = opts.width_mm, opts.height_mm
+            if width_mm is not None or height_mm is not None:
+                width_mm = width_mm if width_mm is not None else width * 25.4 / opts.dpi
+                height_mm = height_mm if height_mm is not None else height * 25.4 / opts.dpi
+            opts = replace(opts, width=width, height=height, width_mm=width_mm, height_mm=height_mm)
+            self.view.settle_crystal_figure_rendering()
+            snapshot = self.capture_current_crystal_scene(export=opts.as_dict()) if opts.extra.get("save_scene", True) else None
+            image = capture_crystal_figure_png(self.view, opts)
+            output = QtCore.QSaveFile(str(target))
+            if not output.open(QtCore.QIODevice.OpenModeFlag.WriteOnly):
+                raise OSError(output.errorString())
+            if not image.save(output, "PNG"):
+                output.cancelWriting()
+                raise OSError(f"結晶図PNGを書き出せませんでした。{target}")
+            files = []
+            caption = "\n".join(text for text in (image.text("Molevia Hirshfeld caption"),
+                                                    image.text("Molevia crystal analyses caption")) if text)
+            if caption:
+                files.append((target.with_suffix(".txt"), caption.encode("utf-8"), _write_scene_bytes))
+            if snapshot is not None:
+                files.append((target.with_suffix(CRYSTAL_SCENE_SUFFIX), snapshot, write_crystal_scene))
+            updated = []
+            try:
+                for sidecar, data, write in files:
+                    previous = sidecar.read_bytes() if sidecar.exists() else None
+                    write(sidecar, data)
+                    updated.append((sidecar, previous))
+                if not output.commit():
+                    raise OSError(output.errorString())
+            except OSError:
+                for sidecar, previous in reversed(updated):
+                    restore_crystal_scene_file(sidecar, previous)
+                raise
+            plan = build_publication_crystal_figure_plan(mol, target, replace(opts, width=image.width(), height=image.height()))
+            description = "結晶図PNGとシーン" if snapshot is not None else "結晶図PNG"
+            notes = _crystal_figure_image_notes(image).replace("\n", " ")
+            self.statusBar().showMessage(f"{description}を書き出しました。{target} {notes}".rstrip(), 8000 if notes else 5000)
             return plan
 
     def export_publication_crystal_figure_dialog(self) -> None:
@@ -294,6 +508,15 @@ class ExportActionsMixin:
 
             from molecule_editor.crystal.publication_export import CrystalFigureExportSettings
             from molecule_editor.gui.message_boxes import safe_warning
+
+            if suffix == ".png":
+                settings = self._crystal_figure_png_settings_dialog(mol.metadata.get("crystal_scene_export"))
+                if settings is not None:
+                    try:
+                        self.export_publication_crystal_figure_to_path(path, settings)
+                    except (OSError, ValueError, RuntimeError) as exc:
+                        safe_warning(self, "結晶図書き出しエラー", str(exc))
+                return
 
             dialog = QtWidgets.QDialog(self)
             apply_app_icon(dialog)
@@ -369,6 +592,94 @@ class ExportActionsMixin:
                 self.export_publication_crystal_figure_to_path(path, settings)
             except Exception as exc:
                 safe_warning(self, "結晶図書き出しエラー", str(exc))
+
+    def _crystal_figure_png_settings_dialog(self, saved, *, preview_capture=None, parent=None):
+        from molecule_editor.crystal.publication_export import CrystalFigureExportSettings
+        from molecule_editor.gui.crystal_figure_png import capture_crystal_figure_png
+        from molecule_editor.gui.message_boxes import safe_warning
+
+        defaults = CrystalFigureExportSettings.from_dict(saved) if isinstance(saved, dict) else CrystalFigureExportSettings(
+            width_mm=88, dpi=600, margin_mm=3, view_axis=None,
+        )
+        dialog = QtWidgets.QDialog(parent or self)
+        apply_app_icon(dialog)
+        dialog.setWindowTitle("結晶図PNGの出力設定")
+        form = QtWidgets.QFormLayout(dialog)
+        dimensions = {}
+        for key, label, value, low, high, unit in (
+            ("width_mm", "幅", defaults.width_mm or 88, 1, 450, " mm"),
+            ("height_mm", "高さ", defaults.height_mm or 0, 0, 450, " mm"),
+            ("margin_mm", "余白", defaults.margin_mm, 0, 50, " mm"),
+            ("font_size_pt", "原子ラベルの文字サイズ", defaults.font_size_pt, 1, 72, " pt"),
+            ("line_width_pt", "線の太さ", defaults.line_width_pt, 0.1, 10, " pt"),
+        ):
+            field = QtWidgets.QDoubleSpinBox(dialog)
+            field.setRange(low, high)
+            field.setSuffix(unit)
+            field.setValue(value)
+            if key == "height_mm":
+                field.setSpecialValueText("表示の縦横比に合わせる")
+            form.addRow(label, field)
+            dimensions[key] = field
+        dpi = QtWidgets.QSpinBox(dialog)
+        dpi.setRange(72, 1200)
+        dpi.setSuffix(" dpi")
+        dpi.setValue(defaults.dpi)
+        form.addRow("解像度", dpi)
+        transparent = QtWidgets.QCheckBox("背景を透明にする", dialog)
+        transparent.setChecked(defaults.transparent_background)
+        form.addRow(transparent)
+        save_scene = QtWidgets.QCheckBox("同じ状態の結晶シーンを同時に保存する", dialog)
+        save_scene.setChecked(bool(defaults.extra.get("save_scene", True)))
+        if preview_capture is None:
+            form.addRow(save_scene)
+        else:
+            save_scene.hide()
+
+        def current_settings():
+            values = {key: field.value() for key, field in dimensions.items()}
+            values["height_mm"] = values["height_mm"] or None
+            return replace(defaults, **values, dpi=dpi.value(), transparent_background=transparent.isChecked(),
+                           view_axis=None, extra={**defaults.extra, "save_scene": save_scene.isChecked()})
+
+        def preview_image():
+            try:
+                if preview_capture is not None:
+                    image = preview_capture(current_settings())
+                else:
+                    self.view.settle_crystal_figure_rendering()
+                    image = capture_crystal_figure_png(self.view, current_settings())
+            except (ValueError, RuntimeError) as exc:
+                safe_warning(dialog, "結晶図PNGのプレビュー", str(exc))
+                return
+            preview = QtWidgets.QDialog(dialog)
+            preview.setWindowTitle("結晶図PNGのプレビュー")
+            layout = QtWidgets.QVBoxLayout(preview)
+            pixmap = QtGui.QPixmap.fromImage(image).scaled(
+                720, 540, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation,
+            )
+            label = QtWidgets.QLabel(preview)
+            label.setObjectName("crystal_figure_png_preview_image")
+            label.setPixmap(pixmap)
+            layout.addWidget(label, alignment=QtCore.Qt.AlignCenter)
+            size = f"{image.width()} × {image.height()} px / {dpi.value()} dpi"
+            layout.addWidget(QtWidgets.QLabel("\n".join(filter(None, (size, _crystal_figure_image_notes(image)))), preview))
+            close = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Close, parent=preview)
+            close.rejected.connect(preview.reject)
+            layout.addWidget(close)
+            preview.exec()
+
+        preview_button = QtWidgets.QPushButton("プレビュー", dialog)
+        preview_button.setObjectName("crystal_figure_png_preview_button")
+        preview_button.clicked.connect(preview_image)
+        form.addRow(preview_button)
+        buttons = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel, parent=dialog)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        form.addRow(buttons)
+        if dialog.exec() != QtWidgets.QDialog.Accepted:
+            return None
+        return current_settings()
 
     def save_image_dialog(self) -> None:
             path, selected_filter = get_save_file_name(

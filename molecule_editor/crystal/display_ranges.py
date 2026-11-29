@@ -36,7 +36,7 @@ def subset_bonds(bonds: Sequence[Bond], indices: Sequence[int]) -> List[Bond]:
     out: List[Bond] = []
     for bond in bonds:
         if int(bond.i) in mapping and int(bond.j) in mapping:
-            out.append(Bond(mapping[int(bond.i)], mapping[int(bond.j)], int(getattr(bond, "order", 1) or 1)))
+            out.append(Bond(mapping[int(bond.i)], mapping[int(bond.j)], int(getattr(bond, "order", 1) or 1), provenance=bond.provenance))
     return out
 
 

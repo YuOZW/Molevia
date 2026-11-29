@@ -192,8 +192,8 @@ class CrystalInteractionDock(QtWidgets.QDockWidget):
         self.summary_label = QtWidgets.QLabel(widget)
         layout.addWidget(self.summary_label)
         self.table = QtWidgets.QTableWidget(widget)
-        self.table.setColumnCount(8)
-        self.table.setHorizontalHeaderLabels(["#", "種類", "ラベル", "距離", "角度", "分子間", "原子", "対称操作"])
+        self.table.setColumnCount(10)
+        self.table.setHorizontalHeaderLabels(["#", "種類", "ラベル", "距離", "角度", "分子間", "原子", "対称操作", "出所", "状態"])
         self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setStretchLastSection(True)
@@ -265,11 +265,17 @@ class CrystalInteractionDock(QtWidgets.QDockWidget):
                 "yes" if item.intermolecular else "",
                 item.atom_text,
                 item.symmetry_code,
+                item.source,
+                item.status,
             ]
             for col, value in enumerate(values):
-                self.table.setItem(row, col, QtWidgets.QTableWidgetItem(value))
+                cell = QtWidgets.QTableWidgetItem(value)
+                cell.setToolTip(f"CIF報告値 {item.raw.get('reported_values', {})}\n座標再計算値 {item.raw.get('recalculated_values', {})}")
+                self.table.setItem(row, col, cell)
         summary = self.model.summary()
-        self.summary_label.setText(f"{summary.get('count', 0)} contacts  {summary.get('counts_by_type', {})}")
+        unresolved = (self.model.mol.metadata.get("crystal_unresolved_reported_contacts") or []) if self.model.mol else []
+        self.summary_label.setText(f"{summary.get('count', 0)} contacts  {summary.get('counts_by_type', {})} / 未解決CIF報告 {len(unresolved)}")
+        self.summary_label.setToolTip("\n".join(f"{item.get('label', '')} — {item.get('reason', '')}" for item in unresolved))
         self.table.resizeColumnsToContents()
 
     def selected_rows(self) -> list[int]:

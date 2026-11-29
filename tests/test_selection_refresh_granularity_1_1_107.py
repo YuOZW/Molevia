@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_selection_methods_route_through_selection_only_refresh() -> None:
     source = (ROOT / "molecule_editor" / "gui" / "molecule_view.py").read_text(encoding="utf-8")
+    source += (ROOT / "molecule_editor" / "gui" / "molecule_view_figure.py").read_text(encoding="utf-8")
 
     assert 'self.refresh_selection(render=True, emit=emit, source="set_selected_atoms")' in source
     assert 'self.refresh_selection(render=True, emit=True, source="clear_selection")' in source

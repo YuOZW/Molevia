@@ -1,0 +1,465 @@
+{
+  "format": "molevia-energy-framework",
+  "schema_version": 1,
+  "name": "Acetic acid OCC CE-HF",
+  "target": {
+    "source_sha256": "653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231",
+    "data_block": "acetic_acid"
+  },
+  "model": "CE-HF",
+  "software": "OCC",
+  "software_version": "0.9.7 (c9803d157)",
+  "provenance": {
+    "source": "https://github.com/peterspackman/occ/releases/tag/v0.9.7",
+    "native_output_sha256": "85f632244396d4a7ae93ddbdf203e8bf78883fddb5b9bb2714d1f28b036d8364",
+    "calculation": "occ elat acetic_acid.cif --model ce-hf --radius 4 --radius-increment 4 --all-pairs",
+    "geometry": "Original CIF coordinates, neutral singlet, hydrogen normalization disabled",
+    "neighbor_cutoff": "Minimum atom-atom distance 4 angstrom"
+  },
+  "energy_unit": "kJ/mol",
+  "sign_convention": "negative_attractive",
+  "components": [
+    "electrostatic",
+    "dispersion",
+    "exchange",
+    "polarization",
+    "repulsion",
+    "total"
+  ],
+  "pairs": [
+    {
+      "id": "OCC-01",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,2,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,2,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,2,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,2,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,2,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,2,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,2,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,2,[0,-1,-1]]"
+      ],
+      "energies": {
+        "electrostatic": -71.93081498901361,
+        "dispersion": -9.369780246787721,
+        "exchange": -61.593335445122264,
+        "polarization": -20.868299535458437,
+        "repulsion": 125.79047723374116,
+        "total": -43.26105348317411
+      }
+    },
+    {
+      "id": "OCC-02",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,2,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,2,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,2,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,2,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,2,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,2,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,2,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,2,[0,0,0]]"
+      ],
+      "energies": {
+        "electrostatic": -71.93081498901361,
+        "dispersion": -9.369780246787721,
+        "exchange": -61.593335445122264,
+        "polarization": -20.868299535458437,
+        "repulsion": 125.79047723374116,
+        "total": -43.26105348317411
+      }
+    },
+    {
+      "id": "OCC-03",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,1,[0,1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,1,[0,1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,1,[0,1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,1,[0,1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,1,[0,1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,1,[0,1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,1,[0,1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,1,[0,1,-1]]"
+      ],
+      "energies": {
+        "electrostatic": -0.7804103796534815,
+        "dispersion": -6.043522311957693,
+        "exchange": -2.857136601969933,
+        "polarization": -0.4819682987604397,
+        "repulsion": 5.5644554594929145,
+        "total": -4.358577548982687
+      }
+    },
+    {
+      "id": "OCC-04",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,1,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,1,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,1,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,1,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,1,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,1,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,1,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,1,[0,1,0]]"
+      ],
+      "energies": {
+        "electrostatic": -0.7804103796534815,
+        "dispersion": -6.043522311957693,
+        "exchange": -2.857136601969933,
+        "polarization": -0.4819682987604397,
+        "repulsion": 5.5644554594929145,
+        "total": -4.358577548982687
+      }
+    },
+    {
+      "id": "OCC-05",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,1,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,1,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,1,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,1,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,1,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,1,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,1,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,1,[0,0,-1]]"
+      ],
+      "energies": {
+        "electrostatic": -2.854793739208553,
+        "dispersion": -3.422594801858687,
+        "exchange": -1.2305264262372941,
+        "polarization": -0.5860399673839257,
+        "repulsion": 2.710814530031569,
+        "total": -5.173791103317971
+      }
+    },
+    {
+      "id": "OCC-06",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,1,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,1,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,1,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,1,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,1,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,1,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,1,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,1,[0,0,0]]"
+      ],
+      "energies": {
+        "electrostatic": -2.854793739208553,
+        "dispersion": -3.422594801858687,
+        "exchange": -1.2305264262372941,
+        "polarization": -0.5860399673839257,
+        "repulsion": 2.710814530031569,
+        "total": -5.173791103317971
+      }
+    },
+    {
+      "id": "OCC-07",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,-1,0]]"
+      ],
+      "energies": {
+        "electrostatic": 0.04258688082530818,
+        "dispersion": -7.511240622782065,
+        "exchange": -1.653202138306247,
+        "polarization": -0.6063541796698442,
+        "repulsion": 3.4900917339663082,
+        "total": -5.629250878450411
+      }
+    },
+    {
+      "id": "OCC-08",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,1,0]]"
+      ],
+      "energies": {
+        "electrostatic": 0.04258688082530818,
+        "dispersion": -7.511240622782065,
+        "exchange": -1.653202138306247,
+        "polarization": -0.6063541796698442,
+        "repulsion": 3.4900917339663082,
+        "total": -5.629250878450411
+      }
+    },
+    {
+      "id": "OCC-09",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,-1]]"
+      ],
+      "energies": {
+        "electrostatic": 0.5890841919141595,
+        "dispersion": -2.4038105344049123,
+        "exchange": -0.20294106138858664,
+        "polarization": -0.26388868087973777,
+        "repulsion": 0.482153639061745,
+        "total": -1.5109066306980754
+      }
+    },
+    {
+      "id": "OCC-10",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,1]]"
+      ],
+      "energies": {
+        "electrostatic": 0.5890841919141595,
+        "dispersion": -2.4038105344049123,
+        "exchange": -0.20294106138858664,
+        "polarization": -0.26388868087973777,
+        "repulsion": 0.482153639061745,
+        "total": -1.5109066306980754
+      }
+    },
+    {
+      "id": "OCC-11",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,2,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,2,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,2,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,2,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,2,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,2,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,2,[0,-1,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,2,[0,-1,0]]"
+      ],
+      "energies": {
+        "electrostatic": -3.98686226532934,
+        "dispersion": -4.9289743266004375,
+        "exchange": -0.6171317190346599,
+        "polarization": -1.6324558606063835,
+        "repulsion": 1.577735289918896,
+        "total": -8.787297785905233
+      }
+    },
+    {
+      "id": "OCC-12",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,2,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,2,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,2,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,2,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,2,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,2,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,2,[0,0,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,2,[0,0,-1]]"
+      ],
+      "energies": {
+        "electrostatic": -3.98686226532934,
+        "dispersion": -4.9289743266004375,
+        "exchange": -0.6171317190346599,
+        "polarization": -1.6324558606063835,
+        "repulsion": 1.577735289918896,
+        "total": -8.787297785905233
+      }
+    },
+    {
+      "id": "OCC-13",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,1,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,1,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,1,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,1,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,1,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,1,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,1,1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,1,1]]"
+      ],
+      "energies": {
+        "electrostatic": 0.0036205783964863457,
+        "dispersion": -0.7748650512919756,
+        "exchange": -0.016563324573453483,
+        "polarization": -0.1391935780313775,
+        "repulsion": 0.038522886167667116,
+        "total": -0.76726985667357
+      }
+    },
+    {
+      "id": "OCC-14",
+      "first": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,0,0]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,0,0]]"
+      ],
+      "second": [
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",0,0,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",1,0,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",2,0,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",3,0,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",4,0,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",5,0,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",6,0,[0,-1,-1]]",
+        "[\"653451df33bd96da4699b565ce56fe1d5aed33d1b31248e659c0b8fa1383e231\",\"acetic_acid\",7,0,[0,-1,-1]]"
+      ],
+      "energies": {
+        "electrostatic": 0.0036205783964863457,
+        "dispersion": -0.7748650512919756,
+        "exchange": -0.016563324573453483,
+        "polarization": -0.1391935780313775,
+        "repulsion": 0.038522886167667116,
+        "total": -0.76726985667357
+      }
+    }
+  ]
+}

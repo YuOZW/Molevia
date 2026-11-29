@@ -83,6 +83,7 @@ def test_direct_render_window_render_calls_are_not_reintroduced_on_common_paths(
     offenders: list[str] = []
     allowed = {
         "molecule_view_labels_export.py",  # export/capture path needs synchronous VTK large-image rendering.
+        "crystal_figure_png.py",  # captures an independent offscreen render window synchronously.
         "interactor_style.py",  # VTK wheel interaction renders through the interactor itself.
     }
     for path in gui_root.rglob("*.py"):

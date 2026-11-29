@@ -42,6 +42,9 @@ class GeometryOnlyRefreshMixin:
         so keep the signature construction in one reusable helper.
         """
 
+        metadata = getattr(molecule, "metadata", {})
+        if any(metadata.get(key) for key in ("crystal_figure_state", "crystal_external_fields", "crystal_analysis_layers")):
+            return None
         return geometry_refresh_signature(
             molecule,
             display_mode=getattr(self, "display_mode", ""),

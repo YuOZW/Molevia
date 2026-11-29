@@ -40,23 +40,31 @@ def test_ortep_style_draws_cross_lines_on_ellipsoids_and_removes_them_when_disab
             combo = dialog.findChild(QtWidgets.QComboBox, "crystal_ellipsoid_style_combo")
             assert combo is not None and combo.findData("ortep") >= 0
             combo.setCurrentIndex(combo.findData("ortep"))
+            probability_combo = dialog.findChild(QtWidgets.QComboBox, "crystal_ellipsoid_probability_combo")
+            assert probability_combo is not None and probability_combo.isEditable()
+            probability_combo.setEditText("43")
             dialog.accept()
 
         QtCore.QTimer.singleShot(60, choose_ortep_style)
         show_ellipsoid_settings_dialog(settings_window)
         assert view.crystal_ellipsoid_style == "ortep"
+        assert view.crystal_ellipsoid_probability == 43
         view.set_crystal_ellipsoid_visible(True)
         QtTest.QTest.qWait(180)
 
         cross_actor = view.crystal_ellipsoid_cross_lines_actor
         assert cross_actor is not None and cross_actor.GetVisibility()
         line_data = cross_actor.GetMapper().GetInput()
-        assert line_data.GetNumberOfLines() == len(view.molecule.atoms) * 3
+        # The fixture contains one non-positive tensor, rendered as a marked
+        # fallback sphere without probability cross-hatching.
+        assert line_data.GetNumberOfLines() == (len(view.molecule.atoms) - 1) * 3
         assert line_data.GetNumberOfPoints() == line_data.GetNumberOfLines() * 65
         assert cross_actor.GetProperty().GetLighting() == 0
         first_instance = view.molecule.metadata["crystal_instances"][0]
+        from molecule_editor.crystal.adp import probability_scale
+
         eigenvalues, eigenvectors = np.linalg.eigh(np.asarray(first_instance["uij"], dtype=np.float64))
-        axes = np.sqrt(np.clip(eigenvalues, 0.0025, 0.35)) * 1.538
+        axes = np.sqrt(eigenvalues) * probability_scale(0.43)
         transform = eigenvectors @ np.diag(axes)
         center = np.asarray(view.molecule.atoms[0].pos(), dtype=np.float64)
         first_ellipse_points = np.asarray(

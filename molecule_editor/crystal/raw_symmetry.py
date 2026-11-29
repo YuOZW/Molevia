@@ -35,13 +35,13 @@ def ranges_for_raw_symmetry_mode(mode: str) -> tuple[tuple[int, int], tuple[int,
     return ((0, 1), (0, 1), (0, 1))
 
 
-def _dedup_key(element: str, frac: np.ndarray, display_shift: tuple[int, int, int], *, decimals: int = 5) -> tuple:
+def _dedup_key(site_index: int, frac: np.ndarray, display_shift: tuple[int, int, int], *, decimals: int = 5) -> tuple:
     # Coordinates are displayed without folding, but duplicate detection for
     # special positions should treat lattice-translated positions as equivalent.
     # Include the requested display cell so a 2x2x2 packing still keeps one copy
     # in each translated cell.
     folded = np.asarray(frac, dtype=np.float64) - np.floor(np.asarray(frac, dtype=np.float64))
-    return (str(element), tuple(int(x) for x in display_shift), tuple(np.round(folded, int(decimals))))
+    return (int(site_index), tuple(int(x) for x in display_shift), tuple(np.round(folded, int(decimals))))
 
 
 def expand_raw_asu_symmetry_ranges(
@@ -79,7 +79,7 @@ def expand_raw_asu_symmetry_ranges(
                     for site_idx, site in enumerate(crystal.sites_asym):
                         frac = np.asarray(op.apply(site.frac), dtype=np.float64) + shift
                         if deduplicate:
-                            key = _dedup_key(site.element, frac, display_shift)
+                            key = _dedup_key(site_idx, frac, display_shift)
                             if key in seen:
                                 continue
                             seen.add(key)

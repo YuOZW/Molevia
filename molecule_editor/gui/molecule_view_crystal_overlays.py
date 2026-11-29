@@ -32,6 +32,8 @@ CRYSTAL_OVERLAY_CATEGORIES = (
 
 class CrystalOverlayMixin:
     def _crystal_ellipsoid_replaces_atom_spheres(self) -> bool:
+            if getattr(self, "crystal_figure_presentation", None) is not None:
+                return False
             molecule = getattr(self, "molecule", None)
             metadata = getattr(molecule, "metadata", {}) or {}
             return bool(
@@ -67,6 +69,7 @@ class CrystalOverlayMixin:
             self._crystal_overlay_build_category: str | None = None
             self.crystal_ellipsoid_outline_actor = None
             self.crystal_ellipsoid_cross_lines_actor = None
+            self._crystal_highlight_actors = []
             self._crystal_overlay_refresh_pending_source = "crystal_overlay_change"
             self._crystal_overlay_slice_queue: list[str] = []
             self._crystal_overlay_slice_source = "crystal_overlay_change"
@@ -80,6 +83,7 @@ class CrystalOverlayMixin:
             self.crystal_ellipsoid_outline_actor = None
             self.crystal_ellipsoid_cross_lines_actor = None
             self._crystal_overlay_slice_queue = []
+            self._crystal_highlight_actors = []
             if clear_global:
                 self.crystal_overlay_actors.clear()
 
@@ -125,6 +129,17 @@ class CrystalOverlayMixin:
                 except Exception:
                     pass
             self.request_dirty_refresh(DirtyRefreshFlags(crystal_dirty=True), source=source)
+
+    def settle_crystal_figure_rendering(self) -> None:
+            categories = self._crystal_overlay_dirty_categories | set(self._crystal_overlay_slice_queue)
+            self._crystal_overlay_refresh_timer.stop()
+            self._crystal_overlay_slice_timer.stop()
+            self._crystal_overlay_slice_queue.clear()
+            if categories:
+                self._refresh_crystal_overlay_categories(categories)
+                self._crystal_overlay_dirty_categories.difference_update(categories)
+                self._sync_scene_layers()
+            self._update_label_positions()
 
     def _crystal_overlay_slice_interval_ms(self) -> int:
             raw = os.environ.get("MOLEVIA_CRYSTAL_OVERLAY_SLICE_INTERVAL_MS", "0")
@@ -206,8 +221,7 @@ class CrystalOverlayMixin:
 
     def set_crystal_cell_visible(self, visible: bool) -> None:
             self.crystal_cell_visible = bool(visible)
-            if self.crystal_cell_actor is not None:
-                self.crystal_cell_actor.SetVisibility(self.crystal_cell_visible)
+            self.scene_layers.set_visible(SceneLayer.CRYSTAL_CELL, self.crystal_cell_visible)
             self._render()
 
     def set_crystal_interaction_layer(self, layer: str, visible: bool) -> None:
@@ -254,6 +268,9 @@ class CrystalOverlayMixin:
 
     def set_crystal_ellipsoid_visible(self, visible: bool) -> None:
             self.crystal_ellipsoid_visible = bool(visible)
+            if getattr(self, "crystal_figure_presentation", None) is not None:
+                self.refresh_scene(reset_camera=False)
+                return
             atom_actor = getattr(self, "atom_actor", None)
             atom_outline_actor = getattr(self, "atom_outline_actor", None)
             molecule = getattr(self, "molecule", None)
@@ -269,6 +286,9 @@ class CrystalOverlayMixin:
 
     def set_crystal_ellipsoid_probability(self, probability: int) -> None:
             self.crystal_ellipsoid_probability = int(np.clip(int(probability), 10, 99))
+            if getattr(self, "crystal_figure_presentation", None) is not None:
+                self.refresh_scene(reset_camera=False)
+                return
             if self.crystal_ellipsoid_visible:
                 self._request_crystal_overlay_category_refresh("ellipsoid", source="set_crystal_ellipsoid_probability")
 
@@ -277,6 +297,9 @@ class CrystalOverlayMixin:
             if style not in {"solid", "wireframe", "translucent", "ortep"}:
                 style = "solid"
             self.crystal_ellipsoid_style = style
+            if getattr(self, "crystal_figure_presentation", None) is not None:
+                self.refresh_scene(reset_camera=False)
+                return
             if self.crystal_ellipsoid_visible:
                 self._request_crystal_overlay_category_refresh("ellipsoid", source="set_crystal_ellipsoid_style")
 
@@ -330,6 +353,7 @@ class CrystalOverlayMixin:
             actor = build_crystal_cell_actor(self.molecule, visible=self.crystal_cell_visible)
             if actor is None:
                 return
+            self.scene_layers.set_visible(SceneLayer.CRYSTAL_CELL, self.crystal_cell_visible)
             self._add_actor(actor, SceneLayer.CRYSTAL_CELL)
             self.crystal_cell_actor = actor
 
@@ -354,6 +378,8 @@ class CrystalOverlayMixin:
             for actor in list(actors or []):
                 if actor is None:
                     continue
+                if getattr(actor, "crystal_transient_highlight", False) and actor not in self._crystal_highlight_actors:
+                    self._crystal_highlight_actors.append(actor)
                 try:
                     actor.SetVisibility(True)
                 except Exception:
@@ -378,6 +404,8 @@ class CrystalOverlayMixin:
             if category == "ellipsoid":
                 self.crystal_ellipsoid_outline_actor = None
                 self.crystal_ellipsoid_cross_lines_actor = None
+            elif category == "interactions":
+                self._crystal_highlight_actors = []
 
     def _set_crystal_overlay_category_visible(self, category: str, visible: bool) -> None:
             for actor in list(getattr(self, "_crystal_overlay_category_actors", {}).get(category, []) or []):
@@ -388,8 +416,10 @@ class CrystalOverlayMixin:
 
     def _crystal_overlay_category_enabled(self, category: str) -> bool:
             if category == "interactions":
+                presentation = getattr(self, "crystal_figure_presentation", None)
                 return bool(
-                    self.crystal_hbond_visible
+                    (presentation is not None and presentation.contacts)
+                    or self.crystal_hbond_visible
                     or self.crystal_short_contact_visible
                     or self.crystal_halogen_visible
                     or self.crystal_pi_visible
@@ -423,6 +453,7 @@ class CrystalOverlayMixin:
                 bool(metadata.get("crystal_view")),
                 repr(metadata.get("crystal_unit_cell")),
                 repr(metadata.get("crystal_cell_ranges")),
+                repr(metadata.get("crystal_figure_state")),
             )
 
     def _crystal_overlay_cache_key(self, category: str) -> tuple[object, ...]:
@@ -489,6 +520,10 @@ class CrystalOverlayMixin:
     def _interaction_line_points(self, item: dict) -> Optional[tuple[np.ndarray, np.ndarray]]:
             if self.molecule is None:
                 return None
+            from molecule_editor.gui.molecule_view_figure import contact_is_visible
+
+            if not contact_is_visible(self, item):
+                return None
             if "points" in item:
                 try:
                     p0, p1 = item.get("points")
@@ -507,11 +542,13 @@ class CrystalOverlayMixin:
     def _build_interaction_overlays(self) -> None:
             if self.molecule is None or not self.molecule.metadata.get("crystal_view"):
                 return
-            if not (self.crystal_hbond_visible or self.crystal_short_contact_visible or self.crystal_halogen_visible or self.crystal_pi_visible or self.crystal_ch_pi_visible or self.crystal_custom_contact_visible or self.crystal_highlight_contact_visible):
+            if not self._crystal_overlay_category_enabled("interactions"):
                 return
             from molecule_editor.crystal.analysis import analyze_interactions
 
-            interactions = analyze_interactions(
+            presentation = getattr(self, "crystal_figure_presentation", None)
+            figure_contacts = None if presentation is None else presentation.contacts
+            interactions = list(figure_contacts) if figure_contacts is not None else analyze_interactions(
                 self.molecule,
                 include_hbonds=self.crystal_hbond_visible,
                 include_short_contacts=self.crystal_short_contact_visible,
@@ -519,15 +556,19 @@ class CrystalOverlayMixin:
                 include_pi=self.crystal_pi_visible,
                 include_ch_pi=self.crystal_ch_pi_visible,
             )
-            if self.crystal_custom_contact_visible:
+            if self.crystal_custom_contact_visible and figure_contacts is None:
                 custom = self.crystal_custom_contacts or self.molecule.metadata.get("crystal_custom_contacts") or []
                 interactions.extend([dict(item) for item in custom])
             if self.crystal_highlight_contact_visible:
                 highlighted = self.crystal_highlight_contacts or self.molecule.metadata.get("crystal_highlight_contacts") or []
                 interactions.extend([dict(item) for item in highlighted])
+            from molecule_editor.gui.molecule_view_figure import contact_is_visible
+
+            interactions = [item for item in interactions if contact_is_visible(self, item)]
             self.molecule.metadata["crystal_last_interactions"] = interactions
             by_type: dict[str, list[tuple[Sequence[float], Sequence[float]]]] = {
                 "hbond": [],
+                "cif_hbond": [],
                 "short_contact": [],
                 "halogen_bond": [],
                 "pi_pi": [],
@@ -540,10 +581,13 @@ class CrystalOverlayMixin:
                 if pts is None:
                     continue
                 kind = str(item.get("type", ""))
+                if kind == "hbond" and item.get("source") == "cif_reported":
+                    kind = "cif_hbond"
                 if kind in by_type:
                     by_type[kind].append(pts)
             specs = [
-                ("hbond", (0.10, 0.35, 1.0), 2.2, True),
+                ("hbond", (0.52, 0.25, 0.82), 2.0, True),
+                ("cif_hbond", (0.10, 0.35, 1.0), 2.2, True),
                 ("short_contact", (1.0, 0.25, 0.15), 1.8, True),
                 ("halogen_bond", (0.55, 0.10, 0.85), 2.1, True),
                 ("pi_pi", (0.10, 0.60, 0.20), 2.4, False),
@@ -554,9 +598,12 @@ class CrystalOverlayMixin:
             for key, color, width, dashed in specs:
                 actor = self._make_line_actor(by_type[key], color, width=width, dashed=dashed)
                 if actor is not None:
+                    actor.crystal_transient_highlight = key == "selected"
                     self._add_overlay_actor(actor)
 
     def _build_thermal_ellipsoid_overlays(self) -> None:
+            if getattr(self, "crystal_figure_presentation", None) is not None:
+                return
             if self.molecule is None or not self.crystal_ellipsoid_visible:
                 return
             self.crystal_ellipsoid_outline_actor = None

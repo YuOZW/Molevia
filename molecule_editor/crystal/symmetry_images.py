@@ -74,9 +74,8 @@ def _unwrap_asu_components(crystal: CrystalStructure, raw: np.ndarray, display_s
         comp_min = np.floor(np.min(out[component], axis=0)).astype(np.int64)
         shift = display - comp_min
         out[component] += shift.astype(np.float64)
-        shift_tuple = (int(shift[0]), int(shift[1]), int(shift[2]))
         for idx in component:
-            cell_shifts[idx] = shift_tuple
+            cell_shifts[idx] = tuple(int(x) for x in np.rint(out[idx] - raw[idx]))
     return out, cell_shifts
 
 
@@ -107,6 +106,7 @@ def _site_instance(
     sym_idx: int,
     cell_shift: tuple[int, int, int],
     frac: np.ndarray,
+    assembly_shift: tuple[int, int, int] | None = None,
 ) -> CrystalAtomInstance:
     site = crystal.sites_asym[int(site_idx)]
     return CrystalAtomInstance(
@@ -122,6 +122,7 @@ def _site_instance(
         disorder_group=site.disorder_group,
         uiso=site.uiso,
         uij=site.uij,
+        disorder_assembly_shift=assembly_shift,
     )
 
 
@@ -130,9 +131,9 @@ def _image_key(crystal: CrystalStructure, fracs: np.ndarray) -> tuple:
     # not by individual folded atoms.  This keeps molecule-like ASU images intact
     # while suppressing exact symmetry duplicates.
     rounded = []
-    for site, frac in zip(crystal.sites_asym, fracs):
-        rounded.append((site.element, tuple(np.round(np.asarray(frac, dtype=np.float64), 5))))
-    return tuple(sorted(rounded))
+    for site_idx, frac in enumerate(fracs):
+        rounded.append((site_idx, tuple(np.round(np.asarray(frac, dtype=np.float64), 5))))
+    return tuple(rounded)
 
 
 def _asu_image_fracs(crystal: CrystalStructure, sym_idx: int, display_shift: tuple[int, int, int]) -> tuple[np.ndarray, list[tuple[int, int, int]]]:
@@ -158,6 +159,23 @@ class AsuImage:
         return len(self.instances)
 
 
+def _deduplicate_site_images(images: Sequence[AsuImage]) -> list[AsuImage]:
+    """Keep each source site once at a position, including partial ASU overlaps."""
+    seen: set[tuple] = set()
+    result: list[AsuImage] = []
+    for image in images:
+        retained = []
+        for inst in image.instances:
+            key = (inst.site_index, tuple(np.round(inst.frac, 5)))
+            if key in seen:
+                continue
+            seen.add(key)
+            retained.append(inst)
+        if retained:
+            result.append(AsuImage(image.symop_index, image.display_shift, image.anchor_shift, tuple(retained)))
+    return result
+
+
 
 def _generate_asu_images_native(
     crystal: CrystalStructure,
@@ -173,11 +191,9 @@ def _generate_asu_images_native(
         translations = np.asarray([op.translation for op in crystal.symmetry_ops], dtype=np.float64).reshape((-1, 3))
         covalent_radii = np.asarray([_radius(site.element) for site in crystal.sites_asym], dtype=np.float64)
         is_hydrogen = np.asarray([1 if str(site.element).upper() == "H" else 0 for site in crystal.sites_asym], dtype=np.int64)
-        element_map: dict[str, int] = {}
-        element_ids = []
-        for site in crystal.sites_asym:
-            key = str(site.element or "").strip().capitalize()
-            element_ids.append(element_map.setdefault(key, len(element_map) + 1))
+        # The kernel uses these IDs only to compare images. Source-site IDs
+        # preserve distinct sites when symmetry exchanges identical elements.
+        site_ids = np.arange(len(crystal.sites_asym), dtype=np.int64)
         result = expand_asu_images_native(
             frac_positions,
             rotations,
@@ -186,7 +202,7 @@ def _generate_asu_images_native(
             crystal.cell.frac_to_cart,
             covalent_radii,
             is_hydrogen,
-            np.asarray(element_ids, dtype=np.int64),
+            site_ids,
             deduplicate=bool(deduplicate),
         )
     except Exception:
@@ -218,13 +234,16 @@ def _generate_asu_images_native(
                     crystal,
                     site_idx=site_idx,
                     sym_idx=int(symop_indices[row]),
-                    cell_shift=tuple(int(x) for x in cell_shifts[row]),
+                    cell_shift=tuple(int(x) for x in np.rint(
+                        fracs[row] - crystal.symmetry_ops[int(symop_indices[row])].apply(crystal.sites_asym[site_idx].frac)
+                    )),
                     frac=np.asarray(fracs[row], dtype=np.float64),
+                    assembly_shift=display_shift,
                 )
             )
         anchor_shift = tuple(int(x) for x in cell_shifts[start]) if len(cell_shifts) else display_shift
         images.append(AsuImage(sym_idx, display_shift, anchor_shift, tuple(image_instances)))
-    return images
+    return _deduplicate_site_images(images) if deduplicate else images
 
 
 def generate_asu_images(
@@ -249,11 +268,11 @@ def generate_asu_images(
                         continue
                     seen.add(key)
                     instances = tuple(
-                        _site_instance(crystal, site_idx=site_idx, sym_idx=int(sym_idx), cell_shift=cell_shifts[site_idx] if site_idx < len(cell_shifts) else display_shift, frac=frac)
+                        _site_instance(crystal, site_idx=site_idx, sym_idx=int(sym_idx), cell_shift=cell_shifts[site_idx] if site_idx < len(cell_shifts) else display_shift, frac=frac, assembly_shift=display_shift)
                         for site_idx, frac in enumerate(fracs)
                     )
                     images.append(AsuImage(int(sym_idx), display_shift, cell_shifts[0] if cell_shifts else display_shift, instances))
-    return images
+    return _deduplicate_site_images(images) if deduplicate else images
 
 
 def flatten_images(images: Sequence[AsuImage]) -> tuple[list[CrystalAtomInstance], list[tuple[int, int, int]]]:

@@ -103,3 +103,6 @@ class LazyCrystalDialogMixin:
 
     def view_crystal_along_axis(self, *args: Any, **kwargs: Any) -> Any:
         return _invoke_crystal_dialog_mixin(self, "molecule_editor.gui.crystal.packing_dialogs", "CrystalPackingDialogsMixin", "view_crystal_along_axis", *args, **kwargs)
+
+    def show_crystallographic_view_dialog(self, *args: Any, **kwargs: Any) -> Any:
+        return _invoke_crystal_dialog_mixin(self, "molecule_editor.gui.crystal.packing_dialogs", "CrystalPackingDialogsMixin", "show_crystallographic_view_dialog", *args, **kwargs)

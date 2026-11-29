@@ -50,7 +50,7 @@ def component_completion_analysis(
     seed_indices = seed_indices_from_records(instances, seed_records)
     if not seed_indices:
         raise ValueError("選択原子に対応する結晶原子を展開構造内で特定できませんでした。")
-    bonds = p.infer_display_bonds(instances, crystal=crystal, use_geom_bonds=(len(instances) <= 15000))
+    bonds = p.infer_display_bonds(instances, crystal=crystal)
     components = p.connected_components(len(instances), bonds)
     comp_map = p._component_index_map(components)
     return instances, bonds, components, comp_map, seed_indices, center_shift, pad

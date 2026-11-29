@@ -1,23 +1,20 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from itertools import product
+from math import prod
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
 from molecule_editor.config.constants import MAX_ATOMS
 from molecule_editor.core.models import Molecule
+from molecule_editor.core.document_options import DocumentLoadOptions
+from molecule_editor.core.parser_progress import check_parser_cancelled, report_parser_progress
 from molecule_editor.crystal.models import CrystalAtomInstance, CrystalStructure
 from molecule_editor.crystal.seed_anchor import anchor_seed_records, normalized_shift, seed_indices_from_records
 from molecule_editor.native import record_native_call
 from molecule_editor.native.contact_growth import grow_component_graph_native
-from molecule_editor.crystal.symmetry_images import (
-    cell_padding_for_radius,
-    filter_images_within_radius,
-    flatten_images,
-    generate_asu_images,
-    ranges_around_shift,
-)
 
 CellRanges = Tuple[Tuple[int, int], Tuple[int, int], Tuple[int, int]]
 CellShift = Tuple[int, int, int]
@@ -37,6 +34,7 @@ class CrystalEnvironmentRequest:
     radius: float = 5.0
     max_atoms: int = MAX_ATOMS
     extra_metadata: Dict[str, Any] = field(default_factory=dict)
+    options: DocumentLoadOptions | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -137,14 +135,26 @@ def seed_cart_positions(seed_records: Sequence[Mapping[str, Any]]) -> np.ndarray
     return np.asarray(positions, dtype=np.float64)
 
 
-def build_environment_result(request: CrystalEnvironmentRequest) -> CrystalEnvironmentResult:
-    """Build a finite environment from direct ASU-image expansion.
+def _component_translation_ranges(points: np.ndarray, seed_fracs: np.ndarray, reciprocal_bounds: np.ndarray) -> list[range]:
+    lower = np.ceil(seed_fracs.min(axis=0) - reciprocal_bounds - points.max(axis=0) - 1e-10)
+    upper = np.floor(seed_fracs.max(axis=0) + reciprocal_bounds - points.min(axis=0) + 1e-10)
+    return [range(int(start), int(stop) + 1) for start, stop in zip(lower, upper)]
 
-    The algorithm is shared by the selected-environment and contact-grow paths:
-    1. anchor selected crystal records;
-    2. generate direct ASU symmetry images only in the bounded cell window;
-    3. keep whole ASU images within the requested radius of the seed positions.
+
+def build_environment_result(request: CrystalEnvironmentRequest) -> CrystalEnvironmentResult:
+    """Generate complete molecular components within the seed distance shell.
+
+    Reciprocal vector norms bound fractional translations in skew cells. Actual
+    Cartesian distances decide inclusion after completing the source molecules.
     """
+    crystal = request.crystal
+    options = request.options
+    check_parser_cancelled(options, phase="crystal_environment_start", path=crystal.path)
+    radius = float(request.radius)
+    if not np.isfinite(radius) or radius < 0:
+        raise ValueError("周囲表示の半径には0以上の有限な距離を指定してください。")
+    if request.max_atoms <= 0:
+        raise ValueError("周囲表示の原子数上限には正の値を指定してください。")
     if not request.seed_records:
         return CrystalEnvironmentResult(request, tuple(), tuple(), ((0, 1), (0, 1), (0, 1)), tuple(), dict(request.extra_metadata))
 
@@ -152,30 +162,82 @@ def build_environment_result(request: CrystalEnvironmentRequest) -> CrystalEnvir
     if not seeds:
         return CrystalEnvironmentResult(request, tuple(), tuple(), ((0, 1), (0, 1), (0, 1)), tuple(), dict(request.extra_metadata))
 
-    center_shift = normalized_shift(seeds[0].get("anchor_cell_shift", seeds[0].get("cell_shift")))
-    padding = cell_padding_for_radius(request.crystal, float(request.radius))
-    ranges = ranges_around_shift(center_shift, padding)
-    images = generate_asu_images(request.crystal, ranges)
     seed_positions = seed_cart_positions(seeds)
     if seed_positions.size == 0:
         return CrystalEnvironmentResult(request, tuple(seeds), tuple(), ((0, 1), (0, 1), (0, 1)), tuple(), dict(request.extra_metadata))
 
-    selected_images = filter_images_within_radius(
-        images,
-        seed_positions,
-        float(request.radius),
-        max_atoms=int(request.max_atoms),
-    )
-    instances, display_shifts = flatten_images(selected_images)
+    from scipy.spatial import cKDTree
+    from molecule_editor.crystal.display_connectivity import connected_components
+    from molecule_editor.crystal.molecular_packing import expand_complete_packing_ranges
+
+    unit, _, unit_bonds, _ = expand_complete_packing_ranges(crystal, ((0, 1),) * 3, options=options)
+    component_ids = connected_components(len(unit), unit_bonds)
+    components: dict[int, list[CrystalAtomInstance]] = {}
+    for instance, component_id in zip(unit, component_ids):
+        components.setdefault(component_id, []).append(instance)
+
+    seed_fracs = crystal.cell.cart_to_fractional(seed_positions)
+    reciprocal_bounds = radius * np.linalg.norm(crystal.cell.cart_to_frac, axis=0)
+    tree = cKDTree(seed_positions)
+    instances: list[CrystalAtomInstance] = []
+    display_shifts = []
+    seen: set[tuple] = set()
+    examined = 0
+    selected_components = 0
+    search_ranges: list[list[range]] = []
+    plans = []
+    total = 0
+    for component in components.values():
+        check_parser_cancelled(options, phase="crystal_environment_component", path=crystal.path)
+        fracs = np.asarray([instance.frac for instance in component])
+        shift_ranges = _component_translation_ranges(fracs, seed_fracs, reciprocal_bounds)
+        search_ranges.append(shift_ranges)
+        work = prod(len(axis_range) for axis_range in shift_ranges)
+        if work * len(component) > int(request.max_atoms) * 8:
+            raise ValueError("周囲表示の探索範囲が大きすぎます。表示半径または選択範囲を小さくしてください。")
+        total += work
+        plans.append((component, fracs, shift_ranges))
+    report_parser_progress(options, "crystal_environment", total=total, path=crystal.path, parser="crystal")
+    for component, fracs, shift_ranges in plans:
+        for shift in product(*shift_ranges):
+            examined += 1
+            if examined % 128 == 0:
+                check_parser_cancelled(options, phase="crystal_environment_translate", path=crystal.path)
+                report_parser_progress(options, "crystal_environment", current=examined, total=total,
+                                       path=crystal.path, parser="crystal", atom_count=len(instances))
+            translated = fracs + shift
+            positions = crystal.cell.frac_to_cartesian(translated)
+            distances, _ = tree.query(positions, k=1)
+            if float(np.min(distances)) > radius + 1e-9:
+                continue
+            selected_components += 1
+            for index, instance in enumerate(component):
+                key = (instance.site_index, tuple(np.round(translated[index], 8)))
+                if key in seen:
+                    continue
+                if len(instances) >= int(request.max_atoms):
+                    raise ValueError(f"周囲表示が上限の {int(request.max_atoms):,} 原子を超えます。表示半径を小さくしてください。")
+                seen.add(key)
+                instances.append(replace(instance, frac=translated[index], cart=positions[index],
+                                         cell_shift=tuple(int(a + b) for a, b in zip(instance.cell_shift, shift)),
+                                         disorder_assembly_shift=tuple(int(a + b) for a, b in zip(instance.disorder_assembly_shift or instance.cell_shift, shift))))
+                display_shifts.append(tuple(int(value) for value in shift))
+    check_parser_cancelled(options, phase="crystal_environment_done", path=crystal.path)
+    center_shift = normalized_shift(seeds[0].get("anchor_cell_shift", seeds[0].get("cell_shift")))
+    ranges = tuple((min(parts[axis].start for parts in search_ranges), max(parts[axis].stop for parts in search_ranges)) for axis in range(3)) if search_ranges else ((0, 1),) * 3
+    padding = max(1, *(max(abs(low - center_shift[axis]), abs(high - 1 - center_shift[axis])) for axis, (low, high) in enumerate(ranges)))
     metadata = dict(request.extra_metadata)
     metadata.update(
         {
             "crystal_environment_radius": float(request.radius),
             "crystal_selected_seed_records": seeds,
             "crystal_environment_padding": int(padding),
-            "crystal_environment_image_count": len(selected_images),
+            "crystal_environment_image_count": selected_components,
+            "crystal_environment_search_ranges": ranges,
         }
     )
+    if crystal.metadata.get("packing_completion_warning"):
+        metadata["crystal_environment_warning"] = crystal.metadata["packing_completion_warning"]
     return CrystalEnvironmentResult(
         request=request,
         seed_records=tuple(dict(seed) for seed in seeds),
@@ -193,6 +255,7 @@ def build_environment_from_molecule(
     radius: float,
     max_atoms: int = MAX_ATOMS,
     extra_metadata: Optional[Dict[str, Any]] = None,
+    options: DocumentLoadOptions | None = None,
 ) -> CrystalEnvironmentResult:
     """Build an environment around selected atoms from a displayed crystal molecule."""
     crystal = source.metadata.get("crystal_structure")
@@ -206,6 +269,7 @@ def build_environment_from_molecule(
             radius=float(radius),
             max_atoms=int(max_atoms),
             extra_metadata=dict(extra_metadata or {}),
+            options=options,
         )
     )
 

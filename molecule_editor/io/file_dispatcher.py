@@ -43,6 +43,14 @@ def read_molecules_for_path(path: str | Path, options: DocumentLoadOptions | Non
         mols = [result]
     else:
         mols = list(result)
+    if spec.function in {"read_crystal_scene", "read_cif_all"}:
+        # The readers establish crystal display connectivity and may also
+        # return lazy CIF blocks. Generic multi-record inference would replace
+        # reported bonds or eagerly process a placeholder.
+        if spec.function == "read_cif_all":
+            for mol in mols:
+                apply_auto_bond_order_inference_if_needed(mol, mode=opts.auto_bond_order_inference)
+        return apply_loaded_file_editability_policy(path_text, mols)
     if len(mols) > 1:
         # Result trajectories and multi-record coordinate files must not retain
         # the first frame's connectivity merely because atom order is stable.

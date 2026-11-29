@@ -40,6 +40,7 @@ def test_1_1_91_settings_registry_contains_disorder_and_adp_ui_keys() -> None:
 
     assert "crystal.disorder_group_filters" in crystal_keys
     assert "crystal.disorder_assembly_filters" in crystal_keys
+    assert "crystal.disorder_assembly_choices" in crystal_keys
     assert "crystal.show_hidden_disorder_parts" in crystal_keys
     assert "crystal.selected_disorder_component" in crystal_keys
     assert "crystal_overlay.ellipsoid_style" in overlay_keys
@@ -119,3 +120,46 @@ def test_1_1_91_cif_roundtrip_metadata_survives_crystal_view_rebuild() -> None:
 
     assert mol.metadata["cif_roundtrip_metadata"]["sites"][0] == before
     assert mol.metadata["cif_roundtrip_metadata"]["sites"][1]["occupancy"] == 0.4
+
+
+def test_disorder_assembly_choices_use_scoped_settings_and_invalidate_geometry() -> None:
+    from molecule_editor.settings.cache_keys import _disorder_signature_from_metadata
+    from molecule_editor.crystal.disorder_adp_ui import build_disorder_visibility_plan
+
+    mol = build_display_molecule(_crystal(), "asymmetric")
+    settings = AppSettings()
+    runtime = GlobalRuntimeSettings.from_app_settings(settings, DEFAULT_SETTINGS_REGISTRY)
+    writer = SettingsWriter(settings, runtime, DEFAULT_SETTINGS_REGISTRY)
+    resolver = SettingsResolver(settings, runtime, DEFAULT_SETTINGS_REGISTRY)
+    before = _disorder_signature_from_metadata(mol)
+    writer.write("crystal.disorder_assembly_choices", {"A": "2"}, target=SettingsWriteTarget.RUNTIME)
+    values = resolver.resolve_section("crystal", mol)
+    plan = build_disorder_visibility_plan(mol.metadata["crystal_instances"], values)
+    assert plan.keep_indices == (1, 2)
+    assert before != _disorder_signature_from_metadata(mol, values)
+
+
+def test_disorder_picker_selects_independent_groups_and_exposes_unresolved_choices() -> None:
+    from PySide6 import QtCore, QtTest, QtWidgets
+    from tests.qt_test_utils import make_qt_app
+    from molecule_editor.crystal.disorder_adp_ui import build_disorder_component_options
+    from molecule_editor.gui.crystal.disorder_dialogs import CrystalDisorderDialogsMixin
+
+    app = make_qt_app()
+    mixin = CrystalDisorderDialogsMixin()
+    parent = QtWidgets.QWidget()
+    records = [
+        {"disorder_assembly": assembly, "disorder_group": group, "occupancy": 0.5}
+        for assembly in ("A", "B") for group in ("1", "2")
+    ]
+    combos = mixin._make_disorder_assembly_choices(parent, build_disorder_component_options(records), {"missing": "3"})
+    for assembly, group in (("A", "2"), ("B", "1")):
+        combo = combos[assembly]
+        combo.setFocus()
+        QtTest.QTest.keyClick(combo, QtCore.Qt.Key.Key_Home)
+        for _ in range(combo.findData(group)):
+            QtTest.QTest.keyClick(combo, QtCore.Qt.Key.Key_Down)
+    assert mixin._disorder_assembly_choices(combos) == {"A": "2", "B": "1", "missing": "3"}
+    assert "未解決" in combos["missing"].currentText()
+    parent.close()
+    app.processEvents()

@@ -11,6 +11,7 @@ VTK.
 """
 
 from dataclasses import dataclass, field
+import json
 from typing import Any, Mapping, Sequence
 
 from molecule_editor.core.models import Molecule
@@ -43,6 +44,8 @@ class CrystalContactTableRow:
     elements: tuple[str, ...] = ()
     symmetry_code: str = ""
     measurement_label: str = ""
+    source: str = ""
+    status: str = ""
     raw: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -101,7 +104,7 @@ def contact_rows_to_highlight_plan(
 
 
 def contact_table_rows_to_csv(rows: Sequence[CrystalContactTableRow]) -> str:
-    lines = ["index,type,display_type,label,distance,angle,intermolecular,atoms,elements,symmetry_code"]
+    lines = ["index,type,display_type,label,distance,angle,intermolecular,atoms,elements,symmetry_code,source,status,reported_values,recalculated_values"]
     for row in rows:
         fields = [
             str(row.index + 1),
@@ -114,6 +117,10 @@ def contact_table_rows_to_csv(rows: Sequence[CrystalContactTableRow]) -> str:
             _csv(row.atom_text),
             _csv(";".join(row.elements)),
             _csv(row.symmetry_code),
+            _csv(row.source),
+            _csv(row.status),
+            _csv(json.dumps(row.raw.get("reported_values", {}), ensure_ascii=False)),
+            _csv(json.dumps(row.raw.get("recalculated_values", {}), ensure_ascii=False)),
         ]
         lines.append(",".join(fields))
     return "\n".join(lines) + "\n"
@@ -140,6 +147,12 @@ def _row_from_interaction(mol: Molecule | None, index: int, item: Mapping[str, A
     angle = _float_or_none(raw.get("angle"))
     symmetry = _symmetry_code(raw)
     display_type = interaction_type_label(kind)
+    if raw.get("classification") == "donor_acceptor_proximity":
+        display_type = "D···A proximity candidate"
+    elif raw.get("source") == "geometry_candidate":
+        display_type += " candidate"
+    elif raw.get("source") == "cif_reported":
+        display_type = "CIF " + display_type
     label = str(raw.get("label", "")) or _default_label(display_type, distance, angle)
     measurement = _measurement_label(display_type, label, distance, angle, symmetry)
     return CrystalContactTableRow(
@@ -155,6 +168,8 @@ def _row_from_interaction(mol: Molecule | None, index: int, item: Mapping[str, A
         elements=elements,
         symmetry_code=symmetry,
         measurement_label=measurement,
+        source=str(raw.get("source", "")),
+        status=str(raw.get("status", "")),
         raw=raw,
     )
 

@@ -62,6 +62,7 @@ class Bond:
     i: int
     j: int
     order: int = 1
+    provenance: Optional[str] = field(default=None, compare=False)
 
     def __post_init__(self) -> None:
         self.i = int(self.i)

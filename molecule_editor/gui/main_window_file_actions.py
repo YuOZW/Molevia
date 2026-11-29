@@ -6,7 +6,7 @@ from typing import Dict, List, Optional, Tuple
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from molecule_editor.config.constants import ATOM_LABEL_MODE_LABELS, BOND_ORDER_DISPLAY_MODE_LABELS, BOND_ORDER_DISPLAY_MODES, CAMERA_PROJECTION_MODES, DEFAULT_CRYSTAL_CAMERA_PROJECTION, DEFAULT_MOLECULE_CAMERA_PROJECTION, COLOR_MODE_LABELS, COLOR_MODES, DISPLAY_MODE_LABELS, DISPLAY_MODES, EXPORT_IMAGE_SCALE_DEFAULT, EXPORT_IMAGE_SCALE_MAX, SAVE_STRUCTURE_FILTER, STYLE_MODE_LABELS, STYLE_MODES, SUPPORTED_STRUCTURE_FILTER
+from molecule_editor.config.constants import ATOM_LABEL_MODE_LABELS, BOND_ORDER_DISPLAY_MODE_LABELS, BOND_ORDER_DISPLAY_MODES, CAMERA_PROJECTION_MODES, CRYSTAL_COMPARISON_SUFFIX, DEFAULT_CRYSTAL_CAMERA_PROJECTION, DEFAULT_MOLECULE_CAMERA_PROJECTION, COLOR_MODE_LABELS, COLOR_MODES, DISPLAY_MODE_LABELS, DISPLAY_MODES, EXPORT_IMAGE_SCALE_DEFAULT, EXPORT_IMAGE_SCALE_MAX, SAVE_STRUCTURE_FILTER, STYLE_MODE_LABELS, STYLE_MODES, SUPPORTED_STRUCTURE_FILTER
 from molecule_editor.core.bonds import infer_bonds
 from molecule_editor.core.documents import DocumentCapabilities, DocumentEditError, DocumentKind, annotate_document_kind, capabilities_for_molecule, document_kind_for_molecule, document_label, is_crystal_document, require_geometry_editable
 from molecule_editor.core.document_io import documents_to_molecules, read_structure_documents
@@ -15,13 +15,12 @@ from molecule_editor.core.preferences_runtime import document_load_options_from_
 from molecule_editor.core.molecule_io import molecule_summary_text, molecule_to_xyz_text, save_structure_file, update_molecule_from_xyz_text
 from molecule_editor.core.models import Atom, Bond, Molecule, bond_effective_valence_order, normalize_bond_order
 from molecule_editor.core.frame_topology import iter_molecule_positions, molecule_atom_count, molecule_bond_count
-from molecule_editor.core.property_editors import metadata_loss_warnings_for_format
 from molecule_editor.core.performance import flush_perf_summary, perf_event, perf_span, perf_trace_paths
 from molecule_editor.core.startup_trace import startup_span
 from molecule_editor.core.ux_responsiveness import current_ux_input, ux_input_accepted, ux_input_coalesced, ux_input_dropped, ux_input_first_feedback, ux_input_settled, ux_input_state_commit, ux_input_transaction
 from molecule_editor.gui.message_boxes import safe_warning
 from molecule_editor.gui.cif_lazy_selection import handle_lazy_cif_block_before_tree_display
-from molecule_editor.gui.camera_transition import build_camera_transition_plan
+from molecule_editor.gui.camera_transition import CameraTransitionPlan, build_camera_transition_plan
 from molecule_editor.gui.main_window_constants import FREQUENCY_ROLE, GAUSSIAN_JOB_TYPE_LABELS, PERIODIC_TABLE_POSITIONS, SUMMARY_ROLE, TD_STATE_ROLE, TREE_KIND_ROLE, TREE_SUMMARY_LAZY_ROLE, TREE_TITLE_ROLE, Snapshot
 from molecule_editor.gui.file_loading_progress import begin_file_loading_progress, ensure_file_loading_cancel_button, hide_file_loading_cancel_button, hide_file_loading_progress, mark_file_loading_cancel_requested, show_file_open_loading_feedback, update_file_loading_progress, update_file_loading_phase
 from molecule_editor.gui.file_dialogs import get_open_file_names, get_save_file_name
@@ -141,6 +140,8 @@ class MainWindowFileActionsMixin(MainWindowFileTreeMixin):
         paths = [str(p) for p in paths if p]
         if not paths:
             ux_input_dropped(reason="no_file_paths", surface="file_open_load")
+            return
+        if any(Path(path).suffix.lower() == CRYSTAL_COMPARISON_SUFFIX for path in paths) and not (paths := self._open_crystal_comparison_paths(paths)):
             return
         if asynchronous and self._should_load_paths_async(paths, source=source):
             if self._file_loader.is_running():
@@ -476,6 +477,7 @@ class MainWindowFileActionsMixin(MainWindowFileTreeMixin):
             if current_mol is not None and current_mol is not mol:
                 self._store_camera_projection_for_molecule(current_mol)
                 self._store_view_camera_state_for_current_molecule()
+        restore_scene, scene_view, scene_camera = self._crystal_scene_state_for_switch(current_mol, mol)
         with perf_span("gui.file_actions.display.build_preliminary_camera_plan", reset_camera=reset_camera):
             key = self._view_center_key_for_molecule(mol)
             center_changed = key != self._current_view_center_key
@@ -489,7 +491,8 @@ class MainWindowFileActionsMixin(MainWindowFileTreeMixin):
                 center_changed=False,
                 center=None,
             )
-        if hasattr(self, "_apply_crystal_settings_for_molecule") and self._is_crystal_molecule(mol):
+        if (not mol.metadata.get("crystal_scene_path") and mol.metadata.get("crystal_display_mode") != "packing_fractional"
+                and hasattr(self, "_apply_crystal_settings_for_molecule") and self._is_crystal_molecule(mol)):
             with perf_span("gui.file_actions.display.apply_crystal_settings_for_molecule"):
                 self._apply_crystal_settings_for_molecule(mol, reset_camera=preliminary_plan.reset_camera, refresh_view=False)
         with perf_span("gui.file_actions.display.resolve_view_center", center_changed=center_changed):
@@ -505,9 +508,13 @@ class MainWindowFileActionsMixin(MainWindowFileTreeMixin):
             )
         with perf_span("gui.file_actions.display.camera_projection_for_molecule"):
             self._camera_projection_for_molecule(mol)
-        if hasattr(self, "_apply_visual_settings_for_molecule"):
+        if not (restore_scene and current_mol is mol) and hasattr(self, "_apply_visual_settings_for_molecule"):
             with perf_span("gui.file_actions.display.apply_visual_settings_for_molecule"):
                 self._apply_visual_settings_for_molecule(mol)
+        if isinstance(scene_view, dict):
+            self._apply_captured_crystal_scene_view(scene_view)
+        if isinstance(scene_camera, dict):
+            camera_plan = CameraTransitionPlan(camera_state=scene_camera)
         with perf_span("gui.file_actions.display.view_set_molecule_call", reset_camera=camera_plan.reset_camera):
             self.view.set_molecule(
                 mol,
@@ -531,6 +538,8 @@ class MainWindowFileActionsMixin(MainWindowFileTreeMixin):
         if hasattr(self, "_sync_workflow_state_for_molecule"):
             with perf_span("gui.file_actions.display.sync_workflow_state"):
                 self._sync_workflow_state_for_molecule(mol)
+        if restore_scene and current_mol is not mol:
+            self._show_crystal_scene_issues(mol)
         from molecule_editor.gui.bond_order_enrichment import schedule_pending_bond_order_enrichment; schedule_pending_bond_order_enrichment(self, mol)
     def _register_molecule(self, mol: Molecule) -> int:
         return self._register_molecules_batch([mol])[0]
@@ -587,14 +596,9 @@ class MainWindowFileActionsMixin(MainWindowFileTreeMixin):
             if callable(flush_tool_area):
                 flush_tool_area()
 
-    def _warn_metadata_loss_for_save(self, mol: Molecule, path: str) -> None:
-        warnings = metadata_loss_warnings_for_format(mol, Path(path).suffix.lower().lstrip("."))
-        if warnings:
-            safe_warning(self, "保存時の注釈", "\n".join(warnings))
-
     def save_current(self) -> None:
         mol = self.view.molecule
-        if mol is None:
+        if mol is None or self._save_current_crystal_scene(mol):
             return
         if not mol.path or mol.source_format == "gaussian_log":
             self.save_current_as()
@@ -630,6 +634,7 @@ class MainWindowFileActionsMixin(MainWindowFileTreeMixin):
             self._warn_metadata_loss_for_save(mol, path)
             mol.path = path
             mol.name = Path(path).name
+            mol.metadata.pop("crystal_scene_path", None)
             mol.source_format = Path(path).suffix.lower().lstrip(".") or "xyz"
             mol.read_only = False
             # Save As changes the file path only.  Calculation logs and CIF

@@ -140,10 +140,13 @@ ATOM_LABEL_MODE_LABELS = {
 }
 
 SUPPORTED_STRUCTURE_FILTER = (
-    "対応ファイル (*.xyz *.log *.out *.fchk *.fch *.molden *.mold *.cube *.cub *.com *.gjf *.pdb *.mol *.mol2 *.sdf *.cif);;"
+    "対応ファイル (*.xyz *.log *.out *.fchk *.fch *.molden *.mold *.cube *.cub *.com *.gjf *.pdb *.mol *.mol2 *.sdf *.cif *.molevia-scene *.molevia-comparison);;"
     "XYZ (*.xyz);;Gaussian/ORCA log/out (*.log *.out);;Gaussian fchk (*.fchk *.fch);;Molden (*.molden *.mold);;Gaussian cube (*.cube *.cub);;Gaussian input (*.com *.gjf);;"
-    "PDB (*.pdb);;MOL/SDF (*.mol *.sdf);;MOL2 (*.mol2);;CIF (*.cif);;すべてのファイル (*.*)"
+    "PDB (*.pdb);;MOL/SDF (*.mol *.sdf);;MOL2 (*.mol2);;CIF (*.cif);;Molevia結晶シーン (*.molevia-scene);;結晶比較 (*.molevia-comparison);;すべてのファイル (*.*)"
 )
+CRYSTAL_SCENE_SUFFIX = ".molevia-scene"
+CRYSTAL_COMPARISON_SUFFIX = ".molevia-comparison"
+CRYSTAL_SCENE_FILTER = "Molevia結晶シーン (*.molevia-scene)"
 SAVE_STRUCTURE_FILTER = (
     "XYZ (*.xyz);;Gaussian input (*.com *.gjf);;PDB (*.pdb);;MOL V2000 (*.mol);;SDF (*.sdf);;CIF (*.cif);;すべてのファイル (*.*)"
 )

@@ -28,6 +28,9 @@ def create_main_window_actions(self) -> None:
     self.save_as_action.setShortcut(QtGui.QKeySequence.SaveAs)
     self.save_as_action.triggered.connect(self.save_current_as)
 
+    self.save_crystal_scene_action = QtGui.QAction("結晶シーンを保存...", self)
+    self.save_crystal_scene_action.triggered.connect(self.save_crystal_scene_as)
+
     self.save_image_action = QtGui.QAction("画像として保存...", self)
     self.save_image_action.triggered.connect(self.save_image_dialog)
 

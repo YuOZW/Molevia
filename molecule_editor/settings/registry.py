@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Iterable
+from typing import Iterable, Mapping
 
 from molecule_editor.config.constants import (
     ADP_PROBABILITIES,
@@ -76,6 +76,12 @@ def _element_pattern(value: object, _molecule: object | None = None) -> str:
     if text == "*":
         return "*"
     return text[:3]
+
+
+def _disorder_assembly_choices(value: object, _molecule: object | None = None) -> dict[str, str]:
+    if not isinstance(value, Mapping):
+        return {}
+    return {str(assembly).strip(): str(group).strip() for assembly, group in value.items() if str(group).strip() not in {"", ".", "?"}}
 
 
 def _distance_pair_min(value: object, _molecule: object | None = None) -> float:
@@ -354,6 +360,18 @@ def create_default_settings_registry() -> SettingsRegistry:
             default_value=[],
             value_type=(list, tuple, str),
             validator=_string_list,
+            invalidates=frozenset({"crystal_geometry", "camera_plan"}),
+        )
+    )
+    registry.register(
+        SettingDefinition(
+            key="crystal.disorder_assembly_choices",
+            section="crystal",
+            label="assemblyごとの表示group",
+            persistent_attr=None,
+            default_value={},
+            value_type=dict,
+            validator=_disorder_assembly_choices,
             invalidates=frozenset({"crystal_geometry", "camera_plan"}),
         )
     )
@@ -638,6 +656,7 @@ def create_default_settings_registry() -> SettingsRegistry:
                 "crystal.min_occupancy_filter",
                 "crystal.disorder_group_filters",
                 "crystal.disorder_assembly_filters",
+                "crystal.disorder_assembly_choices",
                 "crystal.disorder_include_ungrouped",
                 "crystal.disorder_include_unassembled",
                 "crystal.show_hidden_disorder_parts",

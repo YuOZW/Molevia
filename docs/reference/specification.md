@@ -171,6 +171,41 @@ The operation known as “選択分子を全体表示” must:
 
 Features that previously expanded wide neighborhoods should prefer bounded, seed/component-aware workflows.  If a feature needs a broad packing shell, it must include maximum shell/range/atom guards and must not repeatedly scan all atoms for each component when an index map can be reused.
 
+### 10.4 Crystal figures and saved scenes
+
+- A crystal figure can override rendering by source site or visible atom image, molecule, or disorder assembly. Figure visibility, style, hydrogen policy, label placement, and measurements do not modify the source CIF. Figure presets and changes to the presentation have their own undo and redo history.
+- The crystal figure presets create a labeled molecular figure, an axis-aligned packing view, a contact view, or a neighborhood that distinguishes the central molecule from its surroundings. Crystal-contact records retain their origin. A reported contact and a geometric candidate have separate labels and drawing styles.
+- Fractional packing bounds are lower-inclusive and upper-exclusive. Complete-molecule modes can test the geometric centroid, any atom, or all atoms. The centroid uses source non-hydrogen atoms and falls back to all source atoms when required. The atom-only mode can show a finite portion of a periodic network.
+- Crystallographic camera controls use direct-lattice `[uvw]` or reciprocal-lattice `(hkl)` directions. They preserve the selected side, orthographic camera, and scale. The two directions can differ in an oblique cell.
+- A `.molevia-scene` file contains an embedded crystal and the actual displayed atoms, bonds, and presentation. Loading a scene uses the saved connectivity and camera. Changes or missing files at the source path are reported without substituting sites. An editable extracted structure can be saved with its current coordinates and bond changes.
+- The publication PNG action uses the current view, including visible labels, measurements, cell, axes, and contacts. It supports white and transparent backgrounds, physical dimensions, DPI, and margins. The optional scene sidecar represents the same captured state.
+
+### 10.5 Crystal geometry and comparison figures
+
+- Geometry annotations store display-image IDs, definitions and units. Least-squares plane comparisons report the angle, centroid separation, component normal to the first plane and in-plane offset. Degenerate plane or twist inputs are undefined.
+- Rigid fits use proper rotations. Correspondence, fit and evaluation subsets and weights, the transform, and both RMSDs are recorded together. The source structures retain their original coordinates.
+- A `.molevia-comparison` file embeds two to four crystal scenes and saves their order, cameras, common physical scale or independent fit, optional alignment, and caption edits. PNG export combines the saved panel views and shared legend. The accompanying comparison and caption describe the same output.
+- Component roles and occupancy are display rules. A `.molevia-recipe` records reusable presentation and export settings. Applying a recipe reports unresolved and ambiguous atom references. Batch export retains verified successful outputs on retry.
+
+### 10.6 External crystal fields and isosurfaces
+
+- Gaussian Cube grids and VTP polygonal surfaces are attached as crystal figure layers. Source and canonical units, quantity, source hash, target identity, provenance, source geometry, and the resolved Cartesian transform are persisted. Unknown coordinate registration leaves the layer inspectable and suppresses its surface.
+- The Cube grid uses the file's axis vectors and last-axis-fastest scalar order, including oblique bases. The surface is extracted in grid-index space and transformed to Cartesian Å. VTP surfaces preserve their supplied geometry and available point scalars.
+- Crystal scenes embed external field data and display settings. Loading checks source and target identity and reports unavailable or changed sources while recovering the saved layer. A comparison can store one scalar range and color map per shared quantity and unit.
+
+### 10.7 External Hirshfeld surfaces and fingerprints
+
+- A Hirshfeld layer requires an external triangle mesh declared as the 0.5 promolecule-to-procrystal ratio, with a matching CIF identity, cell, selected atom images, and calculation provenance. The declaration records the density model, source, software, version, resolution, and atom policies. Molevia analyzes the imported surface and preserves the embedded source geometry.
+- Surface vertices carry nearest inside and outside nucleus distances and a normalized distance derived from the radii of those same nuclei. Fingerprints use distances at triangle centroids weighted by triangle areas. Directed element-pair percentages use all triangle areas as their denominator. Missing normalized distances, unclassified area, and area outside the bin extent are recorded.
+- Saved scenes retain atom-image correspondence, calculation and display settings, fingerprint bins, area contributions, selection, and camera. Publication PNGs include the rendered surface and fingerprint. Matching normalized distance definitions and radii can share a comparison color scale.
+
+### 10.8 Crystal energy, periodic voids, and coordination
+
+- Energy JSON records identify the CIF and both molecular images. The importer records their constituent source sites, symmetry operations, integer shifts, and centroids. The signed display unit is kJ/mol. The cylinder radius uses the absolute signed energy and the selected scale. Duplicate and conflicting data, missing values, and hidden values have distinct inspection states.
+- Probe-center accessibility uses periodic Cartesian distances from source crystal atom images. Six-face connectivity classifies each free-voxel component by its independent winding directions. Volumes are voxel counts times the unit-cell voxel volume. Excluding source sites from analysis is an explicit condition.
+- Coordination uses selected source images, CIF-reported bonds, and enabled distance candidates. Faces, edge geometry, ligand evidence, quotient graph shifts, periodic direction basis, and bounded display expansion are persisted. Finite seam-crossing components and periodically connected networks are distinguished by cycle translations.
+- Analysis layers embed their data in the existing scene and comparison formats. Publication captions use the captured analysis, its display settings, and any shared energy scale.
+
 ## 11. Calculation setup and remote/job behavior
 
 Molevia contains input setup foundations for Gaussian, GRRM17, xTB, PSI4, and LAMMPS.

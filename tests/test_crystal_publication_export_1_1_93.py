@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from molecule_editor.core.models import Atom, Bond, Molecule
 from molecule_editor.crystal.models import CrystalSite, CrystalStructure, SymmetryOperation, UnitCell
 from molecule_editor.crystal.publication_export import (
@@ -129,3 +131,18 @@ def test_publication_export_settings_roundtrip_and_svg_preview(tmp_path: Path) -
     assert "Molevia" in svg
     assert "view axis: c" in svg
     assert "contact labels: distance" in svg
+
+
+def test_physical_dimensions_include_margins_and_persist_settings(tmp_path: Path) -> None:
+    settings = CrystalFigureExportSettings(width_mm=88, height_mm=66, dpi=600, margin_mm=3, font_size_pt=8)
+    assert settings.pixel_dimensions() == (2079, 1559)
+    plan = build_publication_crystal_figure_plan(_crystal_molecule(), tmp_path / "figure.png", settings)
+    assert (plan.width, plan.height, plan.dpi, plan.margin_mm) == (2079, 1559, 600, 3)
+    save_publication_export_settings(settings, tmp_path / "settings.json")
+    loaded = load_publication_export_settings(tmp_path / "settings.json")
+    assert loaded.pixel_dimensions() == settings.pixel_dimensions()
+    assert CrystalFigureExportSettings(width_mm=88).pixel_dimensions(aspect=2.0) == (2079, 1040)
+    with pytest.raises(ValueError, match="finite and positive"):
+        CrystalFigureExportSettings(width_mm=float("nan")).clipped()
+    with pytest.raises(ValueError, match="pixel dimensions"):
+        CrystalFigureExportSettings(width_mm=1000).pixel_dimensions()

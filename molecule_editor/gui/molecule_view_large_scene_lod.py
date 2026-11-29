@@ -53,6 +53,11 @@ class LargeSceneRenderLodMixin:
     def _build_bonds(self) -> None:
         if self.molecule is None:
             return
+        if getattr(self, "crystal_figure_presentation", None) is not None:
+            from molecule_editor.gui.molecule_view_figure import build_figure_bonds
+
+            build_figure_bonds(self)
+            return
         policy = getattr(self, "_large_scene_lod_policy", None)
         large_enabled = bool(policy is not None and policy.enabled)
         effective_bond_order_mode = (

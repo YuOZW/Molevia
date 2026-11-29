@@ -23,8 +23,9 @@ def _chem_metadata_snapshot(mol: Molecule) -> ChemMetadataSnapshot:
 def make_snapshot(mol: Molecule, *, include_annotations: bool = False) -> Snapshot:
     """Return an undo/redo snapshot for molecular edits.
 
-    By default this remains the historical geometry-only snapshot used by core
-    builder operations and tests.  GUI property editing can request
+    Structures without bond provenance retain the historical geometry-only
+    tuple. Known per-bond sources use the optional snapshot dictionary so
+    coordinate edits and Undo retain them. GUI property editing can request
     ``include_annotations=True`` so atom/bond metadata such as formal charge,
     isotope, radical count, aromatic, dative, weak, and frozen flags undo/redo
     together with atom identities and bonds.  The snapshot never stores view
@@ -33,8 +34,12 @@ def make_snapshot(mol: Molecule, *, include_annotations: bool = False) -> Snapsh
 
     atoms = [(str(a.symbol), float(a.x), float(a.y), float(a.z), float(a.charge)) for a in mol.atoms]
     bonds = [(int(b.i), int(b.j), int(b.order)) for b in mol.bonds]
-    if include_annotations:
-        return atoms, bonds, _chem_metadata_snapshot(mol)
+    extra = _chem_metadata_snapshot(mol) if include_annotations else {}
+    provenance = [bond.provenance for bond in mol.bonds]
+    if any(value is not None for value in provenance):
+        extra["_bond_provenance"] = provenance
+    if extra:
+        return atoms, bonds, extra
     return atoms, bonds
 
 
@@ -59,7 +64,10 @@ def current_matches_snapshot(mol: Molecule, snap: Snapshot) -> bool:
         if (int(bond.i), int(bond.j), int(bond.order)) != (int(i), int(j), int(order)):
             return False
     if len(snap) >= 3 and isinstance(snap[2], dict):
-        return snapshots_equal(make_snapshot(mol, include_annotations=True), snap)
+        if "_bond_provenance" in snap[2] and [bond.provenance for bond in mol.bonds] != snap[2]["_bond_provenance"]:
+            return False
+        current_metadata = _chem_metadata_snapshot(mol)
+        return all(current_metadata[key] == snap[2][key] for key in CHEM_METADATA_KEYS if key in snap[2])
     return True
 
 
@@ -79,11 +87,17 @@ def restore_snapshot_data(mol: Molecule, snap: Snapshot, *, mark_modified: bool 
         if not isinstance(mol.metadata, dict):
             mol.metadata = {}
         for key in CHEM_METADATA_KEYS:
+            if key not in snap[2]:
+                continue
             value = snap[2].get(key, None)
             if value is None:
                 mol.metadata.pop(key, None)
             else:
                 mol.metadata[key] = deepcopy(value)
+        provenance = snap[2].get("_bond_provenance")
+        if isinstance(provenance, (list, tuple)) and len(provenance) == len(mol.bonds):
+            for bond, source in zip(mol.bonds, provenance):
+                bond.provenance = source
     mol.modified = bool(mark_modified)
     from molecule_editor.core.geometry_stats import mark_molecule_geometry_changed
 

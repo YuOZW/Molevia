@@ -12,16 +12,17 @@ from molecule_editor.core.documents import (
     document_kind_for_molecule,
     is_crystal_document,
 )
-from molecule_editor.core.models import Bond, Molecule
+from molecule_editor.core.models import Molecule
 from molecule_editor.core.molecule_io import molecule_summary_text
 from molecule_editor.config.constants import CRYSTAL_VIEW_LABELS
 # Dialog mixin names kept here for refactor guard tests; they are imported lazily via
 # LazyCrystalDialogMixin: CrystalAnalysisDialogsMixin, CrystalDisorderDialogsMixin,
 # CrystalPackingDialogsMixin, CrystalMetadataDialogsMixin, CrystalDockActionsMixin.
 from molecule_editor.gui.crystal.lazy_dialog_mixins import LazyCrystalDialogMixin
+from molecule_editor.gui.crystal.figure_actions import CrystalFigureActionsMixin
 
 
-class CrystalActionsMixin(LazyCrystalDialogMixin):
+class CrystalActionsMixin(CrystalFigureActionsMixin, LazyCrystalDialogMixin):
     def _document_capabilities(self, mol: Optional[Molecule] = None) -> DocumentCapabilities:
             return capabilities_for_molecule(mol if mol is not None else self.view.molecule)
     def _document_kind(self, mol: Optional[Molecule] = None) -> Optional[DocumentKind]:
@@ -183,16 +184,21 @@ class CrystalActionsMixin(LazyCrystalDialogMixin):
             self._current_tree_summary = molecule_summary_text(mol)
             (getattr(self, "_request_tool_area_update", self._update_tool_area))()
             self._refresh_side_texts()
-    def _refresh_after_crystal_view_mutation(self, mol: Molecule, status: str = "", *, reset_camera: bool = False) -> None:
+    def _refresh_after_crystal_view_mutation(self, mol: Molecule, status: str = "", *, reset_camera: bool = False, camera_state=None) -> None:
             item = self._mol_tree_items.get(id(mol))
             if item is not None:
                 self._update_tree_for_molecule(mol)
                 self._set_tree_item_summary(item, molecule_summary_text(mol), "crystal")
-            self.view.set_molecule(mol, reset_camera=bool(reset_camera))
+            camera_options = {"camera_state": camera_state} if camera_state is not None else {}
+            self.view.set_molecule(mol, reset_camera=bool(reset_camera), **camera_options)
             self._current_tree_summary = molecule_summary_text(mol)
             (getattr(self, "_request_tool_area_update", self._update_tool_area))()
             self._refresh_side_texts()
             self._sync_crystal_actions(mol)
+            crystal = mol.metadata.get("crystal_structure")
+            warning = getattr(crystal, "metadata", {}).get("packing_completion_warning")
+            if warning and "packing" in str(mol.metadata.get("crystal_display_mode", "")):
+                status = f"{status} {warning}".strip()
             if status:
                 self.statusBar().showMessage(status, 4000)
     def show_selected_crystal_molecule_complete(self) -> None:
@@ -257,6 +263,9 @@ class CrystalActionsMixin(LazyCrystalDialogMixin):
                 indices = [i for i, cid in enumerate(comp_ids) if int(cid) in selected_components]
             else:
                 indices = selected
+            presentation = self.view.crystal_figure_presentation
+            if presentation is not None:
+                indices = [index for index in indices if index in presentation.visible]
             from molecule_editor.crystal import extract_atoms_as_molecule
             new_mol = extract_atoms_as_molecule(mol, indices, name="CIF選択分子抽出.xyz")
             self._add_molecule(new_mol, activate=True)
@@ -267,7 +276,9 @@ class CrystalActionsMixin(LazyCrystalDialogMixin):
                 return
             from molecule_editor.crystal import extract_atoms_as_molecule
 
-            new_mol = extract_atoms_as_molecule(mol, range(len(mol.atoms)), name="CIF表示抽出.xyz")
+            presentation = self.view.crystal_figure_presentation
+            indices = range(len(mol.atoms)) if presentation is None else sorted(presentation.visible)
+            new_mol = extract_atoms_as_molecule(mol, indices, name="CIF表示抽出.xyz")
             self._add_molecule(new_mol, activate=True)
             self.statusBar().showMessage(f"表示中の {len(new_mol.atoms)} 原子を通常分子として抽出しました", 5000)
 
@@ -510,22 +521,30 @@ class CrystalActionsMixin(LazyCrystalDialogMixin):
                 analysis_setter("analysis.interaction_grow_radius", float(radius_spin.value()))
                 analysis_setter("analysis.interaction_grow_generations", int(gen_spin.value()))
             try:
-                from molecule_editor.crystal import apply_interaction_grown_environment_to_molecule
-
-                apply_interaction_grown_environment_to_molecule(
-                    mol,
-                    selected,
-                    radius=float(radius_spin.value()),
-                    generations=int(gen_spin.value()),
-                    interaction_types=types,
-                )
+                self.grow_crystal_figure_contacts(float(radius_spin.value()), int(gen_spin.value()), types)
             except Exception as exc:
                 safe_warning(self, "接触に基づく展開エラー", str(exc))
-                return
-            self._refresh_after_crystal_view_mutation(
-                mol,
-                f"接触に基づく展開: {int(gen_spin.value())}世代 / {float(radius_spin.value()):.1f} Å を表示しました（{len(mol.atoms)} 原子）",
-            )
+
+    def grow_crystal_figure_contacts(self, radius: float, generations: int, types: set[str]) -> int:
+        from molecule_editor.gui.crystal_packing_jobs import start_crystal_environment_job
+
+        mol = self.view.molecule
+        selected = list(self.view.selected_atoms)
+        if mol is None or not selected or not self._is_crystal_molecule(mol):
+            raise ValueError("相互作用を表示する中心分子を選択してください。")
+        previous_layout = self._capture_crystal_figure_layout()
+
+        def use_new_contacts(_updated):
+            state = self._crystal_figure_state()
+            state.update(base_style="Ball-and-stick", styles={}, contact_types=sorted(types), contact_sources=None,
+                         hydrogen_mode="displayed_contact_participants", label_mode="none", show_crystal_axes=False)
+            for key in ("contact_ids", "isolated_instances"):
+                state.pop(key, None)
+            self.view.set_crystal_cell_visible(False)
+            self._commit_crystal_figure_state(state, "接触と参加する水素を表示しました", refresh=False, previous_layout=previous_layout)
+
+        return start_crystal_environment_job(self, mol, selected, radius=float(radius), generations=int(generations),
+                                             interaction_types=types, fit_camera=True, on_commit=use_new_contacts)
 
     def show_crystal_ellipsoid_settings_dialog(self) -> None:
             from molecule_editor.gui.crystal.adp_dialogs import show_ellipsoid_settings_dialog
@@ -536,34 +555,16 @@ class CrystalActionsMixin(LazyCrystalDialogMixin):
             mol = self.view.molecule
             if mol is None or not self._is_crystal_molecule(mol):
                 return
+            from molecule_editor.crystal.figure_state import display_instance_ids
+
+            ids = display_instance_ids(mol)
             keep = [int(i) for i in indices if 0 <= int(i) < len(mol.atoms)]
             if not keep:
                 safe_warning(self, "結晶表示", "フィルタ後に表示できる原子がありません。")
                 return
-            mapping = {old: new for new, old in enumerate(keep)}
-            mol.atoms = [mol.atoms[i] for i in keep]
-            mol.bonds = [Bond(mapping[b.i], mapping[b.j], b.order) for b in mol.bonds if b.i in mapping and b.j in mapping]
-            records = mol.metadata.get("crystal_instances") or []
-            if len(records) >= max(keep) + 1:
-                mol.metadata["crystal_instances"] = [records[i] for i in keep]
-            from molecule_editor.crystal.packing import connected_components
-
-            comps = connected_components(len(mol.atoms), mol.bonds)
-            mol.metadata["crystal_component_ids"] = comps
-            mol.metadata["crystal_component_count"] = (max(comps) + 1) if comps else 0
-            if mol.metadata.get("crystal_color_by_molecule", False):
-                from molecule_editor.crystal import component_colors
-
-                mol.metadata["atom_colors_u8"] = component_colors(comps)
-            else:
-                # Keep non-component custom colors only if they still match.
-                colors = mol.metadata.get("atom_colors_u8")
-                if isinstance(colors, (list, tuple)) and len(colors) >= max(keep) + 1:
-                    mol.metadata["atom_colors_u8"] = [colors[i] for i in keep]
-            mol.metadata["crystal_display_mode"] = "filtered"
-            mol.metadata["crystal_display_label"] = label
-            mol.comment = label
-            self._refresh_after_crystal_view_mutation(mol, f"{label}: {len(mol.atoms)} 原子を表示")
+            state = self._crystal_figure_state()
+            state["isolated_instances"] = [ids[index] for index in keep if ids[index] is not None]
+            self._commit_crystal_figure_state(state, f"{label}。{len(keep)} 原子を表示")
 
     def show_crystal_slice_dialog(self) -> None:
             mol = self.view.molecule

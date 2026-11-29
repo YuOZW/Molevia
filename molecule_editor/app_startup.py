@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Sequence
 
+from molecule_editor.config.constants import CRYSTAL_COMPARISON_SUFFIX
 from molecule_editor.io.reader_registry import supported_extensions
 
 
@@ -83,7 +84,7 @@ def collect_startup_open_request(
     args = list(argv or [])
     if args:
         args = args[1:]
-    exts = {str(ext).lower() for ext in (supported_suffixes or supported_extensions())}
+    exts = {str(ext).lower() for ext in (supported_suffixes or (*supported_extensions(), CRYSTAL_COMPARISON_SUFFIX))}
     paths: list[str] = []
     ignored: list[str] = []
     i = 0

@@ -9,6 +9,7 @@ from molecule_editor.core.documents import DocumentKind, annotate_document_kind
 from molecule_editor.core.models import Atom, Molecule
 from molecule_editor.crystal.display_cache import clone_cached_display_molecule, display_cache_dict, display_cache_key
 from molecule_editor.crystal.models import CrystalAtomInstance, CrystalStructure
+from molecule_editor.crystal.spacegroup_symmetry import display_symmetry_code_formatter
 from molecule_editor.crystal.display_connectivity import (
     _identity_symop_index,
     component_colors,
@@ -45,6 +46,7 @@ def _initial_asymmetric_instances(crystal: CrystalStructure) -> List[CrystalAtom
 
 def _instance_metadata_records(crystal: CrystalStructure, instances: Sequence[CrystalAtomInstance], components: Sequence[int]) -> List[Dict[str, Any]]:
     records: List[Dict[str, Any]] = []
+    format_symmetry_code = display_symmetry_code_formatter(crystal)
     for i, inst in enumerate(instances):
         sym_text = ""
         if 0 <= int(inst.symop_index) < len(crystal.symmetry_ops):
@@ -54,7 +56,7 @@ def _instance_metadata_records(crystal: CrystalStructure, instances: Sequence[Cr
                 "site_index": int(inst.site_index),
                 "symop_index": int(inst.symop_index),
                 "symop_text": sym_text,
-                "symmetry_code": f"{int(inst.symop_index) + 1}_{int(inst.cell_shift[0]) + 5}{int(inst.cell_shift[1]) + 5}{int(inst.cell_shift[2]) + 5}",
+                "symmetry_code": format_symmetry_code(inst.symop_index, inst.cell_shift),
                 "cell_shift": tuple(inst.cell_shift),
                 "display_cell_shift": tuple(inst.cell_shift),
                 "frac": [float(v) for v in np.asarray(inst.frac, dtype=np.float64)],
@@ -63,6 +65,7 @@ def _instance_metadata_records(crystal: CrystalStructure, instances: Sequence[Cr
                 "occupancy": float(inst.occupancy),
                 "disorder_assembly": inst.disorder_assembly,
                 "disorder_group": inst.disorder_group,
+                "disorder_assembly_shift": tuple(inst.cell_shift if inst.disorder_assembly_shift is None else inst.disorder_assembly_shift),
                 "uiso": None if inst.uiso is None else float(inst.uiso),
                 "uij": None if inst.uij is None else np.asarray(inst.uij, dtype=np.float64).tolist(),
                 "component_id": int(components[i]) if i < len(components) else -1,

@@ -143,7 +143,7 @@ def _read_dataset_ids_if_present(handle: TextIO, *, path: str) -> Tuple[int, ...
     return tuple(int(value) for value in ids)
 
 
-def parse_cube_header_stream(handle: TextIO, *, path: str = "") -> CubeHeader:
+def parse_cube_header_stream(handle: TextIO, *, path: str = "", allow_oblique: bool = False) -> CubeHeader:
     """Read a cube header, atom block, and optional multi-dataset ID record."""
     with perf_span("core.cube.parse_header_stream", path=str(path)):
         title = _read_required_line(handle, path=path, line_no=1)
@@ -183,7 +183,7 @@ def parse_cube_header_stream(handle: TextIO, *, path: str = "") -> CubeHeader:
             if nrm < 1e-12:
                 raise ValueError("Cube axis vector has zero length")
             unit = raw_axis_vec / nrm
-            if float(np.linalg.norm(np.cross(unit, canonical[axis_index]))) > 1e-5:
+            if not allow_oblique and float(np.linalg.norm(np.cross(unit, canonical[axis_index]))) > 1e-5:
                 raise ValueError("Only orthogonal axis-aligned cube grids are supported in this MVP")
             dims.append(dim)
             raw_axes.append(raw_axis)  # type: ignore[arg-type]
