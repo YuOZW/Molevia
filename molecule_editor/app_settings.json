@@ -13,5 +13,5 @@
   "crystal_default_packing_mode": "asu_symmetry",
   "high_quality_image_scale": 5,
   "view_camera_policy": "per_file",
-  "vtk_prewarm_policy": "idle"
+  "vtk_prewarm_policy": "startup-file-only"
 }

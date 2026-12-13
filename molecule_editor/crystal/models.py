@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-import numpy as np
+from molecule_editor.utils.lazy_numpy import np
 
 
 @dataclass

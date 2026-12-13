@@ -2,15 +2,20 @@ from __future__ import annotations
 
 """MainWindow controller for Cube/ESP/surface-map analysis."""
 
+from typing import TYPE_CHECKING
+
 from PySide6 import QtWidgets
 
-from molecule_editor.core.surface_manager import SurfaceDisplaySettings, SurfaceManager
-from molecule_editor.core.surface_map_workflow import EspGenerationRequest, MappedSurfaceDisplayRequest, SurfaceDisplayRequest, SurfaceMapWorkflow
-from molecule_editor.core.volume_cache import VolumeCacheEntry, molecule_volume_source_id
+if TYPE_CHECKING:
+    from molecule_editor.core.surface_manager import SurfaceManager
+    from molecule_editor.core.surface_map_workflow import EspGenerationRequest, MappedSurfaceDisplayRequest, SurfaceDisplayRequest
+    from molecule_editor.core.volume_cache import VolumeCacheEntry
 
 
 class MainWindowSurfaceMapMixin:
     def _surface_request_matches_current_document(self, entry: VolumeCacheEntry) -> bool:
+        from molecule_editor.core.volume_cache import molecule_volume_source_id
+
         mol = self.view.molecule
         if mol is None or str(entry.key.source_id) != molecule_volume_source_id(mol):
             self.statusBar().showMessage(
@@ -21,6 +26,8 @@ class MainWindowSurfaceMapMixin:
         return True
 
     def _get_surface_map_manager(self) -> SurfaceManager:
+        from molecule_editor.core.surface_manager import SurfaceManager
+
         manager = getattr(self, "_surface_map_manager", None)
         cache = self._get_volume_manager_model().cache
         if manager is None or manager.cache is not cache:
@@ -58,6 +65,7 @@ class MainWindowSurfaceMapMixin:
     def _display_surface_map_surface(self, request: SurfaceDisplayRequest) -> None:
         if not self._surface_request_matches_current_document(request.entry):
             return
+        from molecule_editor.core.surface_manager import SurfaceDisplaySettings
         from molecule_editor.gui.surface_map_view import display_surface_request
 
         display_surface_request(self.view.ensure_view(), request)
@@ -82,6 +90,7 @@ class MainWindowSurfaceMapMixin:
     def _display_surface_map_mapped(self, request: MappedSurfaceDisplayRequest) -> None:
         if not self._surface_request_matches_current_document(request.surface_entry):
             return
+        from molecule_editor.core.surface_manager import SurfaceDisplaySettings
         from molecule_editor.gui.surface_map_view import display_mapped_surface_request
 
         display_mapped_surface_request(self.view.ensure_view(), request)
@@ -121,6 +130,8 @@ class MainWindowSurfaceMapMixin:
 
         try:
             with busy_status(self, "ESPグリッドを生成中..."):
+                from molecule_editor.core.surface_map_workflow import SurfaceMapWorkflow
+
                 workflow = SurfaceMapWorkflow(self._get_volume_manager_model().cache)
                 prepared = workflow.prepare_esp_volume(mol, quality=request.quality, charge_source=request.charge_source)
                 entry = workflow.register_esp_volume(prepared)

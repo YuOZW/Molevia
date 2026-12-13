@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from PySide6 import QtWidgets
 
-from molecule_editor.config.constants import VTK_PREWARM_POLICIES, VTK_PREWARM_POLICY_LABELS
+from molecule_editor.config.constants import DEFAULT_VTK_PREWARM_POLICY, VTK_PREWARM_POLICIES, VTK_PREWARM_POLICY_LABELS
 from molecule_editor.gui.vtk_prewarm import normalize_vtk_prewarm_policy
 
 
@@ -15,7 +15,7 @@ def add_vtk_prewarm_preferences_row(
     combo = QtWidgets.QComboBox()
     for mode in VTK_PREWARM_POLICIES:
         combo.addItem(VTK_PREWARM_POLICY_LABELS[mode], mode)
-    current = normalize_vtk_prewarm_policy(getattr(app_settings, "vtk_prewarm_policy", "idle"))
+    current = normalize_vtk_prewarm_policy(getattr(app_settings, "vtk_prewarm_policy", DEFAULT_VTK_PREWARM_POLICY))
     index = combo.findData(current)
     if index >= 0:
         combo.setCurrentIndex(index)

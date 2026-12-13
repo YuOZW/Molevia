@@ -7,7 +7,6 @@ from typing import Dict, List, Optional, Tuple
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from molecule_editor.config.constants import ATOM_LABEL_MODE_LABELS, BOND_ORDER_DISPLAY_MODE_LABELS, BOND_ORDER_DISPLAY_MODES, CAMERA_PROJECTION_MODES, CRYSTAL_COMPARISON_SUFFIX, DEFAULT_CRYSTAL_CAMERA_PROJECTION, DEFAULT_MOLECULE_CAMERA_PROJECTION, COLOR_MODE_LABELS, COLOR_MODES, DISPLAY_MODE_LABELS, DISPLAY_MODES, EXPORT_IMAGE_SCALE_DEFAULT, EXPORT_IMAGE_SCALE_MAX, SAVE_STRUCTURE_FILTER, STYLE_MODE_LABELS, STYLE_MODES, SUPPORTED_STRUCTURE_FILTER
-from molecule_editor.core.bonds import infer_bonds
 from molecule_editor.core.documents import DocumentCapabilities, DocumentEditError, DocumentKind, annotate_document_kind, capabilities_for_molecule, document_kind_for_molecule, document_label, is_crystal_document, require_geometry_editable
 from molecule_editor.core.document_io import documents_to_molecules, read_structure_documents
 from molecule_editor.core.preferences import FileLoadingPreferences
@@ -22,7 +21,12 @@ from molecule_editor.gui.message_boxes import safe_warning
 from molecule_editor.gui.cif_lazy_selection import handle_lazy_cif_block_before_tree_display
 from molecule_editor.gui.camera_transition import CameraTransitionPlan, build_camera_transition_plan
 from molecule_editor.gui.main_window_constants import FREQUENCY_ROLE, GAUSSIAN_JOB_TYPE_LABELS, PERIODIC_TABLE_POSITIONS, SUMMARY_ROLE, TD_STATE_ROLE, TREE_KIND_ROLE, TREE_SUMMARY_LAZY_ROLE, TREE_TITLE_ROLE, Snapshot
-from molecule_editor.gui.file_loading_progress import begin_file_loading_progress, ensure_file_loading_cancel_button, hide_file_loading_cancel_button, hide_file_loading_progress, mark_file_loading_cancel_requested, show_file_open_loading_feedback, update_file_loading_progress, update_file_loading_phase
+from molecule_editor.gui.file_loading_progress import (
+    begin_file_loading_batch, can_start_file_loading,
+    hide_file_loading_cancel_button, hide_file_loading_progress,
+    mark_file_loading_cancel_requested, show_file_open_loading_feedback,
+    update_file_loading_progress, update_file_loading_phase,
+)
 from molecule_editor.gui.file_dialogs import get_open_file_names, get_save_file_name
 from molecule_editor.gui.view_center_index import build_view_center_key_index
 from molecule_editor.gui.main_window_file_tree import MainWindowFileTreeMixin
@@ -138,19 +142,16 @@ class MainWindowFileActionsMixin(MainWindowFileTreeMixin):
 
     def _open_paths_impl(self, paths: List[str], *, asynchronous: bool = True, source: str = "user") -> None:
         paths = [str(p) for p in paths if p]
-        if not paths:
-            ux_input_dropped(reason="no_file_paths", surface="file_open_load")
+        if not can_start_file_loading(self, len(paths)):
             return
         if any(Path(path).suffix.lower() == CRYSTAL_COMPARISON_SUFFIX for path in paths) and not (paths := self._open_crystal_comparison_paths(paths)):
             return
         if asynchronous and self._should_load_paths_async(paths, source=source):
-            if self._file_loader.is_running():
-                self.statusBar().showMessage("現在のファイル読み込みが完了してから再度実行してください。", 5000)
-                ux_input_first_feedback(surface="file_loader_busy_message", path_count=len(paths))
-                ux_input_dropped(reason="file_loader_busy", surface="file_open_load")
-                QtWidgets.QMessageBox.information(self, "読み込み中", "現在のファイル読み込みが完了してから再度実行してください。")
-                return
             self._show_file_open_loading_feedback(paths, asynchronous=True, source=source)
+            if source == "startup":
+                controller = getattr(self, "_vtk_prewarm_controller", None)
+                if controller is not None and hasattr(controller, "prepare_shared_imports"):
+                    controller.prepare_shared_imports(paths)
             ux_input_state_commit(surface="background_loader_start_requested", path_count=len(paths))
             with startup_span("file_open.async_loader_start", path_count=len(paths), source=source):
                 loader_started = self._file_loader.start(paths)
@@ -199,20 +200,7 @@ class MainWindowFileActionsMixin(MainWindowFileTreeMixin):
         show_file_open_loading_feedback(self, paths, asynchronous=asynchronous, source=source)
 
     def _on_file_loading_started(self, total: int = 0) -> None:
-        self._file_loading_active = True
-        self._file_loading_cancel_requested = False
-        self._file_loader_loaded_any = False
-        self._file_loading_total = max(0, int(total or 0))
-        self._file_loading_completed = 0
-        open_action = getattr(self, "open_action", None)
-        if open_action is not None:
-            open_action.setEnabled(False)
-        clear_action = getattr(self, "clear_open_files_action", None)
-        if clear_action is not None:
-            clear_action.setEnabled(False)
-        if isinstance(self, QtWidgets.QWidget):
-            begin_file_loading_progress(self, self._file_loading_total)
-            ensure_file_loading_cancel_button(self, self.cancel_file_loading)
+        begin_file_loading_batch(self, total)
 
     def _on_file_loading_progress(self, completed: int, total: int, path: str = "") -> None:
         completed = max(0, int(completed or 0))
@@ -227,6 +215,8 @@ class MainWindowFileActionsMixin(MainWindowFileTreeMixin):
             update_file_loading_phase(self, int(current or 0), int(total or 0), str(path or ""), str(phase or ""))
 
     def _on_file_loaded_async(self, result: object) -> None:
+        if getattr(self, "_close_after_file_load", False):
+            return
         path = str(getattr(result, "path", "") or "")
         with ux_input_transaction("file_open_async_result", input_name=Path(path).name or "async_result", path=path):
             ux_input_accepted(surface="loader_result_ready")
@@ -254,6 +244,10 @@ class MainWindowFileActionsMixin(MainWindowFileTreeMixin):
             self._file_loader_loaded_any = True
 
     def _on_file_loading_finished(self) -> None:
+        if getattr(self, "_close_after_file_load", False):
+            self._file_loading_active = False
+            self.close()
+            return
         with perf_span("gui.file_actions.on_file_loading_finished"):
             return self._on_file_loading_finished_impl()
 

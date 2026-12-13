@@ -17,6 +17,8 @@ from molecule_editor.config.constants import (
     ADP_STYLE_ALIASES,
     ADP_STYLES,
     CRYSTAL_PERSISTENT_PACKING_MODES,
+    DEFAULT_VTK_PREWARM_POLICY,
+    VTK_PREWARM_POLICIES,
 )
 
 PREFERENCES_SCHEMA_VERSION = 3
@@ -25,7 +27,7 @@ PREFERENCES_EXPORT_FORMAT = "molevia-preferences"
 
 @dataclass(frozen=True)
 class GeneralPreferences:
-    vtk_prewarm_policy: str = "idle"
+    vtk_prewarm_policy: str = DEFAULT_VTK_PREWARM_POLICY
     remember_workspace_mode: bool = True
     remember_window_layout: bool = True
 
@@ -180,8 +182,9 @@ class MoleviaPreferences:
     def normalized(self) -> "MoleviaPreferences":
         """Return values clamped to safe user-facing ranges."""
 
+        prewarm = str(self.general.vtk_prewarm_policy)
         general = GeneralPreferences(
-            vtk_prewarm_policy=str(self.general.vtk_prewarm_policy) if str(self.general.vtk_prewarm_policy) in {"never", "idle", "startup-file-only", "always-after-show"} else "idle",
+            vtk_prewarm_policy=prewarm if prewarm in VTK_PREWARM_POLICIES else DEFAULT_VTK_PREWARM_POLICY,
             remember_workspace_mode=bool(self.general.remember_workspace_mode),
             remember_window_layout=bool(self.general.remember_window_layout),
         )

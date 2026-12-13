@@ -73,6 +73,19 @@ def is_available() -> bool:
     return native_module() is not None
 
 
+def startup_status() -> NativeStatus | None:
+    """Keep the extension's NumPy initialization off the empty-window path.
+
+    An explicitly required backend must still fail fast. The normal status
+    probe runs when the viewport is created or diagnostics are requested.
+    """
+    if _env_flag(_REQUIRE_ENV) or _env_flag(_DISABLE_ENV):
+        return status(refresh=True)
+    if _load_native.cache_info().currsize:
+        return status()
+    return None
+
+
 def require_native() -> ModuleType:
     native, error = _load_native()
     if native is None:
@@ -262,5 +275,6 @@ __all__ = [
     "refresh_native_cache",
     "require_native",
     "reset_call_stats",
+    "startup_status",
     "status",
 ]

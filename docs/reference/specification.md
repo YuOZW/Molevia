@@ -39,7 +39,8 @@ Optional or heavy modules should be imported only when the corresponding feature
 
 | Module family | Expected import timing |
 |---|---|
-| PySide6 / minimal VTK view | Application startup when GUI is created. |
+| PySide6 | Application shell creation. |
+| NumPy / minimal VTK view | First operation requiring arrays or 3D rendering. With the default settings an empty window defers both. A startup file can initialize the viewport while the worker reads the structure. |
 | matplotlib | First plot/dialog that needs it. |
 | RDKit | Structure cleaning, SMARTS, rich MOL/SDF/PDB/MOL2 workflows. |
 | gemmi / spglib | CIF/mmCIF and crystallographic symmetry workflows. |

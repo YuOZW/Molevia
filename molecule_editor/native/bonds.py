@@ -2,9 +2,8 @@ from __future__ import annotations
 
 from typing import Any, Sequence
 
-import numpy as np
-
 from molecule_editor.native import native_module, record_native_call
+from molecule_editor.utils.lazy_numpy import np
 
 
 def infer_molecule_bonds_native(

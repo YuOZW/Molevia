@@ -14,7 +14,7 @@ sanitize_windows_platform_args(sys.argv)
 
 from PySide6 import QtCore, QtWidgets
 
-from molecule_editor.app_gui_startup import queue_startup_open_paths
+from molecule_editor.app_gui_startup import queue_startup_open_paths, select_initial_workspace_tab
 from molecule_editor.app_startup import collect_startup_open_request
 from molecule_editor.config.logging_config import configure_logging, get_logger
 from molecule_editor.gui.app_icon import apply_current_app_icon, configure_windows_app_id, install_app_icon_theme_sync
@@ -101,6 +101,8 @@ def main() -> int:
         main_window_class = _resolve_main_window_class()
         set_splash_message(splash, "ユーザーインターフェースを準備中...")
         win = main_window_class()
+        request = collect_startup_open_request(sys.argv)
+        select_initial_workspace_tab(win, request.paths)
         win_size = win.size() if hasattr(win, "size") else None
         if not bool(getattr(win, "_ui_state_geometry_restored", False)):
             move_to_default_main_window_start_position(win, main_window_size=win_size)
@@ -115,7 +117,7 @@ def main() -> int:
             sys.argv,
             splash,
             single_shot=QtCore.QTimer.singleShot,
-            collect_request=collect_startup_open_request,
+            collect_request=lambda _argv: request,
         )
         if splash is not None:
             splash.finish(win)

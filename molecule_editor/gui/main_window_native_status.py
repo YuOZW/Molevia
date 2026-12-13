@@ -7,14 +7,17 @@ from molecule_editor.gui.status_bar_utils import ensure_qstatus_bar
 
 class MainWindowNativeStatusMixin:
     def _install_native_status_widget(self) -> None:
-        from molecule_editor.native import backend_status_label, backend_status_tooltip, status
+        from molecule_editor.native import backend_status_label, backend_status_tooltip, startup_status
 
         status_bar = ensure_qstatus_bar(self)
         status_bar.setSizeGripEnabled(False)
-        st = status(refresh=True)
-        label = QtWidgets.QLabel(backend_status_label(st), status_bar)
+        st = startup_status()
+        label = QtWidgets.QLabel(backend_status_label(st) if st is not None else "C++: 未確認", status_bar)
         label.setObjectName("nativeBackendStatusLabel")
-        label.setToolTip(backend_status_tooltip(st))
+        label.setToolTip(
+            backend_status_tooltip(st) if st is not None
+            else "3D表示の開始時、またはヘルプの「診断情報」で確認します。"
+        )
         label.setTextInteractionFlags(QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
         label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         label.setMinimumWidth(104)

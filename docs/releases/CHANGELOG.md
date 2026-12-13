@@ -2,6 +2,10 @@
 
 This public changelog begins with beta 2.0.0.
 
+## beta 2.1.9 — 2026-12-13
+
+- Reduced Windows startup work for empty windows and direct file opens. Fixed file loading on the GUI thread and a race that reset the selected tab. See the [beta 2.1.9 release notes](2.1/2.1.9.md).
+
 ## beta 2.1.8 — 2026-12-13
 
 - Updated crystal ellipsoid rendering for VTK 9.7 and expanded local Gaussian regression coverage. See the [beta 2.1.8 release notes](2.1/2.1.8.md).

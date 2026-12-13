@@ -14,6 +14,7 @@ This matrix maps product areas to implementation modules, tests, fixtures, and m
 | Release tree | `python tools/build_release.py --check-only` | Yes |
 | GUI smoke | `python -m pytest tests/gui_smoke -q` | Included in the full suite. Native viewport tests require a display and VTK rendering. |
 | Startup boot profile | `QT_QPA_PLATFORM=offscreen python tools/profile_startup_boot.py` | Startup/import changes |
+| Windows startup and first rendered frame | `python tools/measure_launch.py --imports --json launch.json` | Run on a desktop using the file association's interpreter. See [startup measurements](performance/startup.md). |
 | Import profile | `python tools/profile_startup_imports.py --summary` | Startup/import changes |
 
 On a Windows desktop, set `$env:QT_QPA_PLATFORM = "windows"` before running the full suite or the GUI smoke directory. Some test helpers default to `offscreen` when this variable is unset. For a headless check, use `offscreen` with `tests/gui_smoke/test_main_window_gui_smoke.py` and report native rendering as unverified.
@@ -24,7 +25,7 @@ For full native coverage, [build the C++ extension](performance/native_accelerat
 
 | Feature area | Key modules | Primary tests | Fixtures / docs |
 |---|---|---|---|
-| App startup and command-line files | `main.py`, `molecule_editor/app_startup.py`, `gui/main_window.py` | `test_startup_file_args.py`, `test_lazy_startup_imports.py`, `tests/gui_smoke/test_main_window_gui_smoke.py` | `docs/developer/performance/startup.md` |
+| App startup and command-line files | `main.py`, `molecule_editor/app_startup.py`, `gui/main_window.py` | `test_startup_file_args.py`, `test_lazy_startup_imports.py`, `test_fast_startup.py`, `tests/gui_smoke/test_main_window_gui_smoke.py` | `docs/developer/performance/startup.md` |
 | File dispatcher and readers | `core/document_io.py`, `io/reader_registry.py`, `io/file_dispatcher.py`, `core/molecule_io.py` | `test_structure_io.py`, `test_document_load_options.py`, `test_program_file_filters.py` | `tests/fixtures/manifest.json`, `sample_project/manifest.json` |
 | Molecule model and annotations | `core/models.py`, `core/chem_annotations.py`, `core/document_capabilities.py` | `test_chem_annotations.py`, `test_document_capabilities.py` | `docs/reference/specification.md` |
 | Selection and editing | `core/selection_components.py`, `core/edit_history.py`, `gui/molecule_view.py` | `test_selection_components.py`, `test_edit_history.py`, `test_fragment_attach.py` | `docs/reference/specification.md#6-mouse-and-selection-behavior` |

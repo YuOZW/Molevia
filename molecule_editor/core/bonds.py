@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import numpy as np
-
 from molecule_editor.config import elements as element_config
 from molecule_editor.config.constants import MAX_ATOMS
 from molecule_editor.core.arrays import molecule_positions
@@ -9,6 +7,7 @@ from molecule_editor.core.models import Bond, Molecule
 from molecule_editor.native import record_native_call
 from molecule_editor.native.bonds import infer_molecule_bonds_native
 from molecule_editor.core.startup_trace import startup_span
+from molecule_editor.utils.lazy_numpy import np
 
 SMALL_MOLECULE_BOND_INFERENCE_ATOM_LIMIT = 256
 _BOND_DISTANCE_SCALE = 1.25

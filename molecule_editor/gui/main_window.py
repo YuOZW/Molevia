@@ -90,7 +90,6 @@ from molecule_editor.gui.icon_registry import (
 from molecule_editor.gui.numeric_controls import NumericSpinSlider, StableComboBox, disable_wheel
 from molecule_editor.gui.lazy_molecule_view import LazyMoleculeViewHost
 from molecule_editor.gui.vtk_prewarm import VtkPrewarmController
-from molecule_editor.gui.structure_edit_panel import StructureEditPanel
 from molecule_editor.gui.main_window_crystal_actions import CrystalActionsMixin
 from molecule_editor.gui.main_window_overlay_actions import OverlayActionsMixin
 from molecule_editor.gui.main_window_export_actions import ExportActionsMixin
@@ -327,10 +326,11 @@ class MainWindow(MainWindowWorkflowMixin, MainWindowInputEventsMixin, MainWindow
         self.coordinate_all_structures_check = None
         self.summary_text = None
         self.calculation_text = None
+        # Keep the file list on the UI font. The fixed-width font is needed
+        # only in the lazy coordinate, summary and calculation text widgets.
         self._side_text_font = QtGui.QFont("Cascadia Mono", 10)
         self._side_text_font.setStyleHint(QtGui.QFont.StyleHint.Monospace)
         self._side_text_font.setFixedPitch(True)
-        self.tree.setFont(self._side_text_font)
         for index, label in enumerate(("座標情報", "サマリ", "計算結果"), start=1):
             page = QtWidgets.QWidget()
             page.setObjectName(f"deferredSideTab_{index}")
@@ -512,6 +512,7 @@ class MainWindow(MainWindowWorkflowMixin, MainWindowInputEventsMixin, MainWindow
     def _on_lazy_molecule_view_initialized(self, concrete_view: object) -> None:
         """Attach late-created QVTK widgets to MainWindow input plumbing."""
 
+        self._refresh_native_status_widget()
         targets = {concrete_view, getattr(concrete_view, "vtk_widget", None)}
         for target in targets:
             if target is None:

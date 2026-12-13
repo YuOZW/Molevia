@@ -41,6 +41,7 @@ class MainWindowDiagnosticsMixin:
         from molecule_editor.settings.diagnostics import display_geometry_cache_diagnostics_text, settings_diagnostics_text
 
         system_text = self._safe_support_text(system_information_text, "System information")
+        self._refresh_native_status_widget()
         acceleration_text = self._safe_support_text(lambda: diagnostics_text(refresh=False), "Native acceleration")
         settings_text = self._safe_support_text(
             lambda: settings_diagnostics_text(

@@ -28,7 +28,6 @@ from molecule_editor.config.constants import (
     SUPPORTED_STRUCTURE_FILTER,
 )
 from molecule_editor.gui.file_dialogs import get_open_file_name
-from molecule_editor.core.bonds import infer_bonds
 from molecule_editor.core.documents import (
     DocumentCapabilities,
     DocumentEditError,
@@ -445,10 +444,7 @@ class MainWindowViewStateMixin(MainWindowSideTextMixin):
 
         shutdown_vtk_prewarm(self)
 
-        try:
-            self._file_loader.cancel()
-        except Exception:
-            pass
+        self._file_loader.shutdown()
 
         for timer_name in (
             "_coordinate_apply_timer",
@@ -502,6 +498,13 @@ class MainWindowViewStateMixin(MainWindowSideTextMixin):
             pass
 
     def closeEvent(self, event: QtGui.QCloseEvent) -> None:
+        if self._file_loading_active or self._file_loader.is_running():
+            # The synchronous path also processes close events between files.
+            # Finish the current batch before tearing down the viewport.
+            event.ignore()
+            self._close_after_file_load = True
+            self.cancel_file_loading()
+            return
         self._save_persistent_ui_state()
         comparison = getattr(self, "_crystal_comparison_window", None)
         if comparison is not None:

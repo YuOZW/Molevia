@@ -4,15 +4,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from PySide6 import QtCore, QtWidgets
 
 from molecule_editor.config.constants import MO_MODES
 from molecule_editor.core.models import CubeData, Molecule
-from molecule_editor.core.mo_grid_cache import mo_grid_options_from_draw_settings
 from molecule_editor.core.performance import perf_event, perf_span
-from molecule_editor.gui.mo_compute_worker import MoComputeController, MoComputeResult
+
+if TYPE_CHECKING:
+    from molecule_editor.gui.mo_compute_worker import MoComputeController
 
 
 @dataclass
@@ -30,6 +31,8 @@ class MainWindowMoAnalysisMixin:
         controller = getattr(self, "_mo_compute_controller", None)
         if controller is not None:
             return controller
+        from molecule_editor.gui.mo_compute_worker import MoComputeController
+
         controller = MoComputeController(self)
         controller.resultReady.connect(self._on_mo_compute_result)
         self._mo_compute_controller = controller
@@ -130,6 +133,8 @@ class MainWindowMoAnalysisMixin:
         QtWidgets.QMessageBox.critical(self, "分子軌道解析", f"未対応の表示データです: {kind}")
 
     def _request_molecular_orbital_draw(self, mol: Molecule, target: dict, settings: dict) -> None:
+        from molecule_editor.core.mo_grid_cache import mo_grid_options_from_draw_settings
+
         request_started = time.perf_counter()
         perf_event("mo.request", mo_index=target.get("index"), spin=target.get("spin") or target.get("spin_label"))
         if not target.get("is_placeholder_drawable", False):
@@ -169,6 +174,8 @@ class MainWindowMoAnalysisMixin:
 
     @QtCore.Slot(object)
     def _on_mo_compute_result(self, raw_result: object) -> None:
+        from molecule_editor.gui.mo_compute_worker import MoComputeResult
+
         if not isinstance(raw_result, MoComputeResult):
             return
         contexts = getattr(self, "_mo_display_contexts", {})
@@ -220,6 +227,8 @@ class MainWindowMoAnalysisMixin:
         self._commit_volume_cube(settings, cube, label)
         orbitals = self._orbitals_for_idle_precompute(mol)
         if orbitals:
+            from molecule_editor.core.mo_grid_cache import mo_grid_options_from_draw_settings
+
             self._ensure_mo_idle_precompute_scheduler().arm(
                 mol,
                 target,

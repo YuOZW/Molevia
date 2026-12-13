@@ -8,6 +8,8 @@ only the VTK classes/constants used by the application code while importing the
 rendering backends required for actor/mapper construction as side effects.
 """
 
+from importlib import import_module
+
 from vtkmodules.vtkCommonCore import VTK_UNSIGNED_CHAR, vtkDoubleArray, vtkFloatArray, vtkPoints
 from vtkmodules.vtkCommonDataModel import (
     vtkCellArray,
@@ -23,10 +25,8 @@ from vtkmodules.vtkCommonMath import vtkMatrix4x4
 from vtkmodules.vtkCommonTransforms import vtkTransform
 from vtkmodules.vtkFiltersCore import vtkAppendPolyData, vtkContourFilter, vtkFlyingEdges3D, vtkGlyph3D, vtkPolyDataNormals, vtkTubeFilter
 from vtkmodules.vtkFiltersGeneral import vtkTransformFilter, vtkVertexGlyphFilter
-from vtkmodules.vtkFiltersHybrid import vtkPolyDataSilhouette, vtkRenderLargeImage
 from vtkmodules.vtkFiltersSources import vtkArrowSource, vtkSphereSource
 from vtkmodules.vtkImagingCore import vtkImageResample
-from vtkmodules.vtkImagingGeneral import vtkImageGaussianSmooth
 from vtkmodules.vtkInteractionStyle import vtkInteractorStyleTrackballCamera
 from vtkmodules.vtkInteractionWidgets import vtkOrientationMarkerWidget
 from vtkmodules.vtkRenderingAnnotation import vtkAxesActor
@@ -50,3 +50,24 @@ from vtkmodules.vtkRenderingCore import (
 from molecule_editor.vtk_backend import ensure_vtk_rendering_backend_registered
 
 ensure_vtk_rendering_backend_registered()
+
+
+# These wrappers also load extra DLLs. None is needed for a plain molecule.
+_OPTIONAL_CLASSES = {
+    "vtkPolyDataSilhouette": "vtkmodules.vtkFiltersHybrid",
+    "vtkRenderLargeImage": "vtkmodules.vtkFiltersHybrid",
+    "vtkImageGaussianSmooth": "vtkmodules.vtkImagingGeneral",
+}
+
+
+def __getattr__(name: str):
+    module = _OPTIONAL_CLASSES.get(name)
+    if module is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    cls = getattr(import_module(module), name)
+    globals()[name] = cls
+    return cls
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | _OPTIONAL_CLASSES.keys())

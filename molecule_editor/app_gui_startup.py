@@ -5,8 +5,17 @@ from __future__ import annotations
 from PySide6 import QtCore
 
 from molecule_editor.app_startup import collect_startup_open_request
+from molecule_editor.config.constants import CRYSTAL_COMPARISON_SUFFIX
 from molecule_editor.gui.splash_screen import set_splash_message
 from molecule_editor.startup_loader import build_startup_file_open_plan, schedule_startup_file_open
+
+
+def select_initial_workspace_tab(win: object, paths: tuple[str, ...]) -> None:
+    """Avoid constructing a saved text tab that a file would replace on open."""
+    if getattr(win, "_pending_restored_tab_index", None) and any(
+        not path.lower().endswith(CRYSTAL_COMPARISON_SUFFIX) for path in paths
+    ):
+        win._pending_restored_tab_index = None
 
 
 def queue_startup_open_paths(

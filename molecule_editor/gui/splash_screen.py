@@ -30,7 +30,8 @@ def _env_flag_enabled(name: str) -> bool:
 def should_show_startup_splash(app: object | None = None) -> bool:
     """Return True when a real GUI splash should be shown.
 
-    The splash is skipped in offscreen/headless test runs by default.  It can be
+    Skip the synchronous QSplashScreen.show() wait on Windows. The splash
+    is also skipped in offscreen/headless test runs by default. It can be
     forced for diagnostics with ``MOLEVIA_FORCE_SPLASH=1`` or disabled explicitly
     with ``MOLEVIA_DISABLE_SPLASH=1``.
     """
@@ -43,9 +44,7 @@ def should_show_startup_splash(app: object | None = None) -> bool:
         return False
 
     platform = os.environ.get("QT_QPA_PLATFORM", "").strip().lower()
-    if platform.startswith("offscreen") and not _env_flag_enabled(_FORCE_SPLASH_ENV):
-        return False
-    return True
+    return _env_flag_enabled(_FORCE_SPLASH_ENV) or not platform.startswith(("offscreen", "windows"))
 
 
 

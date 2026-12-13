@@ -63,6 +63,7 @@ release = [
   "releases/2.1/2.1.6.md",
   "releases/2.1/2.1.7.md",
   "releases/2.1/2.1.8.md",
+  "releases/2.1/2.1.9.md",
 ]
 
 [packaging]
@@ -83,7 +84,7 @@ runtime_help = [
   "user/tutorials/lammps_workflow.md",
   "user/tutorials/crystal_contacts.md",
   "user/tutorials/cube_esp_surface.md",
-  "releases/2.1/2.1.8.md",
+  "releases/2.1/2.1.9.md",
 ]
 required_beta = [
   "user/quick_start.md",
@@ -131,6 +132,7 @@ required_release = [
   "releases/2.1/2.1.6.md",
   "releases/2.1/2.1.7.md",
   "releases/2.1/2.1.8.md",
+  "releases/2.1/2.1.9.md",
 ]
 
 [archive]

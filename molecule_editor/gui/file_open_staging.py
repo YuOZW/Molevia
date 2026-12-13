@@ -32,6 +32,11 @@ def _ensure_file_open_staging_state(window: Any) -> None:
         window._file_open_post_visible_stage_timer_pending = False
 
 
+def _active_tab(window: Any) -> int | None:
+    current = getattr(getattr(window, "tabs", None), "currentIndex", None)
+    return current() if callable(current) else None
+
+
 def schedule_file_open_post_first_visible_stage(
     window: Any,
     file_item: QtWidgets.QTreeWidgetItem,
@@ -73,6 +78,7 @@ def schedule_file_open_post_first_visible_stage(
     job = {
         "file_item": file_item,
         "file_path": str(file_path or ""),
+        "tab_at_activation": _active_tab(window),
         "update_coordinate": bool(update_coordinate),
         "ux_input_context": context,
         "coalesced_count": 1,
@@ -133,7 +139,9 @@ def run_pending_file_open_post_first_visible_stage(window: Any) -> None:
                 with perf_span("gui.file_actions.file_open_post_first_visible_ui.refresh_side_texts", path=file_path):
                     refresh_side_texts(update_coordinate=update_coordinate)
             tabs = getattr(window, "tabs", None)
-            if tabs is not None and hasattr(tabs, "setCurrentIndex"):
+            # A click after the first visible frame takes precedence over
+            # the deferred default tab selection for the newly opened file.
+            if tabs is not None and hasattr(tabs, "setCurrentIndex") and _active_tab(window) == job["tab_at_activation"]:
                 with perf_span("gui.file_actions.file_open_post_first_visible_ui.set_3d_tab", path=file_path):
                     tabs.setCurrentIndex(0)
         perf_event("gui.file_actions.file_open_post_first_visible_ui.complete", path=file_path)

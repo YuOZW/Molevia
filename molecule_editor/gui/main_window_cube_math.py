@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from PySide6 import QtWidgets
 
-from molecule_editor.core.cube_math_workflow import PreparedCubeMathResult, register_cube_math_result
 from molecule_editor.gui.file_dialogs import get_save_file_name
+
+if TYPE_CHECKING:
+    from molecule_editor.core.cube_math_workflow import PreparedCubeMathResult
 
 
 class MainWindowCubeMathMixin:
@@ -26,6 +29,8 @@ class MainWindowCubeMathMixin:
         dialog.exec()
 
     def _add_cube_math_result_to_volume_manager(self, prepared: PreparedCubeMathResult) -> None:
+        from molecule_editor.core.cube_math_workflow import register_cube_math_result
+
         model = self._get_volume_manager_model()
         entry = register_cube_math_result(model.cache, prepared)
         manager_dialog = getattr(self, "_volume_manager_dialog", None)

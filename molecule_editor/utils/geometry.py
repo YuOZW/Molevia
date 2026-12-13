@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Sequence, Tuple
 
-import numpy as np
+from molecule_editor.utils.lazy_numpy import np
 
 
 def clamp(x: float, lo: float, hi: float) -> float:

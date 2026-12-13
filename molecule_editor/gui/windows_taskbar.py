@@ -256,13 +256,22 @@ def configure_windows_taskbar_before_show(window: Any) -> int | None:
     if metadata is None:
         return hwnd
     _configure_property_store(hwnd, metadata)
-    ensure_windows_start_menu_shortcut()
+    # A source checkout launched via python[w] main.py can share an
+    # interpreter with an unrelated installed Molevia.exe. Keep its HWND
+    # metadata, but leave Start menu and file registration to the launcher
+    # that owns them. Starting PowerShell here also blocks first paint.
+    owner = os.environ.get(LAUNCHER_ENV_VAR, "").strip()
+    if not owner:
+        return hwnd
+    launcher = Path(owner).expanduser()
+    if not launcher.is_file():
+        return hwnd
+    launcher = launcher.resolve()
+    ensure_windows_start_menu_shortcut(launcher)
     try:
         from molecule_editor.gui.windows_file_association import register_windows_file_types
 
-        launcher = resolve_molevia_launcher_path()
-        if launcher is not None:
-            register_windows_file_types(launcher)
+        register_windows_file_types(launcher)
     except Exception:
         pass
     return hwnd

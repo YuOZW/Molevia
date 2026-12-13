@@ -44,7 +44,26 @@ Shared topology, lazy coordinate frames, preview LOD and deferred enrichment are
 
 ## QVTK prewarming
 
-Startup-file workflows may prewarm the QVTK viewport according to the startup policy while parsing is in progress. Empty startup remains lightweight and should not create QVTK/OpenGL resources solely for speculative prewarming.
+The default `startup-file-only` policy keeps NumPy, VTK and the optional native extension off the empty-window path. A previously saved `idle` or `always-after-show` setting still takes effect. An explicit native requirement, the diagnostics dialog or the first 3D view can also trigger a backend check.
+
+Windows shows the main window directly. `MOLEVIA_FORCE_SPLASH=1` enables the startup splash. The installed native launcher handles Start menu and file registration. The `main.py` path does not require either registration or a background process.
+
+For direct file opens, the main window appears before dispatch. A bound Qt slot reads files on the worker thread while the GUI thread constructs the real QVTK view. For a leading CIF file, both tasks need NumPy. Import it once before starting the two tasks to avoid contention. A modal error dialog must finish before the next file result or batch completion is delivered. Closing the window requests cancellation and waits for worker completion.
+
+## Measuring a Windows launch
+
+Use the same Python as the shortcut and run on a desktop. Start in the source directory. These commands use a new Python process for every window and close it automatically.
+
+```powershell
+python tools/measure_launch.py --file-first --repeat 6 --imports --json launch.json
+python tools/measure_launch.py --current-settings --repeat 6 --json saved.json sample_project/others/water.xyz sample_project/gaussian_gjf/water_remote.gjf sample_project/crystal/minimal.cif
+```
+
+Each run uses disposable settings. `--current-settings` copies saved preferences, legacy settings and window state first. The default measures an empty window followed by a small XYZ. `--file-first` reverses the order. All cases share the OS file cache. The first sample of each case is distinct from a cold boot. The median excludes that sample when at least two runs are available. The maximum and the count within one second include every sample.
+
+Times start just before spawning Python, excluding Explorer and shortcut processing. `shown_ms` is sampled after the initial show and event processing. For empty startup, `ready_ms` requires an exposed window and enabled Open action. The probe continues for at least 250 ms to catch a delayed idle freeze in `max_event_gap_ms`. For a file, `render_ms` observes a VTK render completion with visible molecular geometry. `ready_ms` additionally waits for the loader and deferred file UI updates to finish and the event loop to respond. Use a single visible structure for this probe. Optional background analyses can continue afterward.
+
+`--imports` times Qt, NumPy and the minimal VTK modules sequentially in a separate process after all GUI trials. These durations help localize library costs. They overlap work already included in the launch timings.
 
 ## Startup tracing
 

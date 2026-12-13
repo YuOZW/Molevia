@@ -85,7 +85,7 @@ VTK_PREWARM_POLICY_LABELS = {
     "startup-file-only": "起動時ファイルがある場合のみ準備",
     "always-after-show": "初回表示直後に必ず準備",
 }
-DEFAULT_VTK_PREWARM_POLICY = "idle"
+DEFAULT_VTK_PREWARM_POLICY = "startup-file-only"
 
 # Crystal view modes are intentionally kept in the lightweight config module
 # so GUI startup can populate menus without importing CIF/packing code.

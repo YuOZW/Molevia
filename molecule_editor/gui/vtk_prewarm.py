@@ -9,6 +9,7 @@ importing this module never imports ``vtkmodules``.
 """
 
 import os
+from pathlib import Path
 from typing import Callable
 
 from PySide6 import QtCore, QtWidgets
@@ -160,6 +161,23 @@ class VtkPrewarmController(QtCore.QObject):
 
         QtCore.QTimer.singleShot(0, invoke)
         return True
+
+    def prepare_shared_imports(self, paths: list[str]) -> None:
+        """Avoid racing the first NumPy import between CIF and the renderer.
+
+        The window is already visible. Start the parser before constructing
+        QVTK, as usual. Small XYZ and Gaussian inputs need no NumPy to parse.
+        """
+        if self._shutdown or self._policy == "never" or self._is_view_initialized():
+            return
+        if not paths or Path(paths[0]).suffix.lower() != ".cif":
+            return
+        with startup_span("file_open.shared_numpy_import"):
+            try:
+                import numpy  # noqa: F401
+            except (ImportError, OSError) as exc:
+                # Leave dependency errors to the normal file error path.
+                startup_mark("file_open.shared_import_failed", exception_type=type(exc).__name__)
 
     def prewarm_for_startup_file(self) -> bool:
         """Synchronously prewarm after the startup parser worker has started.

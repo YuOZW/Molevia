@@ -6,8 +6,42 @@ from pathlib import Path
 
 from PySide6 import QtWidgets
 
-from molecule_editor.core.ux_responsiveness import ux_input_first_feedback, ux_input_state_commit
+from molecule_editor.core.ux_responsiveness import ux_input_dropped, ux_input_first_feedback, ux_input_state_commit
 from molecule_editor.gui.status_bar_utils import ensure_qstatus_bar
+
+
+def can_start_file_loading(window, path_count: int) -> bool:
+    """Guard every entry point, including drops that bypass the Open action."""
+    if not path_count:
+        ux_input_dropped(reason="no_file_paths", surface="file_open_load")
+        return False
+    if getattr(window, "_is_closing", False) or getattr(window, "_close_after_file_load", False):
+        ux_input_dropped(reason="window_closing", surface="file_open_load")
+        return False
+    if getattr(window, "_file_loading_active", False) or window._file_loader.is_running():
+        message = "現在のファイル読み込みが完了してから再度実行してください。"
+        window.statusBar().showMessage(message, 5000)
+        ux_input_first_feedback(surface="file_loader_busy_message", path_count=path_count)
+        ux_input_dropped(reason="file_loader_busy", surface="file_open_load")
+        QtWidgets.QMessageBox.information(window, "読み込み中", message)
+        return False
+    return True
+
+
+def begin_file_loading_batch(window, total: int) -> None:
+    """Initialize shared progress and cancellation state for a new batch."""
+    window._file_loading_active = True
+    window._file_loading_cancel_requested = False
+    window._file_loader_loaded_any = False
+    window._file_loading_total = max(0, int(total or 0))
+    window._file_loading_completed = 0
+    for name in ("open_action", "clear_open_files_action"):
+        action = getattr(window, name, None)
+        if action is not None:
+            action.setEnabled(False)
+    if isinstance(window, QtWidgets.QWidget):
+        begin_file_loading_progress(window, window._file_loading_total)
+        ensure_file_loading_cancel_button(window, window.cancel_file_loading)
 
 
 def ensure_file_loading_progress_bar(window: QtWidgets.QWidget) -> QtWidgets.QProgressBar:
