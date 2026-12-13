@@ -44,8 +44,10 @@ def test_main_dispatches_startup_paths_with_startup_source(monkeypatch) -> None:
     monkeypatch.setattr(app_module, "apply_current_app_icon", lambda _app: None)
     monkeypatch.setattr(app_module, "install_app_icon_theme_sync", lambda _app: None)
     monkeypatch.setattr(app_module, "MainWindow", DummyWindow)
-    monkeypatch.setattr(app_module.QtWidgets, "QApplication", DummyApp)
-    monkeypatch.setattr(app_module.QtCore.QTimer, "singleShot", staticmethod(lambda _ms, fn: fn()))
+    # Keep the real Qt classes available to pytest-qt during event processing.
+    monkeypatch.setattr(app_module, "QtWidgets", SimpleNamespace(QApplication=DummyApp))
+    timer = SimpleNamespace(singleShot=lambda _ms, fn: fn())
+    monkeypatch.setattr(app_module, "QtCore", SimpleNamespace(QTimer=timer))
     monkeypatch.setattr(
         app_module,
         "collect_startup_open_request",

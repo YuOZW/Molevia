@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 
 from molecule_editor.crystal.models import CrystalSite, CrystalStructure, SymmetryOperation, UnitCell
@@ -30,13 +32,13 @@ def test_custom_packing_molecule_records_counts_and_ranges() -> None:
 
 def test_crystal_view_source_replaces_display_range_selector_with_packing_dialog() -> None:
     main = (
-        open("molecule_editor/gui/main_window.py", encoding="utf-8").read()
-        + open("molecule_editor/gui/main_window_actions.py", encoding="utf-8").read()
-        + open("molecule_editor/gui/main_window_menus.py", encoding="utf-8").read()
+        Path("molecule_editor/gui/main_window.py").read_text(encoding="utf-8")
+        + Path("molecule_editor/gui/main_window_actions.py").read_text(encoding="utf-8")
+        + Path("molecule_editor/gui/main_window_menus.py").read_text(encoding="utf-8")
     )
-    tools = open("molecule_editor/gui/calculation_browser/tool_area.py", encoding="utf-8").read()
-    actions = open("molecule_editor/gui/main_window_crystal_actions.py", encoding="utf-8").read()
-    prefs = open("molecule_editor/gui/main_window_view_state.py", encoding="utf-8").read()
+    tools = Path("molecule_editor/gui/calculation_browser/tool_area.py").read_text(encoding="utf-8")
+    actions = Path("molecule_editor/gui/main_window_crystal_actions.py").read_text(encoding="utf-8")
+    prefs = Path("molecule_editor/gui/main_window_view_state.py").read_text(encoding="utf-8")
 
     assert "crystal_packing_display_action" in main
     assert "パッキング表示 ON/OFF" in main
@@ -46,18 +48,39 @@ def test_crystal_view_source_replaces_display_range_selector_with_packing_dialog
     assert "結晶の既定表示範囲" not in prefs
 
 
-def test_adp_source_uses_opaque_atom_material_style() -> None:
-    builder = open("molecule_editor/rendering/crystal_overlay_actors.py", encoding="utf-8").read()
+def test_solid_adp_actor_uses_opaque_atom_material_and_point_normals() -> None:
+    from vtkmodules.vtkRenderingCore import vtkProperty
 
-    assert "apply_atom_material_style" in builder
-    assert "prop.SetOpacity(1.0)" in builder
-    assert "ForceOpaqueOn" in builder
-    assert "vtkPolyDataNormals" in builder
-    assert "prop.LightingOff()" not in builder[builder.index("def build_thermal_ellipsoid_actor"):builder.index("def build_miller_plane_actor")]
+    from molecule_editor.core.molecule_io import read_cif
+    from molecule_editor.rendering.crystal_overlay_actors import build_thermal_ellipsoid_actor
+    from molecule_editor.rendering.styles import apply_atom_material_style
+
+    molecule = read_cif(str(Path(__file__).parent / "fixtures" / "crystal" / "disorder_adp.cif"))
+    actor = build_thermal_ellipsoid_actor(molecule, color_mode="Default", style_mode="solid", probability=50)
+    material = actor.GetProperty()
+    default_material = vtkProperty()
+    apply_atom_material_style(default_material, None, "Default")
+
+    assert actor.GetForceOpaque()
+    assert material.GetOpacity() == 1.0
+    assert material.GetLighting()
+    assert material.GetInterpolation() == default_material.GetInterpolation()
+    assert material.GetAmbient() == default_material.GetAmbient()
+    assert material.GetDiffuse() == default_material.GetDiffuse()
+    assert material.GetSpecular() == default_material.GetSpecular()
+    assert material.GetSpecularPower() == default_material.GetSpecularPower()
+
+    mapper = actor.GetMapper()
+    mapper.Update()
+    geometry = mapper.GetInput()
+    assert geometry.GetNumberOfPolys() > 0
+    normals = geometry.GetPointData().GetNormals()
+    assert normals is not None
+    assert normals.GetNumberOfTuples() == geometry.GetNumberOfPoints()
 
 
 def test_disorder_dialog_source_supports_multi_group_and_multi_assembly_with_unset() -> None:
-    dialog = open("molecule_editor/gui/crystal/disorder_dialogs.py", encoding="utf-8").read()
+    dialog = Path("molecule_editor/gui/crystal/disorder_dialogs.py").read_text(encoding="utf-8")
 
     assert "disorder group" in dialog
     assert "disorder assembly" in dialog
@@ -114,13 +137,13 @@ def test_disorder_candidates_include_hidden_asymmetric_sites() -> None:
 
 def test_packing_display_source_is_checkable_on_off_action() -> None:
     main = (
-        open("molecule_editor/gui/main_window.py", encoding="utf-8").read()
-        + open("molecule_editor/gui/main_window_actions.py", encoding="utf-8").read()
-        + open("molecule_editor/gui/main_window_menus.py", encoding="utf-8").read()
+        Path("molecule_editor/gui/main_window.py").read_text(encoding="utf-8")
+        + Path("molecule_editor/gui/main_window_actions.py").read_text(encoding="utf-8")
+        + Path("molecule_editor/gui/main_window_menus.py").read_text(encoding="utf-8")
     )
-    actions = open("molecule_editor/gui/main_window_crystal_actions.py", encoding="utf-8").read()
-    dialog = open("molecule_editor/gui/crystal/packing_dialogs.py", encoding="utf-8").read()
-    tools = open("molecule_editor/gui/calculation_browser/tool_area.py", encoding="utf-8").read()
+    actions = Path("molecule_editor/gui/main_window_crystal_actions.py").read_text(encoding="utf-8")
+    dialog = Path("molecule_editor/gui/crystal/packing_dialogs.py").read_text(encoding="utf-8")
+    tools = Path("molecule_editor/gui/calculation_browser/tool_area.py").read_text(encoding="utf-8")
 
     assert "setCheckable(True)" in main
     assert "パッキング表示 ON/OFF" in main

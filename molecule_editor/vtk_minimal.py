@@ -22,7 +22,7 @@ from vtkmodules.vtkCommonDataModel import (
 from vtkmodules.vtkCommonMath import vtkMatrix4x4
 from vtkmodules.vtkCommonTransforms import vtkTransform
 from vtkmodules.vtkFiltersCore import vtkAppendPolyData, vtkContourFilter, vtkFlyingEdges3D, vtkGlyph3D, vtkPolyDataNormals, vtkTubeFilter
-from vtkmodules.vtkFiltersGeneral import vtkTransformPolyDataFilter, vtkVertexGlyphFilter
+from vtkmodules.vtkFiltersGeneral import vtkTransformFilter, vtkVertexGlyphFilter
 from vtkmodules.vtkFiltersHybrid import vtkPolyDataSilhouette, vtkRenderLargeImage
 from vtkmodules.vtkFiltersSources import vtkArrowSource, vtkSphereSource
 from vtkmodules.vtkImagingCore import vtkImageResample

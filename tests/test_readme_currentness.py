@@ -14,9 +14,10 @@ def test_readme_no_longer_describes_calculation_setup_as_dummy() -> None:
     for phrase in forbidden_phrases:
         assert phrase not in text
 
-    assert "Gaussian/xTBの入力生成" in text
-    assert "入力ファイル保存" in text
-    assert "ローカル実行" in text
+    workflows = text.split("## Main workflows", 1)[1].split("\n## ", 1)[0]
+    assert "Gaussian/xTB input generation" in workflows
+    assert "input-file saving" in workflows
+    assert "local execution" in workflows
 
 
 def test_calculation_setup_dialog_has_no_dummy_controls() -> None:

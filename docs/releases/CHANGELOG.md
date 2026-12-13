@@ -2,6 +2,18 @@
 
 This public changelog begins with beta 2.0.0.
 
+## beta 2.1.8 — 2026-12-13
+
+- Updated crystal ellipsoid rendering for VTK 9.7 and expanded local Gaussian regression coverage. See the [beta 2.1.8 release notes](2.1/2.1.8.md).
+
+## beta 2.1.7 — 2026-12-13
+
+- Reduced Windows handle use during file drop registration and corrected sample and ZIP packaging checks. See the [beta 2.1.7 release notes](2.1/2.1.7.md).
+
+## beta 2.1.6 — 2026-12-13
+
+- Added pytest-qt to the development dependencies for GUI tests. See the [beta 2.1.6 release notes](2.1/2.1.6.md).
+
 ## beta 2.1.5 — 2026-11-24
 
 - Imports external intermolecular energy data and draws signed, scaled cylinders between periodic molecular images.

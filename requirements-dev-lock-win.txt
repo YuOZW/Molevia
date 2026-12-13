@@ -1,3 +1,4 @@
 # Optional pinned development/test dependencies corresponding to
 # requirements-lock-win.txt.
 pytest==9.0.3
+pytest-qt==4.5.0

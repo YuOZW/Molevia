@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 
 from molecule_editor.crystal.models import CrystalSite, CrystalStructure, SymmetryOperation, UnitCell
@@ -43,9 +45,9 @@ def test_selected_environment_uses_direct_asu_images_without_search_atom_error()
 
 
 def test_crystal_action_source_contains_miller_toggle_and_disorder_candidates() -> None:
-    text = open("molecule_editor/gui/main_window_crystal_actions.py", encoding="utf-8").read()
-    disorder = open("molecule_editor/gui/crystal/disorder_dialogs.py", encoding="utf-8").read()
-    main = open("molecule_editor/gui/main_window.py", encoding="utf-8").read()
+    text = Path("molecule_editor/gui/main_window_crystal_actions.py").read_text(encoding="utf-8")
+    disorder = Path("molecule_editor/gui/crystal/disorder_dialogs.py").read_text(encoding="utf-8")
+    main = Path("molecule_editor/gui/main_window.py").read_text(encoding="utf-8")
 
     assert "_set_crystal_miller_plane_visible" in text
     assert "toggle_crystal_miller_plane_overlay" in text
@@ -55,7 +57,7 @@ def test_crystal_action_source_contains_miller_toggle_and_disorder_candidates() 
 
 
 def test_xrd_source_uses_plot_dialog_and_text_button() -> None:
-    text = open("molecule_editor/gui/crystal/analysis_dialogs.py", encoding="utf-8").read()
+    text = Path("molecule_editor/gui/crystal/analysis_dialogs.py").read_text(encoding="utf-8")
 
     assert "PlotDialog" in text
     assert "テキスト表示" in text
@@ -64,12 +66,33 @@ def test_xrd_source_uses_plot_dialog_and_text_button() -> None:
     assert "point_selection_enabled=False" in text
 
 
-def test_adp_source_replaces_spherical_atoms_with_ellipsoid_atoms() -> None:
-    view_text = open("molecule_editor/gui/molecule_view.py", encoding="utf-8").read()
-    builder_text = open("molecule_editor/rendering/crystal_overlay_actors.py", encoding="utf-8").read()
+def test_adp_overlay_replaces_and_restores_spherical_atoms(monkeypatch) -> None:
+    from molecule_editor.core.molecule_io import read_cif
+    from molecule_editor.gui.molecule_view import VTKMoleculeView
+    from tests.qt_test_utils import make_qt_app
 
-    assert "crystal_ellipsoid_visible" in view_text
-    assert "anisotropic ellipsoid atoms" in view_text
-    assert "SetOpacity(1.0)" in builder_text
-    assert "vtkAppendPolyData" in builder_text
-    assert "ForceOpaqueOn" in builder_text
+    monkeypatch.setenv("MOLEVIA_DISABLE_VTK_RENDER", "1")
+    app = make_qt_app(require_vtk=True)
+    molecule = read_cif(str(Path(__file__).parent / "fixtures" / "crystal" / "disorder_adp.cif"))
+    view = VTKMoleculeView()
+    try:
+        view.set_molecule(molecule)
+        assert view.atom_actor.GetVisibility()
+
+        view.set_crystal_ellipsoid_visible(True)
+        view.settle_crystal_figure_rendering()
+        assert not view.atom_actor.GetVisibility()
+        ellipsoid = next(
+            actor for actor in view._crystal_overlay_category_actors["ellipsoid"]
+            if "anisotropic" in getattr(actor, "adp_display_status", ())
+        )
+        assert view.renderer.HasViewProp(ellipsoid)
+        assert ellipsoid.GetVisibility()
+
+        view.set_crystal_ellipsoid_visible(False)
+        view.settle_crystal_figure_rendering()
+        assert view.atom_actor.GetVisibility()
+        assert not view.renderer.HasViewProp(ellipsoid)
+    finally:
+        view.close()
+        app.processEvents()

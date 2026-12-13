@@ -62,11 +62,15 @@ def test_github_upload_zip_can_include_test_calculation_logs_when_requested(tmp_
     root = tmp_path / "repo"
     _write(root / "main.py")
     _write(root / "test_calculation_logs" / "water.xyz")
+    _write(root / "test_calculation_logs" / "run" / "output.log")
+    _write(root / "test_calculation_logs" / ".env")
+    _write(root / "test_calculation_logs" / "__pycache__" / "data.pyc")
+    _write(root / "test_calculation_logs_private.md")
 
     out = tmp_path / "with_test_calculation_logs.zip"
     build_github_upload_zip(PackageOptions(root=root, output=out, include_test_calculation_logs=True))
 
-    assert "test_calculation_logs/water.xyz" in _names(out)
+    assert _names(out) == {"main.py", "test_calculation_logs/water.xyz", "test_calculation_logs/run/output.log"}
 
 
 def test_github_upload_zip_prefix_is_applied_safely(tmp_path: Path) -> None:

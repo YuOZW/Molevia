@@ -184,3 +184,43 @@ def test_file_drop_target_accepts_related_qwindow_after_show(qt_app) -> None:
     finally:
         harness.close()
         qt_app.processEvents()
+
+
+def test_install_drop_support_preserves_non_native_children(qt_app, monkeypatch, tmp_path) -> None:
+    from PySide6 import QtWidgets
+    from molecule_editor.gui import windows_file_drop
+    from molecule_editor.gui.main_window_input_events import MainWindowInputEventsMixin
+
+    class Harness(_DropHarnessMixin, MainWindowInputEventsMixin, QtWidgets.QWidget):
+        pass
+
+    harness = Harness()
+    child = QtWidgets.QLabel("Drop here", harness)
+    # Exercise Windows handle lookup even on headless runners.
+    monkeypatch.setattr(windows_file_drop, "is_windows_shell_drop_available", lambda: True)
+    try:
+        assert child.windowHandle() is None
+        harness._install_file_drop_support()
+        assert child.windowHandle() is None
+        assert harness.windowHandle() is None
+        harness.show()
+        qt_app.processEvents()
+        harness._install_file_drop_support()
+        assert windows_file_drop._hwnd_from_target(harness) == int(harness.winId()) != 0
+        assert windows_file_drop._hwnd_from_target(harness.windowHandle()) == int(harness.winId())
+        assert windows_file_drop._hwnd_from_target(child) is None
+        assert child.windowHandle() is None
+        assert child.acceptDrops()
+        sample = tmp_path / "water.xyz"
+        sample.write_text("1\nwater\nO 0 0 0\n", encoding="utf-8")
+        enter = _drag_enter_event(sample)
+        qt_app.sendEvent(child, enter)
+        assert enter.isAccepted()
+        event = _drop_event(sample)
+        qt_app.sendEvent(child, event)
+        assert event.isAccepted()
+        assert harness.opened_paths == [[os.path.normpath(str(sample))]]
+    finally:
+        qt_app.removeEventFilter(harness)
+        harness.close()
+        qt_app.processEvents()

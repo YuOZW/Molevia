@@ -2,6 +2,8 @@
 
 This document describes the **current** development conventions for Molevia. Release history is in `docs/releases/CHANGELOG.md`.
 
+Historical Stage/Priority implementation notes in `docs/archive/` record earlier decisions. Use the current [architecture guide](architecture.md) and [test matrix](testing.md) when changing code.
+
 ## Runtime and development dependencies
 
 - `requirements.txt` contains broad lower bounds for active development.

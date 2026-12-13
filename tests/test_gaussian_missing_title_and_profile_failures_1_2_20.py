@@ -76,9 +76,14 @@ def test_gaussian_reader_accepts_missing_title_from_header_index(
 
 @pytest.mark.parametrize("filename", ["major-cis_EQ.out", "QP_minor_TS_energy.out"])
 def test_reported_gaussian_files_load_when_available(filename: str) -> None:
-    path = Path("test_calculation_logs") / filename
-    if not path.is_file():
-        pytest.skip(f"Optional regression input is not available: {path}")
+    root = Path(__file__).resolve().parents[1]
+    candidates = (
+        root / "test_calculation_logs" / filename,
+        root / "sample_project" / "gaussian_output" / filename,
+    )
+    path = next((candidate for candidate in candidates if candidate.is_file()), None)
+    if path is None:
+        pytest.skip(f"Optional Gaussian output missing from both local data directories: {filename}")
 
     molecules = read_gaussian_log_all(str(path))
 

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 
 from molecule_editor.core.models import Molecule
@@ -87,7 +89,7 @@ def test_disorder_selection_metadata_survives_custom_packing_rebuild() -> None:
 
 
 def test_disorder_dialog_source_keeps_selected_values_even_if_not_in_candidates() -> None:
-    source = open("molecule_editor/gui/crystal/disorder_dialogs.py", encoding="utf-8").read()
+    source = Path("molecule_editor/gui/crystal/disorder_dialogs.py").read_text(encoding="utf-8")
 
     assert "_merge_disorder_candidates_with_selection" in source
     assert "list(candidates) + sorted" in source

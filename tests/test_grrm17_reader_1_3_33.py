@@ -4,6 +4,7 @@ import pytest
 
 from molecule_editor.core.molecule_io import read_gaussian_input, read_output_log_all
 from molecule_editor.core.program_registry import get_program, source_format_to_program_id
+from tests.fixtures.grrm.fixtures import write_min_log, write_repath_log
 
 
 def test_grrm17_input_is_detected_without_treating_it_as_gaussian(tmp_path: Path) -> None:
@@ -68,28 +69,33 @@ def test_grrm17_frames_with_different_element_order_always_keep_a_bond_list(tmp_
     assert all(isinstance(record.bonds, list) for record in records)
 
 
-def test_grrm17_approximate_geometry_closes_the_preceding_iteration() -> None:
-    records = read_output_log_all("test_calculation_logs/grrm/01_MIN/01_MIN_U.log")
+def test_grrm17_approximate_geometry_closes_the_preceding_iteration(tmp_path: Path) -> None:
+    records = read_output_log_all(str(write_min_log(tmp_path)))
     iteration_45 = next(record for record in records if record.metadata["grrm17"]["record_kind"] == "Iteration" and record.metadata["grrm17"]["record_index"] == 45)
 
     assert len(iteration_45.atoms) == 34
     assert iteration_45.metadata["bond_connectivity_inferred_per_structure"] is True
+    assert [record.metadata["grrm17"]["label"] for record in records] == ["Iteration 45", "EQ 0"]
+    assert len(records[-1].atoms) == 34
 
 
-def test_grrm17_repath_records_skip_expensive_order_inference() -> None:
-    records = read_output_log_all("test_calculation_logs/grrm/sc2_repath/RePATH_xTB2_P0.log")
+def test_grrm17_repath_records_skip_expensive_order_inference(tmp_path: Path) -> None:
+    records = read_output_log_all(str(write_repath_log(tmp_path)))
 
-    # 182 LUP nodes plus approximate EQ/TS geometries contained in this file.
-    assert len(records) >= 182
+    assert len(records) == 185
+    assert [record.metadata["grrm17"]["record_index"] for record in records
+            if record.metadata["grrm17"]["record_kind"] == "LUP node"] == list(range(182))
     assert all(isinstance(record.bonds, list) for record in records)
     assert all(record.metadata["skip_auto_bond_order_inference"] == "grrm17_per_structure_connectivity" for record in records)
 
 
-def test_grrm17_non_coordinate_line_ends_a_coordinate_block() -> None:
-    records = read_output_log_all("test_calculation_logs/grrm/sc2_repath/RePATH_xTB2_P0.log")
+def test_grrm17_non_coordinate_line_ends_a_coordinate_block(tmp_path: Path) -> None:
+    records = read_output_log_all(str(write_repath_log(tmp_path)))
     eq_11 = next(record for record in records if record.metadata["grrm17"]["label"] == "EQ 11")
     iteration_25 = next(record for record in records if record.metadata["grrm17"]["label"] == "Iteration 25")
 
     assert len(eq_11.atoms) == 24
     assert len(iteration_25.atoms) == 24
     assert len(records[-1].atoms) == 24
+    assert all(atom.z == 1.0 for atom in eq_11.atoms)
+    assert all(atom.z == 4.0 for atom in iteration_25.atoms)

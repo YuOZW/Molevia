@@ -136,9 +136,8 @@ class MainWindowInputEventsMixin:
         if not isinstance(window, QtGui.QWindow):
             return
         try:
-            window.setAcceptDrops(True)
+            # The owning QWidget handles acceptDrops and Shell registration.
             window.installEventFilter(self)
-            enable_windows_shell_file_drop(window)
         except (AttributeError, RuntimeError, TypeError):
             return
     def _enable_file_drop_on_widget(self, widget: object) -> None:

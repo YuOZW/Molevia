@@ -71,8 +71,8 @@ def validate_pypi_metadata(root: Path) -> None:
         raise SystemExit("Molevia PyPI build expects setuptools.build_meta")
     if project.get("name") != "molevia":
         raise SystemExit("[project].name must be 'molevia'")
-    if project.get("license") != {"file": "LICENSE"}:
-        raise SystemExit("[project].license must reference the repository MIT LICENSE file")
+    if project.get("license") != "MIT" or project.get("license-files") != ["LICENSE"]:
+        raise SystemExit("Molevia must declare MIT and include the repository LICENSE file")
     if "version" not in project.get("dynamic", []):
         raise SystemExit("[project].dynamic must include 'version'")
     if not re.fullmatch(r"\d+\.\d+\.\d+", PACKAGE_VERSION):

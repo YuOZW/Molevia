@@ -2,7 +2,7 @@
 
 **Molevia** is a PySide6 + VTK desktop workbench for molecular editing, quantum-chemistry result viewing, and molecular-crystal inspection.
 
-Current release: **Molevia beta 2.1.5**
+Current release: **Molevia beta 2.1.8**
 
 Molevia targets a GaussView-class molecular builder/input workflow, a Chemcraft-class calculation-result viewer, and a Mercury-class crystal-structure viewer while keeping optional native acceleration and Python fallbacks.
 
@@ -65,7 +65,9 @@ Start at [`docs/index.md`](docs/index.md). The documentation tree has one hand-e
 
 ## Development
 
-Validation routing and high-risk feature coverage are documented in [`docs/developer/testing.md`](docs/developer/testing.md). The standard commands remain:
+Before making changes, check the [product specification](docs/reference/specification.md) and [architecture guide](docs/developer/architecture.md). The [test matrix](docs/developer/testing.md) lists checks by feature.
+
+Install the development dependencies, including pytest-qt for GUI tests, with `python -m pip install -e ".[dev]"`. Run the following checks from the repository root.
 
 ```bash
 python -m compileall -q molecule_editor tests tools

@@ -78,7 +78,8 @@ def test_main_displays_startup_splash_when_enabled(monkeypatch) -> None:
     monkeypatch.setattr(app_module, "apply_current_app_icon", lambda _app: None)
     monkeypatch.setattr(app_module, "install_app_icon_theme_sync", lambda _app: None)
     monkeypatch.setattr(app_module, "MainWindow", DummyWindow)
-    monkeypatch.setattr(app_module.QtWidgets, "QApplication", DummyApp)
+    # Keep the real QApplication available to pytest-qt during event processing.
+    monkeypatch.setattr(app_module, "QtWidgets", SimpleNamespace(QApplication=DummyApp))
     monkeypatch.setattr(app_module, "should_show_startup_splash", lambda _app: True)
     monkeypatch.setattr(app_module, "create_startup_splash", DummySplash)
     monkeypatch.setattr(app_module, "set_splash_message", lambda splash, msg: splash.messages.append(msg))

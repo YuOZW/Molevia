@@ -23,6 +23,10 @@ from molecule_editor.core.models import Atom, Molecule
 from molecule_editor.core.grrm17_input_writer import grrm17_input_text
 from molecule_editor.core.grrm17_reader import read_grrm17_input
 from molecule_editor.io.file_dispatcher import read_molecules_for_path
+from tests.fixtures.grrm.fixtures import write_repath_log
+
+
+GRRM_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "grrm"
 
 
 @pytest.fixture(scope="module")
@@ -113,7 +117,7 @@ def test_gaussian_input_link1_stages_are_all_imported_and_regenerated(tmp_path: 
 
 
 def test_grrm_input_load_attaches_setup_settings() -> None:
-    molecule = read_molecules_for_path("test_calculation_logs/grrm/sc2_repath/RePATH_xTB2.com")[0]
+    molecule = read_molecules_for_path(GRRM_FIXTURES / "repath.com")[0]
     imported = calculation_input_import_from_molecule(molecule)
 
     assert imported is not None
@@ -123,8 +127,8 @@ def test_grrm_input_load_attaches_setup_settings() -> None:
     assert len(imported.calculation_input.coordinates) == len(molecule.atoms)
 
 
-def test_grrm_result_uses_selected_record_coordinates_for_partial_setup() -> None:
-    records = read_molecules_for_path("test_calculation_logs/grrm/sc2_repath/RePATH_xTB2_P0.log")
+def test_grrm_result_uses_selected_record_coordinates_for_partial_setup(tmp_path: Path) -> None:
+    records = read_molecules_for_path(write_repath_log(tmp_path))
     selected = next(record for record in records if record.metadata["grrm17"]["label"] == "EQ 11")
 
     imported = calculation_input_import_from_molecule(selected)
@@ -133,6 +137,7 @@ def test_grrm_result_uses_selected_record_coordinates_for_partial_setup() -> Non
     assert imported.source_kind == "result"
     assert imported.fidelity == "partial"
     assert len(imported.calculation_input.coordinates) == 24
+    assert all(coordinate.z == 1.0 for coordinate in imported.calculation_input.coordinates)
 
 
 def test_gaussian_log_metadata_recreates_partial_setup() -> None:
@@ -153,7 +158,7 @@ def test_gaussian_log_metadata_recreates_partial_setup() -> None:
 def test_setup_dialog_applies_imported_grrm_input(qt_app) -> None:  # noqa: ANN001
     from molecule_editor.gui.calculation_setup_dialog import CalculationSetupDialog
 
-    molecule = read_molecules_for_path("test_calculation_logs/grrm/sc2_repath/RePATH_xTB2.com")[0]
+    molecule = read_molecules_for_path(GRRM_FIXTURES / "repath.com")[0]
     imported = calculation_input_import_from_molecule(molecule)
     dialog = CalculationSetupDialog(molecule)
     dialog.apply_calculation_import(imported)
@@ -168,8 +173,7 @@ def test_setup_dialog_applies_imported_grrm_input(qt_app) -> None:  # noqa: ANN0
 def test_all_grrm_fixture_inputs_preserve_calculation_conditions(tmp_path: Path) -> None:
     """Every supplied GRRM input must survive setup import/export unchanged."""
 
-    root = Path("test_calculation_logs/grrm")
-    input_paths = sorted(root.rglob("*.com"))
+    input_paths = sorted(GRRM_FIXTURES.glob("*.com"))
     assert input_paths
     for source in input_paths:
         molecule = read_molecules_for_path(source)[0]
@@ -186,7 +190,7 @@ def test_all_grrm_fixture_inputs_preserve_calculation_conditions(tmp_path: Path)
 def test_lup_input_restores_lup_and_numeric_downdc(qt_app) -> None:  # noqa: ANN001
     from molecule_editor.gui.calculation_setup_dialog import CalculationSetupDialog
 
-    source = Path("test_calculation_logs/grrm/01_LUP_EQ2/01_LUP_EQ2.com")
+    source = GRRM_FIXTURES / "lup.com"
     molecule = read_molecules_for_path(source)[0]
     imported = calculation_input_import_from_molecule(molecule)
     assert imported is not None
@@ -208,7 +212,7 @@ def test_lup_input_restores_lup_and_numeric_downdc(qt_app) -> None:  # noqa: ANN
 def test_editing_loaded_grrm_option_refreshes_preview(qt_app) -> None:  # noqa: ANN001
     from molecule_editor.gui.calculation_setup_dialog import CalculationSetupDialog
 
-    source = Path("test_calculation_logs/grrm/01_LUP_EQ2/01_LUP_EQ2.com")
+    source = GRRM_FIXTURES / "lup.com"
     molecule = read_molecules_for_path(source)[0]
     imported = calculation_input_import_from_molecule(molecule)
     assert imported is not None
@@ -228,7 +232,9 @@ def test_setup_dialog_regenerates_every_grrm_fixture_input_condition(qt_app, tmp
     """The actual setup dialog must retain each supplied GRRM input condition."""
     from molecule_editor.gui.calculation_setup_dialog import CalculationSetupDialog
 
-    for source in sorted(Path("test_calculation_logs/grrm").rglob("*.com")):
+    input_paths = sorted(GRRM_FIXTURES.glob("*.com"))
+    assert input_paths
+    for source in input_paths:
         molecule = read_molecules_for_path(source)[0]
         imported = calculation_input_import_from_molecule(molecule)
         assert imported is not None

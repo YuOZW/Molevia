@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import sys
 import zipfile
 from dataclasses import dataclass
@@ -161,8 +162,11 @@ def should_exclude(relative: str, *, is_dir: bool, include_test_calculation_logs
             return normalized not in PUBLIC_SAMPLE_DIRS
         return normalized not in PUBLIC_SAMPLE_FILES
 
-    if not include_test_calculation_logs and rel.parts[0] in DEFAULT_EXCLUDED_TOP_LEVEL_DIRS:
-        return True
+    if rel.parts[0] in DEFAULT_EXCLUDED_TOP_LEVEL_DIRS:
+        if not include_test_calculation_logs:
+            return True
+        if is_dir and len(rel.parts) == 1:
+            return False  # Traverse this directory, still filter each descendant.
     if any(part in EXCLUDED_DIR_NAMES for part in rel.parts[:-1]) and not _is_icon_build_asset_path(rel):
         return True
     if is_dir and rel.name in EXCLUDED_DIR_NAMES and not _is_icon_build_asset_path(rel):
@@ -198,6 +202,9 @@ def iter_github_upload_files(root: Path, *, include_test_calculation_logs: bool 
         rel_current = "." if current_path == root else _relative_posix(current_path, root)
         kept_dirs = []
         for dirname in sorted(dirs):
+            directory = current_path / dirname
+            if directory.is_symlink() or getattr(directory, "is_junction", lambda: False)():
+                continue
             rel_dir = dirname if rel_current == "." else f"{rel_current}/{dirname}"
             if not should_exclude(rel_dir, is_dir=True, include_test_calculation_logs=include_test_calculation_logs):
                 kept_dirs.append(dirname)
@@ -205,6 +212,8 @@ def iter_github_upload_files(root: Path, *, include_test_calculation_logs: bool 
 
         for filename in sorted(files):
             path = current_path / filename
+            if path.is_symlink():
+                continue
             rel_file = _relative_posix(path, root)
             if should_exclude(rel_file, is_dir=False, include_test_calculation_logs=include_test_calculation_logs):
                 continue
@@ -225,7 +234,9 @@ def _write_file_to_zip(zf: zipfile.ZipFile, path: Path, arcname: str) -> None:
     info.compress_type = zipfile.ZIP_DEFLATED
     # Use a stable, ordinary file mode.  This avoids host-specific permission noise.
     info.external_attr = 0o644 << 16
-    zf.writestr(info, path.read_bytes())
+    info.file_size = path.stat().st_size
+    with path.open("rb") as source, zf.open(info, "w") as target:
+        shutil.copyfileobj(source, target)
 
 
 def build_github_upload_zip(options: PackageOptions) -> PackageResult:

@@ -5,6 +5,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_source_release_excludes_pytest_work_directory(tmp_path) -> None:
+    from tools.package_source import iter_files
+
+    scratch = tmp_path / ".tmp_pytest"
+    scratch.mkdir()
+    (scratch / "active.log").write_text("test output", encoding="utf-8")
+    source = tmp_path / "main.py"
+    source.touch()
+    assert list(iter_files(tmp_path)) == [source]
+
+
 def test_build_release_check_only_validates_tree() -> None:
     result = subprocess.run(
         [sys.executable, "tools/build_release.py", "--check-only"],

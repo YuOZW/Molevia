@@ -9,6 +9,34 @@
   },
   "existing_fixtures": [
     {
+      "id": "grrm17_lup_input",
+      "path": "tests/fixtures/grrm/lup.com",
+      "category": "calculation",
+      "format": "grrm17-input",
+      "status": "available",
+      "purpose": "Restore and edit the numeric DownDC option in a LUP input.",
+      "expected": {"atom_count": 2, "frame_count": 1},
+      "source": "synthetic",
+      "license": "Project generated",
+      "loadable": true,
+      "release_include": true,
+      "roadmap_class": "grrm17_input"
+    },
+    {
+      "id": "grrm17_repath_input",
+      "path": "tests/fixtures/grrm/repath.com",
+      "category": "calculation",
+      "format": "grrm17-input",
+      "status": "available",
+      "purpose": "Preserve RePATH input and external program settings through setup import and export.",
+      "expected": {"atom_count": 2, "frame_count": 1},
+      "source": "synthetic",
+      "license": "Project generated",
+      "loadable": true,
+      "release_include": true,
+      "roadmap_class": "grrm17_input"
+    },
+    {
       "id": "energy_occ_acetic_cif",
       "path": "tests/fixtures/crystal_r28/acetic_acid.cif",
       "category": "crystal",

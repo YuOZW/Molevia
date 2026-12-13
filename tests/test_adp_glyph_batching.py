@@ -67,9 +67,22 @@ def test_publication_freeze_deep_copies_quaternion_scale_and_source():
     assert frozen_mapper.GetSource(0) is not mapper.GetSource(0)
 
 
+@pytest.mark.filterwarnings("error::DeprecationWarning")
 def test_small_and_ortep_scenes_keep_polygonal_mapper():
-    molecule, _ = large_adp_molecule(2)
+    from vtkmodules.util.numpy_support import vtk_to_numpy
+
+    molecule, tensor = large_adp_molecule(2)
+    inverse = np.linalg.inv(tensor)
     for style in ("solid", "translucent", "ortep", "wireframe"):
         actor = build_thermal_ellipsoid_actor(molecule, color_mode="Default", style_mode=style, probability=43)
-        assert actor.GetMapper().IsA("vtkPolyDataMapper")
+        mapper = actor.GetMapper()
+        assert mapper.IsA("vtkPolyDataMapper")
         assert not actor.adp_glyph_batched
+        mapper.Update()
+        mesh = mapper.GetInput()
+        assert mesh.GetNumberOfPolys() > 0
+        points = vtk_to_numpy(mesh.GetPoints().GetData())
+        # Both atoms are centered at the origin. The sphere source stores
+        # single-precision vertices on the rotated probability ellipsoid.
+        radius_squared = np.einsum("ij,jk,ik->i", points, inverse, points)
+        np.testing.assert_allclose(radius_squared, probability_scale(0.43) ** 2, rtol=1e-6)

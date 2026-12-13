@@ -18,14 +18,17 @@ def is_windows_shell_drop_available() -> bool:
 
 def _hwnd_from_target(target: Any) -> int | None:
     try:
-        hwnd = int(target.winId())
+        # QWidget.winId() would give every child a native window. The show
+        # handler repeats registration once Qt has created the real handles.
+        existing_id = getattr(target, "internalWinId", None)
+        hwnd = int(existing_id() if existing_id is not None else target.winId())
     except (AttributeError, RuntimeError, TypeError, ValueError):
         return None
     return hwnd or None
 
 
 def enable_windows_shell_file_drop(target: Any) -> None:
-    """Allow Explorer-style file drops on a QWidget/QWindow native handle."""
+    """Accept Explorer drops on an existing native QWidget or an explicit QWindow."""
 
     if not is_windows_shell_drop_available():
         return

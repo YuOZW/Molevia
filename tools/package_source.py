@@ -9,6 +9,7 @@ ALWAYS_EXCLUDED_DIRS = {
     "__pycache__",
     ".git",
     ".pytest_cache",
+    ".tmp_pytest",
     ".mypy_cache",
     ".ruff_cache",
     "test_calculation_logs",

@@ -7,13 +7,13 @@ This document summarizes local distribution workflows for Molevia beta.
 The application displays:
 
 ```text
-Molevia beta 2.1.5
+Molevia beta 2.1.8
 ```
 
 The Python package version is PEP 440 compliant:
 
 ```text
-2.1.5
+2.1.8
 ```
 
 ## Source install

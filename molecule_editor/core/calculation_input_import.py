@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
 from enum import Enum
+from pathlib import Path
 import re
 from typing import Any
 
@@ -370,7 +371,8 @@ def calculation_input_import_from_molecule(molecule: Molecule | None) -> Calcula
         return _gaussian_log_result(molecule)
     if source == "gaussian_input" and molecule.path:
         try:
-            return _parse_gaussian_input_text(open(molecule.path, encoding="utf-8", errors="replace").read(), molecule)
+            text = Path(molecule.path).read_text(encoding="utf-8", errors="replace")
+            return _parse_gaussian_input_text(text, molecule)
         except OSError:
             return None
     return None

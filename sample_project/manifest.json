@@ -27,6 +27,11 @@
     "xtb_input_and_results",
     "psi4_input",
     "lammps_file_viewing",
-    "crystal_structure_viewing"
+    "crystal_structure_viewing",
+    "remote_gaussian",
+    "xtb",
+    "psi4",
+    "lammps",
+    "crystal"
   ]
 }

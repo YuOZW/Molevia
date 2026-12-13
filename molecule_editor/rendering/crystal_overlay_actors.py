@@ -314,7 +314,7 @@ def build_thermal_ellipsoid_actor(
                 mat.SetElement(r, c, float(transform_matrix[r, c]))
             mat.SetElement(r, 3, float(atom_pos[r]))
         transform.SetMatrix(mat)
-        filt = vtk.vtkTransformPolyDataFilter()
+        filt = vtk.vtkTransformFilter()
         filt.SetInputConnection(sphere.GetOutputPort())
         filt.SetTransform(transform)
         filt.Update()

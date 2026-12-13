@@ -14,6 +14,14 @@ def test_sample_project_manifest_lists_existing_files() -> None:
 
 
 def test_sample_project_keeps_examples_tiny() -> None:
-    for path in (ROOT / "sample_project").rglob("*"):
-        if path.is_file():
-            assert path.stat().st_size < 100_000, f"sample fixture is too large for source release: {path}"
+    from tools.make_github_upload_zip import PUBLIC_SAMPLE_FILES as github_samples
+    from tools.package_source import PUBLIC_SAMPLE_FILES as release_samples
+
+    # The local directory can also hold private evaluation datasets.
+    manifest = ROOT / "sample_project" / "manifest.json"
+    files = json.loads(manifest.read_text(encoding="utf-8"))["files"]
+    public = {"sample_project/manifest.json", *(f"sample_project/{name}" for name in files)}
+    assert public == release_samples == github_samples
+    for name in public:
+        path = ROOT / name
+        assert path.stat().st_size < 100_000, f"sample fixture is too large for source release: {path}"

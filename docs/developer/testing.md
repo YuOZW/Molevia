@@ -12,9 +12,13 @@ This matrix maps product areas to implementation modules, tests, fixtures, and m
 | GUI refactor/static Qt | `python tools/gui_refactor_check.py molecule_editor` | Yes |
 | Full tests | `python -m pytest -q` | Yes |
 | Release tree | `python tools/build_release.py --check-only` | Yes |
-| GUI smoke | `QT_QPA_PLATFORM=offscreen python -m pytest tests/gui_smoke -q` | When PySide6/VTK available |
+| GUI smoke | `python -m pytest tests/gui_smoke -q` | Included in the full suite. Native viewport tests require a display and VTK rendering. |
 | Startup boot profile | `QT_QPA_PLATFORM=offscreen python tools/profile_startup_boot.py` | Startup/import changes |
 | Import profile | `python tools/profile_startup_imports.py --summary` | Startup/import changes |
+
+On a Windows desktop, set `$env:QT_QPA_PLATFORM = "windows"` before running the full suite or the GUI smoke directory. Some test helpers default to `offscreen` when this variable is unset. For a headless check, use `offscreen` with `tests/gui_smoke/test_main_window_gui_smoke.py` and report native rendering as unverified.
+
+For full native coverage, [build the C++ extension](performance/native_acceleration.md) and verify it with `python tools/check_native_acceleration.py --require`. The Gaussian title regression tests look for `major-cis_EQ.out` and `QP_minor_TS_energy.out` in `test_calculation_logs/` first, then in `sample_project/gaussian_output/`. Both locations are local and excluded from public packages.
 
 ## 2. Feature-to-test mapping
 
