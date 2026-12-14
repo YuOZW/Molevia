@@ -4,8 +4,8 @@ This document defines the current versioning rules. Public version history start
 
 ## Current release
 
-- The application displays **beta 2.1.9**.
-- The package version is **2.1.9**.
+- The application displays **beta 2.1.10**.
+- The package version is **2.1.10**.
 - Canonical values: `molecule_editor/version.py`
 
 Molevia keeps a user-facing release channel (`alpha`, `beta`, later stable) separate from the numeric package version.
@@ -14,10 +14,10 @@ Molevia keeps a user-facing release channel (`alpha`, `beta`, later stable) sepa
 
 `molecule_editor/version.py` defines:
 
-- `APP_VERSION` holds the numeric application and package version, currently `2.1.9`.
+- `APP_VERSION` holds the numeric application and package version, currently `2.1.10`.
 - `APP_RELEASE_CHANNEL`: current release channel, currently `beta`.
 - `PACKAGE_VERSION`: numeric version used by distributions.
-- `APP_VERSION_LABEL` holds the display form, currently `beta 2.1.9`.
+- `APP_VERSION_LABEL` holds the display form, currently `beta 2.1.10`.
 - `VERSION_SLUG`: filename-safe release identifier.
 
 Do not duplicate an independently maintained version constant in another module.

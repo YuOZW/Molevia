@@ -152,6 +152,7 @@ def _apply_opacity(actor, opacity) -> None:
 
 def build_figure_atoms(view) -> None:
     from molecule_editor.rendering.atoms import make_atom_glyph_actor, make_atom_polydata_silhouette_actor
+    from molecule_editor.rendering.outlines import sync_outline_material
     from molecule_editor.rendering.crystal_overlay_actors import (
         build_thermal_ellipsoid_actor,
         build_thermal_ellipsoid_cross_lines_actor,
@@ -180,6 +181,7 @@ def build_figure_atoms(view) -> None:
         else:
             actor, poly, source = make_atom_glyph_actor(
                 molecule, mode, view.color_mode, view.style_mode, view._atom_glyph_high_quality,
+                outline=view.outline_emphasis_enabled,
             )
             source_ids = numpy_to_vtkIdTypeArray(np.asarray(indices, dtype=np.int64), deep=True)
             source_ids.SetName("source_atom_index")
@@ -189,6 +191,7 @@ def build_figure_atoms(view) -> None:
         if mode == "Line":
             actor.GetProperty().SetPointSize(actor.GetProperty().GetPointSize() * point_scale)
         _apply_opacity(actor, opacity)
+        sync_outline_material(actor)
         actor.figure_source_indices = tuple(indices)
         actor.figure_representation = mode
         view._figure_atom_actors.append(actor)
@@ -203,7 +206,7 @@ def build_figure_atoms(view) -> None:
                 _apply_opacity(cross, opacity)
                 view._figure_atom_actors.append(cross)
                 view._add_actor(cross, SceneLayer.MOLECULE)
-        if view.outline_emphasis_enabled:
+        if view.outline_emphasis_enabled and (mode == "Ellipsoid" or source is not None):
             if mode == "Ellipsoid":
                 outline = build_thermal_ellipsoid_outline_actor(actor, view.renderer.GetActiveCamera())
                 if outline is None and getattr(actor, "adp_outline_status", None):
@@ -219,6 +222,7 @@ def build_figure_atoms(view) -> None:
 
 def build_figure_bonds(view) -> None:
     from molecule_editor.rendering.bonds import make_batched_bond_actor_result
+    from molecule_editor.rendering.outlines import apply_tube_outline
 
     presentation = view.crystal_figure_presentation
     opacities = getattr(presentation, "opacities", {})
@@ -243,6 +247,8 @@ def build_figure_bonds(view) -> None:
             if result.use_tubes:
                 tube = result.actor.GetMapper().GetInputAlgorithm()
                 tube.SetRadius(tube.GetRadius() * width)
+                if view.outline_emphasis_enabled:
+                    apply_tube_outline(result.actor)
             else:
                 result.actor.GetProperty().SetLineWidth(result.actor.GetProperty().GetLineWidth() * width)
             result.actor.figure_source_bonds = tuple((bond.i, bond.j) for bond in bonds)

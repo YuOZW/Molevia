@@ -53,6 +53,10 @@ class GeometryOnlyRefreshMixin:
             bond_order_display_mode=getattr(self, "bond_order_display_mode", ""),
             atom_label_mode=getattr(self, "atom_label_mode", ""),
             outline_emphasis_enabled=getattr(self, "outline_emphasis_enabled", False),
+            surface_outlines=bool(
+                getattr(getattr(self, "atom_actor", None), "molevia_gpu_outline", None)
+                and not getattr(self, "bond_outline_actors", None)
+            ),
             crystal_ellipsoid_visible=getattr(self, "crystal_ellipsoid_visible", False),
             force_arrows_visible=bool(getattr(self, "force_arrows_visible", False) and getattr(self, "force_vectors", None) is not None),
             dipole_arrow_visible=bool(getattr(self, "dipole_arrow_visible", False) and getattr(self, "dipole_vector", None) is not None),

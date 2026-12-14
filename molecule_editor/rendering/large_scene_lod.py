@@ -119,6 +119,7 @@ def large_scene_lod_policy_for_counts(
     display_mode: str,
     bond_order_display_mode: str,
     outline_emphasis_enabled: bool,
+    gpu_outlines_available: bool = False,
 ) -> LargeSceneLodPolicy:
     atoms = max(0, int(atom_count))
     bonds = max(0, int(bond_count))
@@ -158,7 +159,7 @@ def large_scene_lod_policy_for_counts(
         phi_resolution=phi,
         bond_order_display_mode=effective_bond_order,
         bond_tube_sides_override=_tube_sides_for_level(level) if is_packing and display_mode == "Ball-and-stick" else None,
-        outline_emphasis_enabled=False,
+        outline_emphasis_enabled=bool(outline_emphasis_enabled and gpu_outlines_available and display_mode != "Line"),
         build_interactive_bond_actor=False,
         build_labels=False,
         display_mode_override=None if is_packing else "Line",
@@ -171,6 +172,7 @@ def large_scene_lod_policy(
     display_mode: str,
     bond_order_display_mode: str,
     outline_emphasis_enabled: bool,
+    gpu_outlines_available: bool = False,
 ) -> LargeSceneLodPolicy:
     metadata = getattr(molecule, "metadata", {}) or {}
     mode = str(metadata.get("crystal_display_mode") or "")
@@ -198,6 +200,7 @@ def large_scene_lod_policy(
         display_mode=display_mode,
         bond_order_display_mode=bond_order_display_mode,
         outline_emphasis_enabled=outline_emphasis_enabled,
+        gpu_outlines_available=gpu_outlines_available,
     )
 
 

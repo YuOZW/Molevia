@@ -137,20 +137,26 @@ class DirtyRefreshMixin:
         return True
 
     def _apply_actor_materials_for_dirty_refresh(self) -> None:
+        from molecule_editor.rendering.outlines import sync_outline_material
+
         atom_actor = getattr(self, "atom_actor", None)
         if atom_actor is not None:
             prop = atom_actor.GetProperty()
             _apply_atom_material_style(prop, atom_actor, self.style_mode)
+            sync_outline_material(atom_actor)
             mapper = atom_actor.GetMapper() if hasattr(atom_actor, "GetMapper") else None
             if mapper is not None and hasattr(mapper, "Modified"):
                 mapper.Modified()
         use_tubes = bool(getattr(self, "bond_geometry_use_tubes", getattr(self, "_bond_geometry_use_tubes", True)))
         outline_actor_ids = {id(actor) for actor in (getattr(self, "bond_outline_actors", []) or [])}
-        for actor in list(getattr(self, "bond_actors", []) or []):
+        bonds = list(getattr(self, "bond_actors", []) or [])
+        bonds.extend(getattr(self, "interactive_bond_actors", []) or [])
+        for actor in bonds:
             if actor is None or id(actor) in outline_actor_ids:
                 continue
             prop = actor.GetProperty()
             _apply_bond_actor_style(actor, prop, self.display_mode, self.color_mode, self.style_mode, use_tubes)
+            sync_outline_material(actor)
 
     def refresh_colors(self, *, render: bool = True, source: str = "color_change") -> bool:
         mol = getattr(self, "molecule", None)

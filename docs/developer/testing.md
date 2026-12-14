@@ -16,10 +16,19 @@ This matrix maps product areas to implementation modules, tests, fixtures, and m
 | Startup boot profile | `QT_QPA_PLATFORM=offscreen python tools/profile_startup_boot.py` | Startup/import changes |
 | Windows startup and first rendered frame | `python tools/measure_launch.py --imports --json launch.json` | Run on a desktop using the file association's interpreter. See [startup measurements](performance/startup.md). |
 | Import profile | `python tools/profile_startup_imports.py --summary` | Startup/import changes |
+| Outline rotation | `python tools/benchmark_outline.py --atoms 1000 --uncapped` | Changes to viewport rendering or interaction quality. Use a native desktop. |
 
 On a Windows desktop, set `$env:QT_QPA_PLATFORM = "windows"` before running the full suite or the GUI smoke directory. Some test helpers default to `offscreen` when this variable is unset. For a headless check, use `offscreen` with `tests/gui_smoke/test_main_window_gui_smoke.py` and report native rendering as unverified.
 
 For full native coverage, [build the C++ extension](performance/native_acceleration.md) and verify it with `python tools/check_native_acceleration.py --require`. The Gaussian title regression tests look for `major-cis_EQ.out` and `QP_minor_TS_energy.out` in `test_calculation_logs/` first, then in `sample_project/gaussian_output/`. Both locations are local and excluded from public packages.
+
+### Outline performance
+
+Use `tests/gui_smoke/test_gpu_molecule_outlines.py` to check the rendered pixels **while the mouse button is down**, camera movement, visibility, picking, transparency and export. Use `tools/benchmark_outline.py` separately for timing. It alternates outline off/on at the same camera poses, discards warmup frames and waits for GPU completion. It reports FPS from total elapsed time, median and p95 frame time, preview state and bond representation. Do not treat a hidden silhouette or a line preview as a full tube render.
+
+Run once with normal display synchronization and again with `--uncapped` to check GPU headroom. Use `--xyz path/to/structure.xyz` for a local input, `--full-quality` to bypass large-scene preview or `--static` to orbit at rest quality. Use `--json-out` for frame timings. To time the previous visible silhouettes, set `MOLEVIA_OUTLINE_BACKEND=legacy` for a separate run with `--static` and a small molecule.
+
+When changing the shader, check the [VTK glyph transform](https://github.com/Kitware/VTK/blob/v9.3.0/Rendering/OpenGL2/vtkOpenGLGlyph3DHelper.cxx) and the [OpenGL conservative depth contract](https://registry.khronos.org/OpenGL/extensions/ARB/ARB_conservative_depth.txt). Cover both camera projections and the near plane. Test the fallback on a driver without the optional depth extension when available.
 
 ## 2. Feature-to-test mapping
 

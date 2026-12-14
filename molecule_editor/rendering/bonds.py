@@ -671,8 +671,8 @@ def _apply_bond_actor_style(
     else:
         prop.LightingOff()
         prop.SetLineWidth(3.2 if style == "Matte" else (2.0 if display_mode == "Line" else 3.0))
-    # Do not enable polygon edge visibility; camera-dependent silhouette lines
-    # are handled by make_batched_bond_silhouette_actor().
+    # Polygon edges would expose every facet. The view applies the tube
+    # outline shader (or a separate compatibility actor) after styling.
 
 
 
@@ -707,7 +707,7 @@ def make_batched_bond_silhouette_actor(
     source_polydata: Optional[vtk.vtkPolyData] = None,
     source_n_lines: Optional[int] = None,
 ) -> Optional[vtk.vtkActor]:
-    """Create a vtkPolyDataSilhouette outline actor for bond geometry."""
+    """Build a separate outline for line mode or the legacy rendering path."""
     if not hasattr(vtk, "vtkPolyDataSilhouette"):
         return None
     if source_polydata is None:

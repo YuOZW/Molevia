@@ -12,13 +12,15 @@ from vtkmodules.vtkRenderingCore import vtkLight, vtkRenderWindow, vtkWindowToIm
 from molecule_editor.crystal.publication_export import CrystalFigureExportSettings
 from molecule_editor.crystal.external_field_display import crystal_fields, verified_hirshfeld
 from molecule_editor.rendering.layers import SceneLayer
+from molecule_editor.rendering.outlines import copy_outline_material
 from molecule_editor.rendering.quality import get_rendering_quality_preset
 from molecule_editor.utils.lazy_vtk import vtk
 
 
-def _freeze_prop(prop):
+def _freeze_prop(prop, *, outline_width: float | None = None):
     frozen = prop.NewInstance()
     frozen.ShallowCopy(prop)
+    copy_outline_material(prop, frozen, outline_width)
     if hasattr(prop, "GetProperty") and hasattr(frozen, "SetProperty"):
         source_property = prop.GetProperty()
         frozen_property = source_property.NewInstance()
@@ -229,9 +231,10 @@ def capture_crystal_figure_png(
     for _ in range(collection.GetNumberOfItems()):
         prop = collection.GetNextProp()
         if prop.GetVisibility() and id(prop) not in excluded:
-            frozen = _freeze_prop(prop)
+            width_px = options.line_width_pt * options.dpi / 72.0
+            frozen = _freeze_prop(prop, outline_width=width_px)
             if isinstance(frozen, vtk.vtkActor):
-                frozen.GetProperty().SetLineWidth(options.line_width_pt * options.dpi / 72.0)
+                frozen.GetProperty().SetLineWidth(width_px)
             props.append(frozen)
 
     renderer = vtk.vtkRenderer()

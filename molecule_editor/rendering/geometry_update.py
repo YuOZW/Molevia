@@ -32,6 +32,7 @@ class GeometryRefreshSignature:
     force_arrows_visible: bool
     dipole_arrow_visible: bool
     overlay_display_signature: Tuple[Tuple[object, ...], ...] = ()
+    surface_outlines: bool = False
 
 
 def normalized_bond_signature(mol: Molecule) -> Tuple[Tuple[int, int, int], ...]:
@@ -66,6 +67,7 @@ def geometry_refresh_signature(
     bond_order_display_mode: str,
     atom_label_mode: str,
     outline_emphasis_enabled: bool,
+    surface_outlines: bool = False,
     crystal_ellipsoid_visible: bool = False,
     force_arrows_visible: bool = False,
     dipole_arrow_visible: bool = False,
@@ -95,6 +97,7 @@ def geometry_refresh_signature(
         bond_order_display_mode=str(bond_order_display_mode),
         atom_label_mode=str(atom_label_mode),
         outline_emphasis_enabled=bool(outline_emphasis_enabled),
+        surface_outlines=bool(surface_outlines),
         crystal_view=bool(metadata.get("crystal_view")),
         crystal_ellipsoid_visible=bool(crystal_ellipsoid_visible),
         has_cube=bool(getattr(mol, "cube", None) is not None),
@@ -128,10 +131,9 @@ def geometry_only_refresh_decision(
         return GeometryOnlyRefreshDecision(False, "cube_attached")
     if current.force_arrows_visible or current.dipole_arrow_visible:
         return GeometryOnlyRefreshDecision(False, "arrow_overlay")
-    if current.outline_emphasis_enabled:
-        # Atom/bond silhouette pipelines have separate generated geometry in the
-        # current renderer.  Keep Phase 1 conservative and let full refresh
-        # rebuild outlines so the emphasized contours stay exact.
+    if current.outline_emphasis_enabled and not current.surface_outlines:
+        # Only separate silhouette pipelines need rebuilding. In-place shaders
+        # follow the updated atom positions and tube endpoints automatically.
         return GeometryOnlyRefreshDecision(False, "outline_emphasis")
     if current.bond_order_display_mode != "Single" and has_aromatic_bond(current.bonds):
         # Aromatic dotted segments can change segment counts as bond lengths

@@ -717,6 +717,8 @@ class LabelExportMixin:
                 painter.end()
 
     def _capture_window_image(self, scale: int, rgba: bool) -> vtk.vtkImageData:
+            from molecule_editor.rendering.outlines import scaled_outline_widths
+
             depth_peeling = bool(self.renderer.GetUseDepthPeeling()) if hasattr(self.renderer, "GetUseDepthPeeling") else False
             fxaa = bool(self.renderer.GetUseFXAA()) if hasattr(self.renderer, "GetUseFXAA") else False
             shadows = bool(self.renderer.GetUseShadows()) if hasattr(self.renderer, "GetUseShadows") else False
@@ -732,7 +734,9 @@ class LabelExportMixin:
                     # VTK's shadow pass is tied to the interactive render window and
                     # produces a blank/incomplete large-image result on Windows.
                     self.renderer.UseShadowsOff()
-                return self._capture_window_image_without_depth_peeling(scale, rgba)
+                actors = self.renderer.GetActors() if scale > 1 else ()
+                with scaled_outline_widths(actors, scale):
+                    return self._capture_window_image_without_depth_peeling(scale, rgba)
             finally:
                 if depth_peeling and hasattr(self.renderer, "UseDepthPeelingOn"):
                     self.renderer.UseDepthPeelingOn()

@@ -110,11 +110,14 @@ def make_atom_glyph_actor(
     color_mode: str,
     style: str,
     high_quality: bool = True,
+    *,
+    outline: bool = False,
 ) -> Tuple[vtk.vtkActor, vtk.vtkPolyData, Optional[vtk.vtkSphereSource]]:
     """Build all atoms as one actor.
 
     In Line mode atoms are rendered as GL points, not small CPK spheres.
-    Other modes use one GPU glyph mapper for all atom spheres.
+    Other modes use one GPU glyph mapper for all atom spheres. Only return a
+    mutable source for meshes whose resolution can change on drag and export.
     """
     poly, _radii = _make_atom_polydata(mol, display_mode, color_mode, style)
 
@@ -158,7 +161,11 @@ def make_atom_glyph_actor(
     prop = actor.GetProperty()
     apply_atom_material_style(prop, actor, style)
 
-    # Do not use EdgeVisibilityOn here: it draws every polygon boundary.
+    if outline:
+        from molecule_editor.rendering.outlines import apply_sphere_outline
+
+        if apply_sphere_outline(actor, sphere_source, display_mode):
+            return actor, poly, None
     return actor, poly, sphere_source
 
 
@@ -171,7 +178,7 @@ def make_atom_polydata_silhouette_actor(
     camera: vtk.vtkCamera,
     line_width: float = 2.4,
 ) -> Optional[vtk.vtkActor]:
-    """Create a vtkPolyDataSilhouette outline actor for atom spheres.
+    """Create a separate sphere silhouette for the legacy rendering path.
 
     vtkPolyDataSilhouette requires polygonal input, so the atom glyphs are
     expanded through vtkGlyph3D before silhouette extraction.  The normal atom

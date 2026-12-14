@@ -1107,11 +1107,13 @@ class VTKMoleculeView(CrystalOverlayMixin, ViewportResponsivenessMixin, RenderRe
 
         self._ensure_rendering_dependencies_loaded()
         self.normalize_selection(emit=False)
+        from molecule_editor.rendering.outlines import gpu_outlines_available
         self._large_scene_lod_policy = large_scene_lod_policy(
             self.molecule,
             display_mode=self.display_mode,
             bond_order_display_mode=self.bond_order_display_mode,
             outline_emphasis_enabled=self.outline_emphasis_enabled,
+            gpu_outlines_available=self.outline_emphasis_enabled and gpu_outlines_available(self.render_window),
         )
         perf_event(
             "gui.molecule_view.large_scene_lod_policy",
@@ -1168,12 +1170,7 @@ class VTKMoleculeView(CrystalOverlayMixin, ViewportResponsivenessMixin, RenderRe
             self._render()
 
     def _set_outline_actors_visible(self, visible: bool, render: bool = False) -> None:
-        """Show/hide the expensive camera-dependent silhouette actors.
-
-        The user-facing outline option remains unchanged.  This helper is used
-        only to suppress outline rendering while the camera is being dragged,
-        where vtkPolyDataSilhouette otherwise recalculates on every frame.
-        """
+        """Only separate CPU silhouettes need hiding during a drag."""
         policy = getattr(self, "_large_scene_lod_policy", None)
         actual_visible = bool(
             visible
@@ -1220,12 +1217,14 @@ class VTKMoleculeView(CrystalOverlayMixin, ViewportResponsivenessMixin, RenderRe
             atom_count=len(self.molecule.atoms),
             bond_count=len(self.molecule.bonds),
         )
+        outline = self.outline_emphasis_enabled and (policy is None or policy.outline_emphasis_enabled)
         actor, poly, source = _make_atom_glyph_actor(
             self.molecule,
             self.display_mode,
             self.color_mode,
             self.style_mode,
             self._atom_glyph_high_quality,
+            outline=outline,
         )
         self.atom_actor = actor
         actor.SetVisibility(not self._crystal_ellipsoid_replaces_atom_spheres())
@@ -1234,7 +1233,7 @@ class VTKMoleculeView(CrystalOverlayMixin, ViewportResponsivenessMixin, RenderRe
 
         self._add_actor(actor, SceneLayer.MOLECULE)
 
-        if self.outline_emphasis_enabled and not (policy is not None and policy.enabled and not policy.outline_emphasis_enabled):
+        if outline and source is not None and not (policy is not None and policy.enabled):
             outline_actor = _make_atom_polydata_silhouette_actor(
                 poly,
                 source,

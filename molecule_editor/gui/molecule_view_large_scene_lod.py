@@ -123,10 +123,16 @@ class LargeSceneRenderLodMixin:
                 bond_count=len(self.molecule.bonds),
             )
 
-        outline_allowed = self.outline_emphasis_enabled and (
-            not large_enabled or (policy is not None and policy.outline_emphasis_enabled)
-        )
-        if outline_allowed:
+        if not self.outline_emphasis_enabled or bond_result is None or (large_enabled and not policy.outline_emphasis_enabled):
+            return
+        if bond_result.use_tubes:
+            from molecule_editor.rendering.outlines import apply_tube_outline
+
+            if apply_tube_outline(bond_result.actor):
+                for actor in self.interactive_bond_actors:
+                    apply_tube_outline(actor)
+                return
+        if not large_enabled:
             outline_actor = _make_batched_bond_silhouette_actor(
                 self.molecule,
                 effective_display_mode,

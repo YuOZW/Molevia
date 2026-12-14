@@ -7,6 +7,7 @@ from vtkmodules.vtkCommonMath import vtkMatrix4x4
 
 from molecule_editor.gui.crystal_figure_png import _freeze_prop, _labels_snapshot
 from molecule_editor.rendering.layers import SceneLayer
+from molecule_editor.rendering.outlines import sync_outline_material
 
 
 def build_comparison_overlay(view, reference, mobile, result, *, saved_camera=None) -> None:
@@ -45,6 +46,7 @@ def build_comparison_overlay(view, reference, mobile, result, *, saved_camera=No
                 if frozen.IsA("vtkActor"):
                     style = frozen.GetProperty()
                     style.SetOpacity(style.GetOpacity() * 0.65)
+                    sync_outline_material(frozen)
             view._add_actor(frozen)
             view._crystal_measurement_actors.append(frozen)
         size = source.render_window.GetSize()

@@ -625,9 +625,8 @@ class CrystalOverlayMixin:
                         self.crystal_ellipsoid_cross_lines_actor = cross_lines_actor
                         self._add_overlay_actor(cross_lines_actor)
                 policy = getattr(self, "_large_scene_lod_policy", None)
-                outline_allowed = self.outline_emphasis_enabled and not (
-                    policy is not None and policy.enabled and not policy.outline_emphasis_enabled
-                )
+                # Large previews only allow outlines integrated into the surface.
+                outline_allowed = self.outline_emphasis_enabled and not (policy is not None and policy.enabled)
                 if outline_allowed:
                     outline_actor = build_thermal_ellipsoid_outline_actor(
                         actor,

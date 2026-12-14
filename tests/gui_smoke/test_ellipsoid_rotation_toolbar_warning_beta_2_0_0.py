@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 ARTIFACT_DIR = ROOT / "test_calculation_logs/gui_debug/beta_runs/20261115_ellipsoid_outline_rotation_toolbar_warning_01"
 
 
-def test_ellipsoid_outline_returns_after_camera_interaction() -> None:
+def test_ellipsoid_outline_returns_after_camera_interaction(monkeypatch) -> None:
+    monkeypatch.delenv("MOLEVIA_OUTLINE_BACKEND", raising=False)
     app = make_qt_app(require_vtk=True)
     from molecule_editor.core.molecule_io import read_cif
     from molecule_editor.gui.molecule_view import VTKMoleculeView
@@ -37,7 +38,9 @@ def test_ellipsoid_outline_returns_after_camera_interaction() -> None:
         QtTest.QTest.qWait(100)
         ellipsoid_outline = view.crystal_ellipsoid_outline_actor
         assert ellipsoid_outline is not None and ellipsoid_outline.GetVisibility()
-        assert view.atom_outline_actor is not None and not view.atom_outline_actor.GetVisibility()
+        assert view.atom_outline_actor is None
+        assert view.atom_actor.GetShaderProperty().GetNumberOfShaderReplacements() > 0
+        assert not view.atom_actor.GetVisibility()
         ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
         view.capture_qimage(transparent=False, scale=1).save(str(ARTIFACT_DIR / "01_before_camera_rotation.png"))
 
@@ -54,7 +57,8 @@ def test_ellipsoid_outline_returns_after_camera_interaction() -> None:
 
         assert tuple(camera.GetPosition()) != position_before
         assert ellipsoid_outline.GetVisibility()
-        assert not view.atom_outline_actor.GetVisibility()
+        assert view.atom_outline_actor is None
+        assert not view.atom_actor.GetVisibility()
         assert view.capture_qimage(transparent=False, scale=1).width() > 0
         view.capture_qimage(transparent=False, scale=1).save(str(ARTIFACT_DIR / "02_after_camera_rotation.png"))
     finally:

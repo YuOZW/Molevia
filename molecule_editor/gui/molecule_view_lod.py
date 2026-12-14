@@ -31,7 +31,11 @@ class InteractionLodMixin:
 
     def _switch_to_interactive_atom_quality(self) -> None:
         self._static_quality_timer.stop()
-        if self.outline_emphasis_enabled:
+        # GPU outlines are part of the visible surface, including the LOD tubes.
+        if self.outline_emphasis_enabled and (
+            self.atom_outline_actor is not None or self.crystal_ellipsoid_outline_actor is not None
+            or self._figure_atom_outlines or self.bond_outline_actors
+        ):
             self._outline_temporarily_hidden = True
             self._set_outline_actors_visible(False, render=False)
         self._set_atom_glyph_resolution(high_quality=False, render=False)

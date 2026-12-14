@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pytest
 from PySide6 import QtGui, QtTest, QtWidgets
 
 from molecule_editor.core.molecule_io import read_cif
@@ -96,9 +97,21 @@ def test_transparent_and_opaque_captures_have_equivalent_quality() -> None:
         del app
 
 
-def test_ellipsoid_outline_uses_ellipsoid_geometry_and_restores_sphere_outline() -> None:
+@pytest.mark.parametrize("backend", ["gpu", "legacy"])
+def test_ellipsoid_outline_uses_ellipsoid_geometry_and_restores_sphere_outline(monkeypatch, backend) -> None:
+    monkeypatch.setenv("MOLEVIA_OUTLINE_BACKEND", backend)
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     view = VTKMoleculeView()
+
+    def assert_sphere_outline(visible):
+        assert view.atom_actor is not None and bool(view.atom_actor.GetVisibility()) == visible
+        if backend == "legacy":
+            assert view.atom_outline_actor is not None
+            assert bool(view.atom_outline_actor.GetVisibility()) == visible
+        else:
+            assert view.atom_outline_actor is None
+            assert view.atom_actor.GetShaderProperty().GetNumberOfShaderReplacements() > 0
+
     view.resize(720, 560)
     view.show()
     try:
@@ -110,8 +123,7 @@ def test_ellipsoid_outline_uses_ellipsoid_geometry_and_restores_sphere_outline()
         QtTest.QTest.qWait(150)
 
         assert app.platformName().lower() != "offscreen"
-        assert view.atom_actor is not None and not view.atom_actor.GetVisibility()
-        assert view.atom_outline_actor is not None and not view.atom_outline_actor.GetVisibility()
+        assert_sphere_outline(False)
         ellipsoid = view._crystal_overlay_category_actors["ellipsoid"][0]
         outline = view.crystal_ellipsoid_outline_actor
         assert outline is not None and outline.GetVisibility()
@@ -134,17 +146,13 @@ def test_ellipsoid_outline_uses_ellipsoid_geometry_and_restores_sphere_outline()
         view.capture_qimage(transparent=False, scale=1).save(str(ARTIFACT_DIR / "05_ellipsoid_outline_after.png"))
         view.set_crystal_ellipsoid_visible(False)
         QtTest.QTest.qWait(150)
-        assert view.atom_actor is not None and view.atom_actor.GetVisibility()
-        assert view.atom_outline_actor is not None and view.atom_outline_actor.GetVisibility()
+        assert_sphere_outline(True)
         assert view.crystal_ellipsoid_outline_actor is None
         view.capture_qimage(transparent=False, scale=1).save(str(ARTIFACT_DIR / "06_sphere_outline_restored.png"))
         for visible in (True, False, True, False):
             view.set_crystal_ellipsoid_visible(visible)
             QtTest.QTest.qWait(100)
-            assert view.atom_actor is not None
-            assert bool(view.atom_actor.GetVisibility()) == (not visible)
-            assert view.atom_outline_actor is not None
-            assert bool(view.atom_outline_actor.GetVisibility()) == (not visible)
+            assert_sphere_outline(not visible)
             if visible:
                 assert view.crystal_ellipsoid_outline_actor is not None
                 assert view.crystal_ellipsoid_outline_actor.GetVisibility()

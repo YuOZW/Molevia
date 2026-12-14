@@ -125,6 +125,8 @@ Supported display concepts include:
 - Labels, axes, outline enhancement, cell overlays, contact overlays, and high-quality export presets.
 - PNG export, transparent background export, and image-copy workflows.
 
+On supported OpenGL renderers, outline enhancement stays visible during camera movement for ball-and-stick, CPK and VDW. Ball-and-stick outlines the spheres and tube bonds. Space-filling models use a slightly wider sphere contour. The same surface supplies colour, opacity and depth. The normal large-scene preview may still substitute lines for bonds. Separate thermal ellipsoid silhouettes and the legacy backend retain their interaction policy.
+
 VTK compatibility wrappers such as `rendering/vtk_cells.py` should be used instead of deprecated direct VTK APIs when available.
 
 ## 9. File formats and readers
